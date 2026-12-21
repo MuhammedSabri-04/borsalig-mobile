@@ -160,14 +160,14 @@ Temel dokümanların (M28) hangi prompt'la yazıldığı. Commit sütunu commit'
 
 | Doküman | Prompt | Durum | Commit |
 |---|---|---|---|
-| `prompts/01-project-overview.md` | `prompts/02-documentation.md` (P-2.5) | ✅ 21 Ara | ⏳ commit (c) |
-| `prompts/02-functional-requirements.md` | `prompts/02-documentation.md` (P-2.7) | ✅ 21 Ara | ⏳ commit (c) |
-| `prompts/03-technical-architecture.md` | `prompts/02-documentation.md` (P-2.6) | ✅ 21 Ara | ⏳ commit (c) |
+| `prompts/01-project-overview.md` | `prompts/02-documentation.md` (P-2.5) | ✅ 21 Ara | `b4eeefd` |
+| `prompts/02-functional-requirements.md` | `prompts/02-documentation.md` (P-2.7) | ✅ 21 Ara | `b4eeefd` |
+| `prompts/03-technical-architecture.md` | `prompts/02-documentation.md` (P-2.6) | ✅ 21 Ara | `b4eeefd` |
 | `prompts/04-database-design.md` | `prompts/02-documentation.md` (P-2.3) | ✅ 21 Ara | `1f0a763` |
 | `prompts/05-ui-ux-guidelines.md` | `prompts/02-documentation.md` (P-2.9 ve sonrası, Faz 2) | ⏳ | |
 | `prompts/06-authentication-authorization.md` | `prompts/02-documentation.md` (P-2.4) | ✅ 21 Ara | `1f0a763` |
 | `prompts/07-api-specification.md` | `prompts/02-documentation.md` (P-2.9 ve sonrası, Faz 2) | ⏳ | |
-| `prompts/08-traceability.md` (bu dosya, iskelet) | `prompts/02-documentation.md` (P-2.8) | ✅ 21 Ara | ⏳ commit (c) |
+| `prompts/08-traceability.md` (bu dosya, iskelet) | `prompts/02-documentation.md` (P-2.8) | ✅ 21 Ara | `b4eeefd` |
 | `PLAN.md`, `AGENTS.md`, `CLAUDE.md`, `prompts/README.md` | `prompts/01-project-setup.md`, `prompts/02-documentation.md` (P-2.2) | ✅ | `f690c08`, `7bc8b17` |
 | `docs/modules/*.md` | İlgili modül prompt dosyası (Faz 3–6) | ⏳ | |
 

@@ -8,7 +8,7 @@ tags: [borsalig, mobil, pdd, plan]
 > Ödev metni: `Mobil.txt` · Kod ve çalışma kuralları: [[AGENTS]] · Projenin bütün kararları: [BorsaLig.md (web reposu)](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md) · Web planı: [web PLAN.md](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/docs/PLAN.md)
 > Bu plan sadece **borsalig-mobile** (Flutter uygulaması + PDD dokümantasyonu). Backend ve web arayüzü `borsalig-web` reposunda.
 
-**Şu an:** Faz 1 (G1, 21 Ara). 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı (04 ve 06 commit b'de), sıradaki: commit (c)
+**Şu an:** Faz 1 (G1, 21 Ara). 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti
 
 **İşaretler:** `- [ ]` yapılacak · `- [x]` bitti · #birlikte = birlikte, adım adım yapılır · 🔗 = web projesini etkiler
 
@@ -188,7 +188,7 @@ Web `docs/requirements.md` commit'lendi (21 Ara). Kod yok, sadece doküman. Dok�
 - [x] `03-technical-architecture.md` (P-2.6): Spring Boot + Flutter, katmanlar (M1, M3), veri akışı, oturum (M5, M27), emir kuyruğu ve blokaj (Mermaid), ortamlar
 - [x] `02-functional-requirements.md` #birlikte (P-2.7): web numaraları + ekran davranışı (M23), mobile özel `FR-MOB` / `NFR-MOB`, invariant'lar (`INV-01…08`)
 - [x] `08-traceability.md` (P-2.8): boş tablo, doldurma kuralı, atıf biçimi
-- [ ] Commit (c): 01, 02, 03, 08
+- [x] Commit (c): 01, 02, 03, 08 → `b4eeefd`
 - [x] B17 web oturumunda web `PLAN.md`'ye ve `requirements.md`'ye aktarıldı (web `4954499`) 🔗
 
 **Bitti sayılır:** 01, 02, 03, 04, 06 ve 08 (iskelet) commit'lendi, `prompts/02-documentation.md` kullanım kaydıyla var, B17 web planında. Sonra web Faz 3 (veri modeli) mobil 04'ü referans alarak başlar.
