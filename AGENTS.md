@@ -16,7 +16,8 @@ Değerlendirmenin merkezi **PDD**'dir. Çalışan uygulama tek başına yetmez. 
 | `Mobil.txt` | Hocanın ödev metni. Şartların asıl kaynağı. |
 | `docs/01…08-*.md` | PDD temel dokümanları: genel bakış, gereksinimler, mimari, veritabanı, UI/UX, auth, API, izlenebilirlik |
 | `docs/modules/*.md` | Modül dokümanları (11 başlık) |
-| `docs/prompts/*.md` | Prompt dokümanları ve kullanım kayıtları |
+| `docs/prompts/README.md` | Prompt dokümanlarının kuralları ve şablonu (web K9, M21), Flutter genel sistem bağlamı, prompt kümeleri tablosu |
+| `docs/prompts/NN-*.md` | Prompt dokümanları (`P-x.y`, `AC-x.y`) ve kullanım kayıtları |
 | `docs/test-plan.md` | Elle yapılan test senaryoları ve sonuçları |
 | Web: `BorsaLig.md` | Projenin bütün ilk kararları ([link](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md)). Uzun bir dosya, sadece ilgili bölümü oku. |
 | Web: `docs/requirements.md` | Numaralı gereksinimler ve invariant'lar. Mobil 02 aynı numaraları kullanır. |
@@ -104,14 +105,14 @@ flutter analyze
 flutter test
 flutter emulators                      # emülatörleri listele
 flutter emulators --launch <id>
-flutter run --dart-define=API_BASE_URL=https://<canlı-adres>/api/v1
+flutter run --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1   # yerel backend, Android emülatör
-flutter build apk --release --dart-define=API_BASE_URL=https://<canlı-adres>/api/v1
+flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1
 ```
 
 ## PDD kuralları
 
-1. **Önce doküman, sonra kod.** Bir modülün kodu yazılmadan önce `modules/<modül>.md` ve `prompts/<modül>.md` hazır ve commit'li olur. Doküman commit'leri kod commit'lerinden önce ve ayrı yapılır. Git geçmişi kanıttır.
+1. **Önce doküman, sonra kod.** Bir modülün kodu yazılmadan önce `modules/<modül>.md` ve `prompts/NN-<modül>.md` hazır ve commit'li olur. Doküman commit'leri kod commit'lerinden önce ve ayrı yapılır. Git geçmişi kanıttır.
 2. **Modül dokümanı şablonu** (11 başlık, Mobil.txt):
    ```
    # <Modül Adı>
@@ -127,34 +128,30 @@ flutter build apk --release --dart-define=API_BASE_URL=https://<canlı-adres>/ap
    10. Beklenen test senaryoları
    11. Kodlama standartları ve mimari kurallar
    ```
-3. **Prompt dokümanı şablonu** (her `prompts/*.md`):
-   ```
-   1. Amaç
-   2. Referans dokümanlar (prompt'a eklenen modül ve gereksinim dosyaları)
-   3. Prompt'un tam metni (aynen tekrar kullanılabilecek şekilde)
-   4. Beklenen çıktı ve kabul kriterleri
-   5. Kullanım kaydı
-   | Tarih | Faz | Amaç | Referans dokümanlar | Model / araç | Çıktı özeti | Elle yapılan düzeltmeler | Commit |
-   ```
-   - Görevin **ana prompt'u tam metniyle** yazılır (kullanıcının yazdığı veya yapıştırdığı metin aynen; ajanın kendi özeti prompt metni yerine geçmez). Düzeltme prompt'ları kullanım kaydında tek satır olur (M15).
+3. **Prompt dokümanı şablonu:** Web K9 şablonu (M21). Kurallar, boş şablon ve Flutter genel sistem bağlamı `docs/prompts/README.md`'de.
+   - Başlıklar: Amaç, Bağlam, Gereksinimler, Referans dokümanlar, Promptlar (`P-x.y`), Kabul kriterleri (`AC-x.y`), Kapsam dışı, Çıktılar, Doğrulama, Kullanım kaydı.
+   - Kullanım kaydı: `| Tarih | Prompt | Model / araç | Çıktı özeti | Elle yapılan düzeltmeler | Commit |`
+   - Dosya adı numaralıdır, commit'lendikten sonra adı ve `P` / `AC` numaraları değişmez. Yeni prompt sona eklenir.
+   - Görevin **ana prompt'u tam metniyle** yazılır (kullanıcının yazdığı veya yapıştırdığı metin aynen; ajanın kendi özeti prompt metni yerine geçmez). Düzeltme prompt'ları kullanım kaydında tek satır olur (M15). Doküman prompt'ları önceden yazılır ve onaylanır (M22).
+   - Her Dart dosyasının ilk satırında hangi prompt'tan geldiği yazılır: `// P-5.2 – Piyasalar ekranı`.
    - Görev bitince ajan kaydı ekler, kullanıcı kontrol eder. Commit sütunu commit'ten sonra doldurulur.
-   - Prompt dosyaları: `project-setup` (plan + iskelet), `documentation` (PDD dokümanları), `ui-components`, `authentication`, `market`, `trading`, `league`, `watchlist-alerts`, `notification`, `dashboard`, `user-management`, `role-management`, `reporting`, `testing`.
-4. **Gereksinim numaraları:** Ortak gereksinimler web `requirements.md` numaralarıyla (`FR-AUTH-01`, `FR-TRD-01` …). Mobile özel olanlar `FR-MOB-xx` / `NFR-MOB-xx` (M13). Test adı gereksinim numarasını içerir: `test('FR-AUTH-02 boş e-posta ile giriş reddedilir', ...)`.
-5. **İzlenebilirlik:** Her modül bitince `08-traceability.md`'ye satır eklenir. Backend kodu ve testleri repo adıyla yazılır:
+   - Prompt dosyaları: `01-project-setup` (plan + iskelet), `02-documentation` (PDD dokümanları), `03-ui-components`, `04-authentication`, `05-market`, `06-trading`, `07-league`, `08-watchlist-alerts`, `09-notification`, `10-dashboard`, `11-user-management`, `12-role-management`, `13-reporting`, `14-testing`.
+4. **Gereksinim numaraları:** Ortak gereksinimler web `requirements.md` numaralarıyla (`FR-AUTH-01`, `FR-TRD-01` …). Mobile özel olanlar `FR-MOB-xx` / `NFR-MOB-xx` (M13). Test adı gereksinim numarasını içerir (`AC` numarası değil): `test('FR-AUTH-04 8 karakterden kısa şifreyle kayıt formu gönderilmez', ...)`.
+5. **İzlenebilirlik:** Her modül bitince `08-traceability.md`'ye satır eklenir. Web reposundaki prompt, kod ve testler repo adıyla yazılır:
    ```
    | Gereksinim | Modül | Prompt | Kod | Test |
-   | FR-TRD-01 Yetersiz bakiyeyle alım yapılamaz | modules/trading.md | prompts/trading.md, borsalig-web: prompts/trading.md | borsalig-web: OrderServiceImpl#buy · mobil: screens/trading/order_screen.dart | borsalig-web: OrderServiceTest · mobil: test/screens/order_screen_test.dart |
+   | FR-TRD-01 Yetersiz bakiyeyle alım reddedilir | modules/trading.md | prompts/06-trading.md (P-6.2), borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3) | borsalig-web: OrderServiceImpl#buy · mobil: screens/trading/order_screen.dart | borsalig-web: OrderServiceTest · mobil: test/screens/order_screen_test.dart |
    ```
 6. **Tutarlılık:** Kod dokümandan saparsa kullanıcıya söylenir, önce doküman güncellenir. Mimariyi etkileyen her değişiklik `03-technical-architecture.md`'ye işlenir.
 7. **Üretilen kod incelenir:** Ajan değişikliği ve kritik satırları açıklar, `flutter analyze` ve `flutter test` çalıştırır, sonucu olduğu gibi söyler. Kullanıcının elle düzelttikleri kullanım kaydına yazılır.
-8. **Backend prompt'ları** web reposunda `docs/prompts/` altında aynı şablonla tutulur (M14). Mobil dosyalar onlara atıf yapar.
+8. **Backend prompt'ları** web reposunda `docs/prompts/` altında aynı şablonla (web K9) tutulur (M14). Mobil dosyalar onlara `borsalig-web: docs/prompts/NN-ad.md (P-x.y)` biçiminde atıf yapar.
 
 ## Backend ile bağlantı 🔗
 
 - İstekler canlı HTTPS adresine `Authorization: Bearer <token>` ile gider. Adres koda yazılmaz, `--dart-define=API_BASE_URL` ile verilir.
 - `/api/v1` sözleşmesi: mevcut alanlar değişmez, sadece yeni alan eklenir. `fromJson` bilinmeyen alanları yok sayar.
 - Cevap `RootEntity`, hata `ApiError` formatındadır (401/403 dahil). Çözümleme tek yerde, `ApiClient` içinde yapılır.
-- **401:** token silinir, login ekranına gidilir. **403:** `ApiError` mesajı gösterilir, oturum kapanmaz.
+- **401:** token silinir, login ekranına gidilir. İstisna: login ve register cevabındaki 401 form hatasıdır, oturum kapatmaz. **403:** `ApiError` mesajı gösterilir, oturum kapanmaz, `/users/me` yenilenir. **Ağ hatası / zaman aşımı:** token silinmez, "Tekrar dene" gösterilir (M27).
 - İş kuralları (bakiye, komisyon, ortalama maliyet, sıralama) mobilde hesaplanmaz. Backend'in sonucu gösterilir. Mobil sadece form validasyonu yapar (UX için, backend yine kontrol eder).
 - Mobilin yeni bir endpoint'e veya alana ihtiyacı olursa backend buradan değiştirilmez. `docs/PLAN.md` "Backend istekleri" listesine yazılır ve kullanıcıya söylenir. O iş web repoda yapılır.
 - Web `main` dalı **2 Ocak 2027 akşamı** donar. O tarihten sonra backend değişikliği beklenmez.
@@ -174,9 +171,9 @@ flutter build apk --release --dart-define=API_BASE_URL=https://<canlı-adres>/ap
 - Android, düz HTTP'yi (cleartext) varsayılan olarak engeller. Yerel `http://` denemesi için izin sadece `android/app/src/debug/AndroidManifest.xml`'e verilir. Canlı adres HTTPS'tir.
 - **Riverpod 3** hata veren provider'ı varsayılan olarak otomatik yeniden dener. Bu, Error ekranının geç görünmesine ve sunucuya gereksiz istek gitmesine yol açabilir. Yeniden deneme `ProviderScope`'ta bilinçli olarak ayarlanır.
 - Paket sürümleri yeni (Riverpod 3, go_router 18, flutter_secure_storage 11). Eski örneklerden kopyalama. Emin değilsen `$env:LOCALAPPDATA\Pub\Cache\hosted\pub.dev\` altındaki paket kaynağına bak, tahmin etme.
-- Ücretsiz sunucu uyuyorsa ilk istek uzun sürebilir. dio zaman aşımı buna göre ayarlanır, ilk açılışta anlamlı bir yükleme mesajı gösterilir.
-- Backend para alanları `BigDecimal`. Mobilde sadece gösterim için `double`'a çevrilir, hesap yapılmaz.
-- Backend tarihleri saat dilimsiz (`LocalDateTime`) olabilir. `DateTime.parse` bunları yerel saat kabul eder, 07'deki formata göre çözümlenir.
+- Ücretsiz sunucu (Render) 15 dk istek gelmezse uyur, açılışı yaklaşık 2 dk sürer (M20). dio zaman aşımı buna göre ayarlanır, ilk açılışta anlamlı bir yükleme mesajı gösterilir.
+- Backend para alanları `BigDecimal` (para 2 hane, fiyat 4 hane, NFR-API-07). Mobilde sadece gösterim için `double`'a çevrilir, hesap yapılmaz.
+- Backend zamanları İstanbul saatiyle ve ofsetsiz gelir (`2026-12-21T10:00:00`, NFR-API-08). `DateTime.parse` bunları cihazın yerel saati sayar; emülatör çoğu zaman UTC'dedir. Zaman dönüştürülmeden gösterilir, cihaz saatiyle karşılaştırılmaz ("5 dk önce" yok, `expiresAt` kontrolü yok), M27.
 
 ## Çalışma şekli
 

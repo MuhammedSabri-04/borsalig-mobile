@@ -1,20 +1,22 @@
-# Prompt: Proje kurulumu (plan + Flutter iskeleti)
+# 01 – Proje kurulumu (plan, kurallar, Flutter iskeleti)
 
-## 1. Amaç
+> [!note] Şablon değişikliği (21 Ara)
+> Bu dosya 17 Ara'da eski şablonla `project-setup.md` adıyla yazıldı. 21 Ara'da (P-2.2) web K9 şablonuna çekildi ve `01-project-setup.md` olarak yeniden adlandırıldı (M21). Prompt metinleri ve kullanım kaydı korundu, sadece başlıklar değişti. Eski "Prompt 1" ve "Prompt 2" artık `P-1.1` ve `P-1.2`.
 
-Mobil projenin çalışma çerçevesini kurmak: ödev metnini (Mobil.txt) projenin kararlarıyla (BorsaLig.md) karşılaştırmak, eksik ve çelişkili yerleri kullanıcıya sormak, sonra plan (`docs/PLAN.md`) ve ajan kurallarını (`AGENTS.md`, `CLAUDE.md`) yazmak.
+**Amaç:** Mobil projenin çalışma çerçevesini kurmak: ödev metnini (`Mobil.txt`) projenin kararlarıyla (`BorsaLig.md`) karşılaştırmak, eksik ve çelişkili yerleri kullanıcıya sormak, sonra planı (`docs/PLAN.md`) ve ajan kurallarını (`AGENTS.md`, `CLAUDE.md`) yazmak. Faz 3'te Flutter iskeletinin (core, services, router) prompt'ları bu dosyanın sonuna eklenir (`P-1.3` …).
 
-Faz 3'te Flutter iskeletinin (core, services, router, ortak widget'lar) prompt'u da bu dosyaya eklenecek.
+**Bağlam:** İlk prompt kümesi. Öncesinde sadece `flutter create` ile elle açılmış iskelet var (`8236bf4`).
 
-## 2. Referans dokümanlar
+**Gereksinimler:** Bu küme gereksinim karşılamaz, çalışma çerçevesini kurar. Karşıladığı ödev şartları: `Mobil.txt` PDD bölümü (doküman yapısı, önce doküman sonra kod).
 
+**Referans dokümanlar:**
 - `Mobil.txt` (hocanın ödev metni)
 - `c:\borsalig-web\BorsaLig.md` §1-2, §5-6, §8-11, §15, §18-20
 - `c:\borsalig-web\docs\PLAN.md`, `c:\borsalig-web\AGENTS.md`, `c:\borsalig-web\CLAUDE.md` (format örneği)
 
-## 3. Prompt'un tam metni
+## Promptlar
 
-### Prompt 1 – Okuma ve soru sorma (17 Ara 2026)
+### P-1.1 – Okuma ve soru sorma (17 Ara 2026)
 
 Kullanıcının yapıştırdığı metin (aynen):
 
@@ -81,9 +83,7 @@ Aynı mesajda kullanıcının eki:
 pdd kısmı önemli o aklında bulunsun
 ````
 
-### Ajanın soruları (özet)
-
-Ajan 19 soru ve bir varsayım listesi sundu. Her soruda gerekçe ve öneri vardı:
+**Ajanın soruları (özet).** Ajan 19 soru ve bir varsayım listesi sundu. Her soruda gerekçe ve öneri vardı:
 
 | # | Soru | Sonuç |
 |---|---|---|
@@ -109,7 +109,7 @@ Ajan 19 soru ve bir varsayım listesi sundu. Her soruda gerekçe ve öneri vard�
 
 Ayrıntılar `docs/PLAN.md` "Kararlar" ve "Backend istekleri" bölümlerinde.
 
-### Prompt 2 – Onay ve dosyaların yazılması (17 Ara 2026)
+### P-1.2 – Onay ve dosyaların yazılması (17 Ara 2026)
 
 ````text
 itiraz etmiyorum yaz
@@ -117,21 +117,36 @@ itiraz etmiyorum yaz
 
 (Bütün öneriler ve varsayımlar kabul edildi. Demo günü sorusu açık kaldı.)
 
-## 4. Beklenen çıktı ve kabul kriterleri
+## Kabul kriterleri
 
-- Dosyalar oluşturulmadan önce sorular toplu sorulur, her birinde gerekçe ve öneri olur.
-- `docs/PLAN.md`: frontmatter, "Şu an" satırı, işaretler, kararlar tablosu, tarihli takvim, Web ile bağlantı (G1/G2, beklenenler, Backend istekleri), görev kutulu ve "bitti sayılır" ölçütlü fazlar, sonda Mobil.txt kontrol listesi.
-- `AGENTS.md`: proje, belgeler, teknoloji, klasör yapısı ve adlandırma, komutlar, PDD kuralları, backend bağlantı kuralları, kesin kurallar, çalışma şekli.
-- `CLAUDE.md`: `@AGENTS.md` ile başlar, Claude'a özel oturum akışı, Windows + PowerShell.
-- `c:\borsalig-web` altında hiçbir dosya değişmez.
-- Commit yapılmaz.
+- **AC-1.1** Dosyalar oluşturulmadan önce sorular toplu sorulur, her birinde gerekçe ve öneri olur.
+- **AC-1.2** `docs/PLAN.md`: frontmatter, "Şu an" satırı, işaretler, kararlar tablosu, tarihli takvim, Web ile bağlantı (G1/G2, beklenenler, Backend istekleri), görev kutulu ve "bitti sayılır" ölçütlü fazlar, sonda `Mobil.txt` kontrol listesi.
+- **AC-1.3** `AGENTS.md`: proje, belgeler, teknoloji, klasör yapısı ve adlandırma, komutlar, PDD kuralları, backend bağlantı kuralları, kesin kurallar, çalışma şekli.
+- **AC-1.4** `CLAUDE.md`: `@AGENTS.md` ile başlar, Claude'a özel oturum akışı, Windows + PowerShell.
+- **AC-1.5** `c:\borsalig-web` altında hiçbir dosya değişmez. Commit yapılmaz.
 
-## 5. Kullanım kaydı
+## Kapsam dışı
 
-| Tarih | Faz | Amaç | Referans dokümanlar | Model / araç | Çıktı özeti | Elle yapılan düzeltmeler | Commit |
-|---|---|---|---|---|---|---|---|
-| 2026-12-16 | – | Flutter projesi ve paketler | – | Elle (`flutter create`, paket ekleme). Yapay zekâ kullanılmadı (kullanıcı doğrular). | Flutter iskeleti; Riverpod, go_router, dio, flutter_secure_storage, fl_chart | – | `8236bf4` |
-| 2026-12-17 | 0 | Prompt 1: okuma, karşılaştırma, soru sorma | Mobil.txt, BorsaLig.md, web PLAN/AGENTS/CLAUDE | Claude Code, Claude Opus 5.5 | 19 soru + varsayım listesi. Dosya oluşturulmadı. | – | – |
-| 2026-12-17 | 0 | Prompt 2: plan ve kural dosyaları | Aynı + soru-cevap | Claude Code, Claude Opus 5.5 | `docs/PLAN.md`, `AGENTS.md`, `CLAUDE.md`, bu dosya. BorsaLig.md kopyası kaldırıldı, `.gitignore`'a `.obsidian/` eklendi. | (kullanıcı kontrol edip doldurur) | (commit sonrası) |
+- Kod yazmak (Flutter iskeletinin prompt'ları Faz 3'te bu dosyaya eklenir).
+- PDD temel dokümanları (01–08): `02-documentation.md`.
+
+## Çıktılar
+
+`docs/PLAN.md`, `AGENTS.md`, `CLAUDE.md`, bu dosya. `BorsaLig.md` kopyası kaldırıldı, `.gitignore`'a `.obsidian/` eklendi.
+
+## Doğrulama
+
+| Komut | Sonuç |
+|---|---|
+| `git show --stat f690c08` | ✅ `Mobil.txt`, `docs/PLAN.md`, `AGENTS.md`, `CLAUDE.md`, prompt dosyası tek doküman commit'inde (21 Ara kontrolü) |
+
+## Kullanım kaydı
+
+| Tarih | Prompt | Model / araç | Çıktı özeti | Elle yapılan düzeltmeler | Commit |
+|---|---|---|---|---|---|
+| 16 Ara | — | Elle (`flutter create`, paket ekleme). Yapay zekâ kullanılmadı (kullanıcı doğrular). | Flutter iskeleti; Riverpod, go_router, dio, flutter_secure_storage, fl_chart | — | `8236bf4` |
+| 17 Ara | P-1.1 | Claude Code, Claude Opus 5.5 | 19 soru + varsayım listesi. Dosya oluşturulmadı. | — | — |
+| 17 Ara | P-1.2 | Claude Code, Claude Opus 5.5 | `docs/PLAN.md`, `AGENTS.md`, `CLAUDE.md`, bu dosya. BorsaLig.md kopyası kaldırıldı, `.gitignore`'a `.obsidian/` eklendi. | (kullanıcı kontrol edip doldurur) | `f690c08` |
+| 21 Ara | P-2.2 | Claude Code, Claude Opus 5.5 | Bu dosya K9 şablonuna çekildi, `project-setup.md` → `01-project-setup.md`. İçerik değişmedi; commit hash'i düzeltildi (önceki kayıtta `8165aad` yazıyordu, gerçek commit `f690c08`) | — | |
 
 > İlk commit (`8236bf4`) sadece `flutter create` iskeletidir, yapay zekânın ürettiği kod içermez. Bu yüzden "önce doküman, sonra kod" sırası bozulmuş sayılmaz. Yapay zekâ ile yazılan ilk kod Faz 3'te, dokümanlar commit'lendikten sonra gelir.

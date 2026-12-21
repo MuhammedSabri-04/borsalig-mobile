@@ -1,0 +1,489 @@
+---
+tags: [borsalig, mobil, pdd, prompts]
+---
+
+# 02 – PDD temel dokümanları
+
+**Amaç:** Mobil PDD'nin temel dokümanlarını (`docs/01…08-*.md`) web gereksinimleriyle tutarlı, yapay zekâya referans verilebilir biçimde yazmak.
+
+**Bağlam:** Bu kümede kod yazılmaz, sadece doküman çıkar. Web Faz 2'de `c:\borsalig-web\docs\requirements.md` (145 FR, 31 NFR, 8 INV) yazıldı ve web K9, K10 kararları verildi. G1 sırasında mobilin B17 isteğiyle FR-PRT-02, FR-LGE-10 ve 23 genişledi, FR-LGE-25 eklendi (web `4954499`, 146 FR). G1'de (Faz 1) 01, 02, 03, 04, 06 ve 08'in iskeleti yazılır. 05 ve 07 G2'nin başında (Faz 2) bu dosyanın sonuna eklenecek prompt'larla yazılır. 04 ve 06, web Faz 3 (veri modeli) ve Faz 4 (kimlik doğrulama) prompt'larının referansıdır (M17, B16).
+
+Doküman prompt'ları önceden yazılır, kullanıcı onaylar, sonra çalıştırılır (M22). Böylece aynı referans dokümanlarla aynı dokümanın yeniden üretilebilmesi sağlanır.
+
+**Gereksinimler:** Bu küme gereksinimleri kendisi yazar (02). Karşıladığı ödev şartları: `Mobil.txt` PDD bölümü (genel bakış, gereksinimler, mimari, veritabanı, UI/UX, auth dokümanları; izlenebilirlik; önce doküman sonra kod).
+
+**Referans dokümanlar:**
+
+| Dosya | Bölüm | Neden |
+|---|---|---|
+| `AGENTS.md`, `CLAUDE.md`, `docs/PLAN.md` | Tamamı | Kurallar, kararlar (M1…), ekranlar, backend istekleri |
+| `Mobil.txt` | Tamamı | Ödev şartları |
+| `c:\borsalig-web\docs\requirements.md` | Tamamı | Ortak gereksinimlerin tek kaynağı |
+| `c:\borsalig-web\docs\PLAN.md` | Kararlar (K3, K5, K9, K10), Mobil backend istekleri | Web kararları |
+| `c:\borsalig-web\docs\prompts\README.md` | Tamamı | K9 şablonu, atıf biçimi |
+| `c:\borsalig-web\BorsaLig.md` | §8, §9, §11, §12, §15, §19 | Roller, veri modeli, API taslağı, iş kuralları, mobil oturum, PDD planı |
+| `docs/prompts/README.md` | Tamamı | Mobil prompt kuralları |
+
+Öncelik: mobil `PLAN.md` kararları → `requirements.md` ve web `PLAN.md` → `BorsaLig.md`.
+
+## Promptlar
+
+### P-2.1 – G1 geçişi: okuma, plan ve sorular (21 Ara 2026)
+
+Web Faz 2 oturumunda hazırlanan geçiş metni. Kullanıcı yapıştırdı (aynen):
+
+````text
+# G1 geçişi: web Faz 2 bitti, mobil Faz 1 başlıyor
+
+Bu klasör BorsaLig'in mobil tarafı (`c:\borsalig-mobil`): Flutter uygulaması ve PDD dokümantasyonu. Backend ayrı bir repoda: `c:\borsalig-web` (Spring Boot, YDG dersi). Bu mesaj, web reposunda 21 Aralık 2026'da yapılan Faz 2 oturumunun özeti ve mobilde yapılacak G1 işinin tarifi. O oturumu görmedin, gereken her şey burada ve aşağıdaki dosyalarda.
+
+**Şimdilik dosya yazma.** Önce oku, sonra bu mesajın sonundaki "İlk adım" bölümüne göre bana plan ve sorularını sun.
+
+`c:\borsalig-web` altındaki hiçbir dosyayı değiştirme, sadece oku. Web tarafında bir değişiklik gerekiyorsa "Backend istekleri" tablosuna yaz, o iş web oturumunda yapılır.
+
+---
+
+## 1. Oku (bu sırayla)
+
+1. Bu repodaki `AGENTS.md`, `CLAUDE.md`, `docs/PLAN.md` (özellikle Kararlar M1–M20, Ekranlar, Backend istekleri B1–B16, Faz 1)
+2. `c:\borsalig-web\docs\requirements.md`: **tamamını oku.** Ortak gereksinimlerin tek kaynağı bu dosya (145 FR, 31 NFR, 8 invariant).
+3. `c:\borsalig-web\docs\prompts\README.md`: prompt dokümanlarının yeni şablonu (K9). Mobil prompt dosyaları da buna uyacak.
+4. `c:\borsalig-web\docs\prompts\03-gereksinimler.md`: `requirements.md`'yi üreten prompt. Şablonun dolu bir örneği ve kullanım kaydı nasıl tutuluyor, buradan gör.
+5. `c:\borsalig-web\docs\PLAN.md`: Kararlar tablosu (K5, K9, K10 yeni) ve "Mobil backend istekleri (B1–B16)" bölümü
+6. `c:\borsalig-web\BorsaLig.md`: sadece §8 (roller), §9 (veri modeli, **güncellendi**), §11 (API taslağı, **güncellendi**), §12 (iş kuralları, **güncellendi**), §15 (mobil oturum), §19 (PDD planı). Dosyanın tamamını okuma.
+7. Hocanın PDD örneği: `C:\Projects\MobilGelistirme\flutter_pdd\flutter_pdd\prompts\` (README.md ve 2-3 dosya yeter). Web şablonu buradan türetildi.
+
+İki dosya çelişirse: `requirements.md` ve web `PLAN.md` kararları, `BorsaLig.md`'den önce gelir.
+
+---
+
+## 2. Web Faz 2'de ne oldu
+
+### 2.1 PDD şablonu değişti (web K9)
+
+Hoca mobil ders için bir PDD örneği verdi (`flutter_pdd/prompts`). Web reposunda backend prompt'ları bu örneğe göre kuruldu, `docs/prompts/README.md`'de kuralları var:
+
+- Her prompt kümesi bir dosya: `NN-modul-adi.md`. İçindeki prompt'lar `P-x.y`, kabul kriterleri `AC-x.y`.
+- Başlıklar: hocanın 6 başlığı (Amaç, Bağlam, Promptlar, Kabul kriterleri, Kapsam dışı, Çıktılar) + 4 ek (Gereksinimler, Referans dokümanlar, Doğrulama, Kullanım kaydı).
+- Kod dosyasının ilk satırında hangi prompt'tan geldiği yazılır: `// P-7.3 – Emir servisi`.
+- Test adında `AC` değil gereksinim numarası (`FR-...`) geçer, çünkü AI ajanı ve izlenebilirlik tablosu FR numarasına bakar.
+- Commit'lenmiş dosya adı ve `P`/`AC` numaraları değişmez (mobil 08 bunlara atıf yapacak).
+- Faz 0 ve 1 prompt dosyası olmadan yapılmıştı, `01-iskelet.md` ve `02-pipeline-ve-deploy.md` başlarında "sonradan yazıldı" notuyla geriye dönük eklendi.
+
+**Mobile etkisi:** Mobil M14 ve B15 "mobil prompt şablonu kullanılır" diyor. Bu eski şablon (`BorsaLig.md` §19) artık geçersiz, yerine web K9 şablonu geçti. Mobil prompt dosyaları da K9 şablonuyla yazılacak.
+
+### 2.2 Gereksinimler yazıldı
+
+`c:\borsalig-web\docs\requirements.md` hazır:
+
+| Modül | Önek | Sayı | | Modül | Önek | Sayı |
+|---|---|---|---|---|---|---|
+| Kayıt, giriş, kendi hesabı | AUTH | 15 | | Portföy | PRT | 8 |
+| Kullanıcı yönetimi | USR | 8 | | Ligler | LGE | 24 |
+| Rol ve yetki | ROLE | 6 | | İzleme listesi | WCH | 8 |
+| Piyasa, sektör, varlık | MKT | 13 | | Fiyat alarmı | ALR | 9 |
+| Simülatör, piyasa saatleri | SIM | 11 | | Bildirim | NTF | 6 |
+| Emir | TRD | 28 | | Duyuru | ANN | 5 |
+| | | | | Raporlar | RPT | 4 |
+
+Ayrıca NFR-SEC (7), NFR-API (8), NFR-TST (8), NFR-CI (8) ve INV-01…08 (her biri için AI ajanının API'den nasıl denetleyeceği).
+
+Önemli yapı bilgileri:
+- Her modülde bir **"API:"** satırı (endpoint listesi) ve bir tablo: `No | Gereksinim | Yetki | Kabul kriteri | İlgili`.
+- Gereksinimler rol adına değil **yetki koduna** bağlı (admin rol-yetki eşlemesini değiştirebiliyor). Başta "Roller ve varsayılan yetkiler" tablosu var: 22 yetki kodu × 4 rol.
+- "Ortak kabul kuralları": 200 başarı, 400 validasyon, 401 kimlik yok, 403 yetki yok **veya kayıt başkasının**, 404 yok, 409 çakışma, 422 iş kuralı. Reddedilen istek hiçbir şeyi değiştirmez (tek istisna: 422 alan emir `REJECTED` olarak saklanır).
+- "İlgili" sütununda mobil B numaraları geçiyor; B1–B13'ün hepsi en az bir gereksinimde karşılandı.
+- Kabul kriterlerinde elle hesaplanmış sayısal örnekler var. Mobil 02'de bunlar tekrar yazılmaz, numarayla atıf yapılır.
+
+### 2.3 Bu oturumda verilen kararlar
+
+Kullanıcıyla tek tek konuşuldu. Mobil 02'yi ve ekran davranışlarını doğrudan etkiliyorlar.
+
+| # | Karar | Nerede |
+|---|---|---|
+| **K10** | **Kapalı piyasada emir reddedilmez, kuyruğa alınır** (gerçek borsadaki gibi). Emir `PENDING` bekler, piyasa açılınca verilme sırasına göre o anki fiyattan gerçekleşir. Kurallar gerçekleşme anında yeniden denetlenir; para yetmezse `REJECTED` olur. | FR-TRD-10, 20, 21 |
+| | **Emir durumları:** `PENDING`, `FILLED`, `REJECTED`, `CANCELLED`. Sadece `PENDING` emir iptal edilebilir. | FR-TRD-22, 23 |
+| S4 | **Reddedilen emir saklanır** (Midas'taki gibi), ret nedeniyle birlikte emir geçmişinde görünür. | FR-TRD-01, 18 |
+| S5 | **Blokaj** (bankalardaki gibi): bekleyen alım emri tutarı kadar nakdi, bekleyen satış emri adedi kadar pozisyonu bloke eder. `availableCash` = nakit − bloke, `availableQuantity` = adet − bloke. Yeni emirler kullanılabilir tutarla denetlenir. Bloke para toplam varlığa ve sıralamaya dahildir. | FR-TRD-25…27, FR-PRT-05 |
+| S6 | Lig bitince o ligin bekleyen emirleri iptal edilir. | FR-TRD-24 |
+| S2 | Para 2 hane, fiyat 4 hane, `HALF_UP`. | NFR-API-07 |
+| S3 | Lig başlamadan emir verilemez. | FR-TRD-14 |
+| S7 | Çıkışta sunucu token'ı geçersiz kılmaz, token cihazdan silinir (M5 ile aynı). Pasifleştirilen kullanıcının token'ı ise hemen geçersiz olur. | FR-AUTH-11, 15 |
+| S8 | Geçmişi olmayan kullanıcı silinir, geçmişi olan silinemez (422), pasifleştirilir. | FR-USR-05, 07 |
+| S9 | **Roller sabit (4 rol).** Admin rol oluşturmaz/silmez, sadece rollerin yetki listesini değiştirir. Mobil ekran 15 bu şekilde çalışır. | FR-ROLE-01…05 |
+| S10 | Tek sanal para birimi (TL), kur dönüşümü yok. `currency` sadece bilgi. | — |
+| S11 | Hafta sonu piyasalar kapalı (`weekendOpen`; CRYPTO açık). | FR-SIM-01 |
+| S12 | Kişisel portföy kayıtta otomatik 100.000 ile açılır, sıfırlama yok. | FR-PRT-01 |
+| S13 | OWNER başlamamış ligi silebilir. **Üye ligden kendisi ayrılabilir** (kullanıcının kararı): başlamamış ligde üyelik ve portföy silinir; süren ligde sıralamadan çıkar, portföyü okunur kalır, yeni emir veremez; biten ligden ve OWNER ayrılamaz. | FR-LGE-21…24 |
+| S14 | LLM'e ulaşılamazsa deploy durmalı mı: Faz 10'a bırakıldı. | — |
+| K5 | Şema yönetimi Flyway. | — |
+
+Kullanıcının onayladığı diğer öneriler: şifre en az 8 karakter; e-posta büyük/küçük harf duyarsız; kayıt cevabı giriş cevabıyla aynı (token döner); şifre değiştirirken eski şifre yanlışsa **422** (401 değil, çünkü 401 mobilde oturumu kapatıyor); admin kendini pasifleştiremez; davet kodunu sadece üyeler görür; biten ligin sıralaması bitiş anındaki değerlerle sabitlenir; bekleyen emir gerçekleşince veya reddedilince bildirim gelir (`ORDER_FILLED`, `ORDER_REJECTED`); sayfalar 0'dan başlar, varsayılan 20, en fazla 100.
+
+### 2.4 Veri modeli güncellendi (`BorsaLig.md` §9)
+
+20 tablo korundu, alan eklendi:
+- `markets.weekend_open`
+- `portfolios.reserved_cash`, `portfolios.starting_balance`
+- `holdings.reserved_quantity`
+- `orders.status` (PENDING/FILLED/REJECTED/CANCELLED), `orders.reserved_amount`, `orders.reject_reason`, `orders.version`
+- `leagues.winner_id`, `leagues.status` (PENDING/ACTIVE/FINISHED)
+- `league_members.final_value`, `league_members.left_at`
+- `price_alerts.created_at`, `announcements.updated_at`
+- `notifications.type`: PRICE_ALERT, LEAGUE_FINISHED, ORDER_FILLED, ORDER_REJECTED
+- Benzersizlik kuralları (e-posta, piyasa kodu, sembol, davet kodu, kullanıcı başına tek kişisel portföy …) §9'un sonunda.
+
+### 2.5 API taslağı güncellendi (`BorsaLig.md` §11)
+
+Yeni uçlar: `/users/me` (GET, PUT, şifre), `/sectors`, `/portfolios/{id}`, `/portfolios/{id}/trades`, lig düzenleme/silme/ayrılma, bildirim okundu/hepsini okundu/okunmamış sayısı, duyuru POST/PUT/DELETE, `/admin/roles/{id}/permissions`, `/admin/sectors`, `GET /admin/simulator`. Test uçlarına (sadece test/ci) `/api/test/clock` ve `/api/test/orders/process-pending` eklendi. Kesin liste `requirements.md`'deki her modülün "API:" satırında.
+
+### 2.6 Mobil backend istekleri (B1–B16) eşlendi
+
+Web `docs/PLAN.md` "Mobil backend istekleri" bölümünde her B isteği bir gereksinim numarasına ve bir web fazına bağlandı. Mobil `PLAN.md`'deki tabloda durumları güncellenecek (aşağıda).
+
+### 2.7 Takvim
+
+Web 2 gün geride (Faz 2 hedefi 19 Ara'ydı, 21 Ara'da bitti). Bu yüzden G1 bölündü:
+
+- **G1'de (şimdi):** 01, 02, 03, **04, 06**, 08 (boş tablo ve kural). 04 ve 06 web Faz 3 (entity) ve Faz 4 (auth) prompt'larının referansı (M17, B16), bu yüzden kesin hâlleriyle yazılır.
+- **G2'nin başında (31 Ara):** 05 (UI/UX) ve 07 (API). Mobil kod G2'de başladığı için "önce doküman, sonra kod" kuralı bozulmaz; 07 o zaman Swagger'la tek seferde doğru yazılır.
+
+---
+
+## 3. G1'de yapılacaklar
+
+### 3.1 Dokümanlar
+
+| Doküman | Nasıl | Not |
+|---|---|---|
+| `01-project-overview.md` | Hızlı | Amaç, kapsam, roller, iki repo ilişkisi, kapsam dışı (`requirements.md` "Kapsam dışı") |
+| `02-functional-requirements.md` | **#birlikte** | Aşağıdaki 3.2 |
+| `03-technical-architecture.md` | Hızlı | Spring Boot + Flutter, katmanlar (M1, M3), oturum (M5), ortamlar. Emir kuyruğu ve blokajın akışı (Mermaid) |
+| `04-database-design.md` | **#birlikte**, kesin hâl | `BorsaLig.md` §9'un yeni hâli: 20 tablo, alanlar ve tipler (para `numeric(…,2)`, fiyat `numeric(…,4)`), kısıtlar, ilişkiler, Mermaid ER diyagramı. Web Faz 3 bunu referans alacak, web §9 ile birebir tutarlı olmalı |
+| `06-authentication-authorization.md` | **#birlikte**, kesin hâl | Kayıt/giriş/çıkış, token saklama, 401/403 davranışı, 22 yetki kodu ve varsayılan rol-yetki tablosu (`requirements.md`'den), ekran-yetki eşlemesi, sahiplik kuralları (403), yetki değişikliğinin hemen etkili olması. Web Faz 4 bunu referans alacak |
+| `08-traceability.md` | Sadece iskelet | Boş tablo ve doldurma kuralı. Web prompt'larına atıf biçimi: `borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3)` |
+| `05`, `07` | **G2'ye** | Şimdi yazılmaz |
+
+### 3.2 `02-functional-requirements.md` nasıl yazılır
+
+- Ortak gereksinimler **web numaralarıyla** (`FR-TRD-01` …). Web'deki kabul kriterleri kopyalanmaz, numarayla atıf yapılır; mobil 02 bunları **ekran davranışıyla** genişletir (hangi ekranda, hangi buton, yükleniyor/boş/hata durumu, hangi mesaj).
+- Mobile özel olanlar `FR-MOB-xx`, `NFR-MOB-xx` (M13): token saklama, otomatik giriş, periyodik fiyat yenileme, ayarlar, geliştirici modu (M11) gibi.
+- `INV-01…08` listelenir, mobilin bunları nasıl gösterdiği (ör. bakiye hiçbir yerde eksi görünmez) yazılır; mobil iş kuralı hesaplamaz (B11).
+- Bu oturumun kararlarından ekranlara yansıyacak olanlar:
+  - **Emir ver (ekran 6):** piyasa kapalıysa "emriniz piyasa açılınca gerçekleşecek" bilgisi; ön kontrol `availableCash` / `availableQuantity` ile.
+  - **Emirlerim (ekran 7):** dört durum, `REJECTED` için ret nedeni, `PENDING` için "İptal" butonu ve bloke tutar.
+  - **Portföy (ekran 8):** nakit, bloke nakit ve kullanılabilir nakit ayrı; pozisyonda bloke adet.
+  - **Lig ekranları (9–11):** "Ligden ayrıl" (OWNER'da yok), OWNER için başlamamış ligde "Ligi sil"; davet kodu sadece üyeye; biten ligde sabit sıralama ve kazanan.
+  - **Bildirimler (ekran 12):** dört bildirim türü; okunmamış sayısı rozeti.
+  - **Rol ve yetki (ekran 15):** roller sabit, sadece yetki atanır.
+  - **Profil (ekran 13):** şifre değiştirmede eski şifre yanlışsa 422 mesajı, oturum kapanmaz.
+
+### 3.3 Mobil `PLAN.md` güncellemeleri
+
+- **M14** ve **B15** metni: "mobil prompt şablonu" yerine "web K9 şablonu (`borsalig-web/docs/prompts/README.md`)".
+- **B1–B16 durumu:** ⏳ → "eşlendi (web PLAN.md)". B15 web tarafında tamamlandı.
+- **Faz 1 kutuları:** 05 ve 07, G2'nin başındaki faza taşınır; Faz 1 "Bitti sayılır" tanımı buna göre güncellenir.
+- **Takvim ve "Şu an"** satırı: G1 21 Ara'da yapılıyor (19 Ara değil).
+- Bu oturumdaki kararlar (K10 kuyruk, S5 blokaj, S9 sabit roller, S13 ligden ayrılma …) Kararlar tablosuna atıf olarak eklenebilir; tekrar tartışılmaz.
+
+### 3.4 Prompt dosyaları
+
+- `docs/prompts/documentation.md` (K9 şablonuyla): G1 dokümanlarını yazdıran prompt'lar. **Bu geçiş metni ilk kaydıdır**, "Promptlar" bölümüne aynen girer.
+- `docs/prompts/project-setup.md` eski şablonla yazılmış. K9 şablonuna çekilmesini öner (içerik ve kullanım kaydı korunur, başlıklar değişir). Dosya adlandırmasının web gibi numaralı mı (`01-...`) yoksa `Mobil.txt`'deki gibi mi (`project-setup.md`) olacağını kullanıcıya sor.
+
+---
+
+## 4. Kurallar
+
+- `c:\borsalig-web` altında hiçbir dosyayı değiştirme.
+- Gereksinim numaralarını değiştirme, yeniden numaralama yapma. Web'de olmayan ortak bir gereksinim gerekiyorsa "Backend istekleri"ne yaz.
+- Uydurma: bir şey belirsizse kullanıcıya sor. Mobilde yeni bir kural önerirsen "(öneri)" diye işaretle.
+- 02, 04, 06 #birlikte: kod yok ama önce kısa plan, sonra küçük adımlar, kullanıcı onaylar.
+- Dokümanlar Türkçe; tablolar ve Mermaid diyagramları Obsidian'da açılacak.
+- Commit ve push sadece kullanıcı isteyince. Commit mesajı Türkçe ve kısa. Commit'e Co-Authored-By satırı ekleme.
+
+## 5. Bitti sayılır
+
+01, 02, 03, 04, 06, 08 (iskelet) yazıldı ve commit'lendi; mobil `PLAN.md` güncellendi; `prompts/documentation.md` kullanım kaydıyla var. Sonra web reposunda **Faz 3 (veri modeli)** yeni bir oturumla başlar ve mobil 04'ü referans alır.
+
+## İlk adım
+
+Okumayı bitirince bana şunları sun, dosya yazmadan:
+1. G1 için 3-5 maddelik plan (hangi doküman hangi sırayla, hangisi #birlikte).
+2. Okurken bulduğun çelişkiler veya eksikler (ör. mobil Ekranlar tablosu ile yeni kararlar arasında).
+3. Sorular: her birinde kısa gerekçe ve önerin.
+````
+
+Aynı mesajda kullanıcının eki (aynen):
+
+````text
+bu doküman faz 2 de konuştuğumuz mobil tarafında senin hatırlaman için oluşturulan geçiş dosyası şimdi  gerekli dosya yollarını verecem C:\borsalig-web burada web ile ilgili istediğin şeyi görebilirsin , C:\Projects\MobilGelistirme\flutter_pdd\flutter_pdd\prompts bu dosya yolunda da hocanın geçen derste attığı örnek pdd dosyası ama bizimki bundan çok ama çok daha kapsamlı olacak örnek anlamında bu proje bizim gereksinimlerimize göre değiştirecez tabi ki de gerekli gereksinim dosyası web kısmında oluşturuldu mobil in faz 1 için görevlere başlayalım
+````
+
+**Ajanın cevabı (özet).** 5 adımlı plan (hazırlık → 04 → 06 → 01 + 03 → 02 + 08), 18 çelişki veya eksik, 7 soru. Kullanıcı bütün önerileri kabul etti (P-2.2).
+
+| # | Soru veya bulgu | Sonuç |
+|---|---|---|
+| 1 | Prompt dosya adları numaralı mı? | Numaralı, `Mobil.txt` adları korunur (M21). `project-setup.md` → `01-project-setup.md` |
+| 2 | Doküman prompt'ları önceden mi yazılsın? | Evet, bu dosyadaki P-2.3…P-2.8 (M22) |
+| 3 | 02'nin kapsamı | Mobilde görünen FR'ler satır alır, diğerleri numarasıyla listelenir (M23) |
+| 4 | Emir ekranında ön kontrol | Komisyon hesaplanmaz (M24) |
+| 5 | Alarm düzenleme API'de yok; ayrılmış/biten lig portföyü ayırt edilemiyor | Düzenleme yok (M25); B17 |
+| 6 | Ekran 16'nın erişimi tek koda bağlı; kullanıcı oluşturma ekranı yok | M26 |
+| 7 | Commit planı | 3 doküman commit'i: (a) plan ve prompt dosyaları, (b) 04 + 06, (c) 01, 02, 03, 08 |
+| — | Oturum ayrıntıları (login 401, ağ hatası, `/users/me` tazeleme, saat dilimi) | M27, 06'ya girer |
+| — | Rol kodları, `leagues.status` kolonu, silinen portföyün `REJECTED` emirleri | P-2.3'te karar olarak sorulur |
+| — | Commit hash'i yanlış (`8165aad` → `f690c08`), M20 canlı adres, Faz 4–6 görev metinleri, AGENTS örnek test adı | P-2.2'de düzeltildi |
+
+### P-2.2 – Hazırlık: plan, kurallar ve prompt dosyaları (21 Ara 2026)
+
+Kullanıcının mesajı (aynen):
+
+````text
+Öneriler kabul
+````
+
+Mesaj, P-2.1'in cevabındaki planı ve 7 sorunun önerilerini onaylar. Aşağıdaki metin plan adımı 1'in yeniden kullanılabilir hâlidir. Ajan bu metni aynı oturumda, işi yaparken yazdı.
+
+```text
+G1 hazırlığını yap. Kod yok, sadece doküman. c:\borsalig-web'e dokunma.
+
+1. docs/prompts/README.md: web docs/prompts/README.md'deki K9 şablonunu mobile uyarla. Yöntem, dosya adı ve numaralar (NN-ad.md, P-x.y, AC-x.y; numaralar değişmez; başka repoya atıf repo adıyla), şablon tablosu ve boş şablon (Doğrulama: flutter analyze, flutter test), mobil prompt yazma kuralları (nereye, sözleşme, ekran davranışı, yetki kodu, iş kuralı sınırı, test, sınır, backend etkisi), kod prompt'ları için Flutter genel sistem bağlamı (AGENTS.md'nin özeti), koda ve teste atıf (Dart dosyasının ilk satırı // P-x.y), kalite kapısı, 14 prompt kümesinin tablosu (AGENTS.md'deki sırayla numaralı: 01-project-setup … 14-testing; her birinin fazı ve ekranları).
+2. docs/prompts/project-setup.md'yi git mv ile 01-project-setup.md yap ve K9 başlıklarına çek. Prompt metinleri ve kullanım kaydı aynen kalır; eski "Prompt 1/2" P-1.1/P-1.2 olur. Başına şablon değişikliği notu koy. Commit hash'ini git log'la doğrula.
+3. docs/prompts/02-documentation.md: K9 şablonuyla. P-2.1 = G1 geçiş metni ve kullanıcının eki, aynen. Ajanın cevabının özeti tablo olarak. P-2.2 = bu prompt. P-2.3…P-2.8 = sırayla 04, 06, 01, 03, 02, 08'i yazdıracak, aynen tekrar kullanılabilir prompt'lar. Her biri: referanslar, önce sorulacak kararlar (#birlikte olanlarda), dosyanın bölümleri, kurallar, bitince dur. Kabul kriterleri (AC-2.x), kapsam dışı (05 ve 07 G2'de P-2.9 ve sonrası olarak eklenecek), çıktılar, doğrulama komutları, kullanım kaydı.
+4. docs/PLAN.md:
+   - "Şu an" satırı, takvim (G1 21 Ara, web 2 gün geride), G1 açıklaması.
+   - M14 metni web K9'a; M20 canlı adres (web K3); yeni kararlar M21–M27 (kabul edilen öneriler); web kararlarına (K9, K10, S2–S13) atıf notu.
+   - Ekranlar tablosu: Dashboard yetki koduna göre bölümler; ekran 7 iptal ORDER_CANCEL; ekran 10 ve 11 OWNER işlemleri ve ligden ayrılma; ekran 14 kullanıcı ekleme; ekran 16 kodlardan herhangi biri; ekran 18 düzenleme yok.
+   - Backend istekleri: B1–B16 durumu "eşlendi (web PLAN.md)", B15 ✅, M14/B15 metni; yeni B17 (portföy listesinde lig durumu ve ayrılma bilgisi).
+   - Faz 1 görevleri ve "bitti sayılır" (05 ve 07 Faz 2'ye, üç commit), Faz 2'ye 05 ve 07; Faz 3–6'daki prompt dosya adları numaralı; Faz 4–6 görev metinleri K10, S5, S13, M24–M26'ya göre. Faz 0'daki commit hash'i f690c08.
+5. AGENTS.md: Belgeler tablosuna prompts/README.md; PDD kuralı 3'ü K9'a (README'ye atıf, numaralı dosya listesi, Dart dosyasının ilk satırı); kural 4'teki örnek test adı (FR-AUTH-04); kural 5'teki izlenebilirlik örneği P numaralarıyla; kural 8 K9; komutlarda canlı adres; bilinen tuzaklarda sunucunun açılış süresi ve saat dilimi (M27).
+
+Bitince değişiklikleri özetle ve dur. Commit kullanıcı isteyince.
+```
+
+### P-2.3 – 04-database-design.md (kesin hâl) #birlikte
+
+```text
+docs/04-database-design.md dosyasını yaz. Kesin hâldir: web Faz 3 (entity'ler ve Flyway migration'ları, borsalig-web: docs/prompts/04-veri-modeli.md) bu dosyayı referans alır (M17, B16). Önce kararları sor, onaydan sonra dosyayı yaz.
+
+Referanslar: c:\borsalig-web\BorsaLig.md §9 (20 tablo, alanlar, benzersizlik kuralları), c:\borsalig-web\docs\requirements.md (alan adları ve kurallar: AUTH, USR, MKT, TRD, PRT, LGE, WCH, ALR, NTF, ANN; NFR-API-07, 08; INV-01…08), c:\borsalig-web\docs\PLAN.md K5 (Flyway), docs/PLAN.md kararları.
+
+Kurallar:
+- §9 ile birebir tutarlı ol: tablo ve alan eklenmez, çıkarılmaz, adı değişmez. §9'da olmayan her şey (tip, uzunluk, varsayılan, ON DELETE, CHECK, index) "(öneri)" olarak işaretlenir, kullanıcı onaylayınca işaret kalkar. §9'da bir eksik bulursan dosyaya ekleme, "Açık noktalar"a ve kullanıcıya yaz; o iş web oturumunda yapılır.
+- Tablo sayısı 20'dir (Mobil.txt en az 15 ister).
+
+Adım 1 – Kararları sor (dosya yazmadan). Her biri için gerekçe ve öneri:
+1. Anahtarlar: id tipi ve üretimi.
+2. Para alanları (cash_balance, reserved_cash, starting_balance, reserved_amount, commission, final_value) numeric(?,2); fiyat alanları (current_price, price, target_price) numeric(?,4); avg_cost para mı fiyat mı; commission_rate hassasiyeti.
+3. Zaman: timestamp (saat dilimsiz, Europe/Istanbul, NFR-API-08); open_time, close_time için time.
+4. Sabit değerler (side, type, status, condition, league_members.role, notifications.type): varchar + CHECK mi, PostgreSQL enum mu.
+5. Metin uzunlukları: requirements.md'deki sınırlarla (FR-AUTH-04, FR-LGE-02, FR-WCH-01, FR-ANN-02).
+6. Rol adları (roles.name) ve API'deki user.role değerleri; permissions.code'un 22 değeri ve açıklamaları (requirements.md "Roller ve varsayılan yetkiler").
+7. leagues.status kolonunda ne saklanır: requirements.md'ye göre PENDING ve ACTIVE saatten hesaplanır, FINISHED zamanlanmış görevle yazılır.
+8. Silme davranışı (ON DELETE): lig silinince, üye çıkarılınca veya ayrılınca silinen portföyün emirleri (başlamamış ligde REJECTED emir olabilir, FR-TRD-14; FR-LGE-09, 21, 22); izleme listesi silinince öğeleri (FR-WCH-04); kullanıcı, varlık, piyasa ve sektör sadece geçmişi yoksa silinir (FR-USR-07, FR-MKT-08, 09, 12).
+9. Benzersizlik ve kısmi index'ler (§9 sonu; e-posta harf duyarsız), CHECK kısıtları (INV-01, INV-02: cash_balance ≥ 0, 0 ≤ reserved_cash ≤ cash_balance, quantity ≥ 1, 0 ≤ reserved_quantity ≤ quantity, fiyat > 0 …).
+10. version alanları (portfolios, holdings, orders) ve neden gerektikleri (FR-TRD-19, iptal ile gerçekleşmenin çakışması).
+11. Index'ler: sık sorgular (emir listesi, fiyat geçmişi, bildirimler, sıralama).
+12. Başlangıç verisi: 4 rol, 22 yetki, role_permissions (requirements.md tablosu), 4 piyasa (kod, ad, para birimi, saatler, komisyon oranı, weekend_open), sektörler, örnek varlıklar.
+
+Adım 2 – Onaydan sonra dosyayı şu bölümlerle yaz (Obsidian frontmatter, Türkçe):
+1. Amaç ve kaynaklar: §9 ile ilişki, web Faz 3'ün bu dosyayı nasıl kullanacağı, mobilin tablolara doğrudan erişmediği.
+2. Genel kurallar: adlandırma (snake_case, çoğul tablo adı), tipler, zaman, para ve fiyat yuvarlaması (NFR-API-07), sabit değerler.
+3. ER diyagramı: Mermaid erDiagram, 20 tablo, ilişki kardinaliteleri, her tabloda anahtar alanlar.
+4. Tablolar: her tablo "### <n>. <tablo_adı>" başlığıyla (n = §9'daki sıra), bir cümle amaç ve | Kolon | Tip | Null | Varsayılan | Kısıt | Açıklama (ilgili FR) | tablosu.
+5. İlişkiler ve silme davranışı: | FK | Hedef | ON DELETE | Neden (FR) |.
+6. Benzersizlik, CHECK kısıtları ve index'ler.
+7. Saklanmayan, hesaplanan değerler: availableCash, availableQuantity, holdingsValue, totalValue, profitLoss, piyasanın open alanı, ligin ACTIVE durumu … Her biri için formül değil, requirements.md numarası (FR-PRT-04 gibi).
+8. Başlangıç verisi (Flyway seed).
+9. Veri bütünlüğü: transaction sınırları, optimistic locking, hangi invariant'ı hangi kısıt koruyor (INV → kısıt eşlemesi).
+10. Mobil ile ilişki: hangi mobil ekran hangi tabloların verisini (API üzerinden) gösterir.
+11. Açık noktalar ve web oturumuna gidecekler.
+
+Bitince kararları ve açık noktaları özetle, sonra dur.
+```
+
+### P-2.4 – 06-authentication-authorization.md (kesin hâl) #birlikte
+
+```text
+docs/06-authentication-authorization.md dosyasını yaz. Kesin hâldir: web Faz 4 (borsalig-web: docs/prompts/05-kimlik-dogrulama-ve-yetki.md) bu dosyayı referans alır (M17, B16). Önce kısa bir plan ve kararları sun, onaydan sonra yaz.
+
+Referanslar: c:\borsalig-web\docs\requirements.md (Roller ve varsayılan yetkiler, Ortak kabul kuralları, AUTH, USR, ROLE, her modülün "yetkisi olmayan" FR'si, NFR-SEC, NFR-API-02, INV-07, INV-08), c:\borsalig-web\BorsaLig.md §8 ve §15, docs/PLAN.md (M5, M6, M7, M8, M11, M26, M27, Ekranlar tablosu), AGENTS.md "Backend ile bağlantı".
+
+Kurallar:
+- Yetki kodları ve varsayılan eşleme requirements.md'deki tabloyla birebir aynıdır (22 kod × 4 rol). Kod eklenmez, adı değişmez.
+- Ekran ve buton görünürlüğü yetki koduna bağlıdır, rol adına değil (M6). Görünürlük sadece arayüz içindir, asıl kontrol backend'dedir (NFR-SEC-05).
+- Her kural ilgili FR / NFR / INV numarasıyla yazılır. Kaynaklarda olmayan bir kural "(öneri)" diye işaretlenir.
+
+Önce sorulacaklar (gerekçe ve öneriyle): yetkisiz route'a gidilince ne olur (yönlendirme veya "yetkiniz yok" ekranı); alt menünün hangi kodlarla oluştuğu (en fazla 5 öğe, kalanı "Daha fazla"); geliştirici modunun (M11) hangi butonları gösterdiği; otomatik girişte sunucu uyanırken gösterilecek ekran.
+
+Dosyanın bölümleri (Obsidian frontmatter, Türkçe):
+1. Amaç ve kapsam: mobil ve backend tarafı, kaynaklar.
+2. Kimlik doğrulama akışları: kayıt (FR-AUTH-01…04), giriş (05…07), otomatik giriş (M5, FR-AUTH-12), çıkış (FR-AUTH-15, S7), şifre değiştirme (FR-AUTH-14). Her biri için Mermaid sequenceDiagram (Ekran → Provider → ApiClient → Backend → TokenStorage).
+3. Token yönetimi: flutter_secure_storage, 24 saat, refresh token yok, token ve şifre loglanmaz, expiresAt cihaz saatiyle karşılaştırılmaz (M27), interceptor her isteğe Bearer ekler.
+4. HTTP durumlarına göre mobil davranış: | Durum | Ne zaman (requirements "Ortak kabul kuralları") | Mobil ne yapar |. 400 alan bazlı hatalar (NFR-API-05), 401 (token silinir, login'e; login ve register cevabındaki 401 hariç, M27), 403 (mesaj, oturum kalır, /users/me yenilenir, M27), 404, 409, 422 (mesaj; şifre değiştirmede eski şifre yanlış), ağ hatası ve zaman aşımı (token silinmez, Tekrar dene).
+5. Roller ve yetki kodları: 4 global rol; 22 kod × 4 rol tablosu (requirements.md'den aynen); her kodun açıklaması; lig içi roller (OWNER, MEMBER).
+6. Ekran erişimi: 20 ekranın her biri için | # | Ekran | Gereken kod (veya "Giriş yapmış herkes") | Kod yoksa | Faz |. Route koruması (go_router redirect) ve alt menü.
+7. İşlem ve buton eşlemesi: | Ekran | Buton / işlem | Yetki kodu | Ek koşul (sahiplik, OWNER, lig durumu, emir durumu) | FR |. Bütün yazma işlemleri dahil.
+8. Sahiplik ve lig içi roller: hangi kayıtlar sahiplik ister (requirements "Ortak kabul kuralları", INV-07), OWNER işlemleri ve durum koşulları (FR-LGE-07…09, 21…24), davet kodunun görünürlüğü (FR-LGE-11).
+9. Yetki değişikliğinin etkisi: yetkiler her istekte veritabanından okunur (B3, FR-ROLE-04, FR-USR-04); pasifleştirilen kullanıcının token'ı hemen geçersiz olur (FR-AUTH-11); mobilde /users/me ne zaman yenilenir ve menü nasıl güncellenir (M27); Admin rolünden ROLE_MANAGE çıkarılamaz (FR-ROLE-05), admin kendini pasifleştiremez (FR-USR-06).
+10. Backend tarafı (web Faz 4 için): JWT ve filtre (tokensız istek olduğu gibi geçer), getAuthorities (rol + yetki kodları), endpoint → @PreAuthorize yetki kodu tablosu (requirements.md'deki her modülün API satırından), açık adresler (NFR-SEC-03), 401/403'ün ApiError formatı (NFR-API-02).
+11. Güvenlik notları ve riskler: çalınan token 24 saat geçerli (S7), cihazda saklama, HTTPS, test endpoint'leri canlıda yok (NFR-SEC-04).
+12. Beklenen test senaryoları: mobil (route guard, PermissionGate, 401/403 davranışı) ve backend (requirements numaralarıyla), her biri FR numaralı.
+
+Bitince özetle ve dur.
+```
+
+### P-2.5 – 01-project-overview.md
+
+```text
+docs/01-project-overview.md dosyasını yaz. Kısa ve okunur olsun (1-2 sayfa), ayrıntı için diğer dokümanlara atıf yap.
+
+Referanslar: Mobil.txt, docs/PLAN.md, AGENTS.md, c:\borsalig-web\docs\requirements.md (Roller, Kapsam dışı), c:\borsalig-web\docs\PLAN.md (K1, K3, K4).
+
+Bölümler (Obsidian frontmatter, Türkçe):
+1. Proje: BorsaLig ne yapar (sanal bakiye, hisse alım-satımı, portföy, yatırım ligleri), kimler için, neden.
+2. İki ders, iki repo: borsalig-web (Spring Boot backend, React web arayüzü, CI/CD; YDG) ve borsalig-mobil (Flutter, PDD; Mobil). Uygulama canlı /api/v1'i kullanır (https://borsalig.onrender.com, web K3). Ortak gereksinim numaraları. Mermaid diyagramı: iki repo, canlı backend, PostgreSQL (Neon), mobil ve web istemciler.
+3. Roller: 4 global rol, her birinin uygulamada ne yaptığı, yetki koduna bağlılık (ayrıntı 06). Lig içi roller.
+4. Kapsam: modüller (requirements.md modül önekleri), 20 ekranın listesi (PLAN.md "Ekranlar", P1/P2), 20 tablo (ayrıntı 04).
+5. Temel kurallar: tek sanal para birimi (S10), piyasa saatleri ve emir kuyruğu (K10), blokaj (S5), ligler; ayrıntı 02 ve requirements.md.
+6. Kapsam dışı: requirements.md "Kapsam dışı" + AGENTS.md kesin kural 5.
+7. PDD yaklaşımı: doküman yapısı (01–08, modules/, prompts/), sıra (gereksinim → modül → prompt → kod → test → 08), Git geçmişinin kanıt olması.
+8. Takvim ve teslim: fazlar ve demo (PLAN.md).
+9. Dokümanlar haritası: her dokümanın tek cümlelik açıklaması ve linki.
+
+Kurallar: requirements.md'deki kabul kriterlerini kopyalama. Uydurma; bilinmeyen bir şeyi yazma, kullanıcıya sor. Bitince dur.
+```
+
+### P-2.6 – 03-technical-architecture.md
+
+```text
+docs/03-technical-architecture.md dosyasını yaz. Mimariyi etkileyen her değişiklik ileride bu dosyaya işlenir (AGENTS.md PDD kuralı 6).
+
+Referanslar: AGENTS.md (Teknoloji, Klasör yapısı, Ekran kuralları, Backend ile bağlantı, Bilinen tuzaklar), docs/PLAN.md (M1–M6, M11, M27), c:\borsalig-web\docs\PLAN.md (K1, K3, K4, K5, K8, K10), c:\borsalig-web\BorsaLig.md §5 ve §15, c:\borsalig-web\docs\requirements.md (TRD giriş metni, FR-TRD-10, 20…27, NFR-API-01…08), docs/04-database-design.md, docs/06-authentication-authorization.md.
+
+Bölümler (Obsidian frontmatter, Türkçe):
+1. Genel mimari: Mermaid diyagramı (Flutter uygulaması, React, Spring Boot, PostgreSQL, Render, Neon, GitHub Actions). Tek kaynak backend'dir, mobil hesap yapmaz (B11).
+2. Backend özeti: katmanlar (controller → service → repository, I-arayüz + impl), RootEntity / ApiError, Clock, Flyway (K5), profiller, simülatör. Ayrıntı web reposunda; atıf yap.
+3. Mobil mimari: katmanlar (screens → providers → repositories → services, M1, M3), klasör yapısı (AGENTS.md'den), Mermaid diyagramı, her katmanın sorumluluğu ve yasakları. Riverpod'un rolü kısaca (kullanıcı Flutter'ı yeni öğreniyor: provider, Notifier, AsyncValue ilk geçtiği yerde bir cümleyle açıklanır).
+4. Veri akışı: bir ekranın veriyi alması (ekran → provider → repository → ApiClient → backend → RootEntity → model → AsyncValue), sequenceDiagram. Hata akışı (ApiError → ApiException → ErrorView / SnackBar).
+5. Oturum: M5 ve M27, 06'ya atıf; uygulama açılışı akışı (flowchart).
+6. Emir kuyruğu ve blokaj (K10, S5): emir durumları için Mermaid stateDiagram (PENDING, FILLED, REJECTED, CANCELLED ve geçiş nedenleri: piyasa açık/kapalı, açılışta işlenme, kural tutmaması, iptal, lig bitişi); blokajın nakit ve adede etkisi (flowchart veya tablo, requirements.md numaralarıyla, örnek sayı kopyalamadan); mobilin bu akışta neyi gösterdiği (ekran 6, 7, 8, 12).
+7. Periyodik yenileme: hangi ekranlar, aralık (ayar, M4), ekran kapanınca durması, bildirim rozeti.
+8. Ortamlar: yerel backend (10.0.2.2, cleartext sadece debug), canlı (Render, HTTPS, açılış ~2 dk), --dart-define ile API_BASE_URL, debug/release farkı (geliştirici modu M11).
+9. Paketler ve neden seçildikleri; kod üretimi yok (M2).
+10. Test mimarisi: sahte repository ile override, test türleri (M12), test adı FR numarası.
+11. Mimari kararlar tablosu: M ve K numaralarıyla.
+
+Kurallar: requirements.md'deki iş kuralı formüllerini kopyalama, numarayla atıf yap. Bitince dur.
+```
+
+### P-2.7 – 02-functional-requirements.md #birlikte
+
+```text
+docs/02-functional-requirements.md dosyasını yaz. Ortak gereksinimler web numaralarıyla girer, mobil bunları ekran davranışıyla genişletir. Mobile özel olanlar FR-MOB / NFR-MOB numarası alır (M13). Adım adım çalış: her adımın sonunda dur, kullanıcı onaylasın.
+
+Referanslar: c:\borsalig-web\docs\requirements.md (tamamı), docs/PLAN.md (Ekranlar, M4–M13, M23–M27), docs/06-authentication-authorization.md (ekran ve buton eşlemesi), docs/04-database-design.md, AGENTS.md "Ekran kuralları".
+
+Kurallar:
+- Web numaraları değişmez, yeni ortak numara verilmez. Web'de olmayan ortak bir gereksinim gerekiyorsa PLAN.md "Backend istekleri"ne yazılır ve kullanıcıya söylenir.
+- Web'in kabul kriterleri ve sayısal örnekleri kopyalanmaz; numarayla atıf yapılır. Mobil satır sadece mobilde görüneni yazar.
+- Kapsam (M23): Mobilde görünen davranışı olan FR satır alır. Sadece backend'i ilgilendiren FR'ler (zamanlanmış görevler, simülatör iç kuralları, eşzamanlılık, test endpoint'leri …) modülün sonunda "Mobilde karşılığı yok" satırında listelenir. Bu listede her numara tam yazılır (FR-SIM-02, FR-SIM-03 …), aralık yazılmaz; doğrulama komutu buna dayanır. Böylece requirements.md'deki her FR dosyada bir kez geçer.
+- Mobil iş kuralı hesaplamaz (B11), backend'in değerini gösterir; sadece form validasyonu yapar (M24).
+- Kaynaklarda olmayan mobil kural "(öneri)" diye işaretlenir.
+- Ekran numaraları mobil PLAN.md "Ekranlar" tablosundandır (BorsaLig.md §10'daki numaralar değil).
+
+Dosyanın yapısı (Obsidian frontmatter, Türkçe):
+1. Giriş: dosyanın amacı, web requirements.md ile ilişkisi, numaralama kuralları, (öneri) işareti.
+2. Mobilde ortak kurallar: HTTP durumlarına göre ekran davranışı (06'ya atıf), Loading / Error / Empty, sayfalı listeler (NFR-API-04), validasyon hatalarının alan altında gösterimi (NFR-API-05), para ve fiyatın gösterimi (NFR-API-07: 2 ve 4 hane), zamanların gösterimi (NFR-API-08, M27), sabit değerlerin Türkçe etiketleri (BUY → Alım, PENDING → Bekliyor …).
+3. Modül bölümleri, requirements.md'deki sırayla: "## <Modül adı> (<ÖNEK>)", bir cümle kapsam, ilgili ekranlar, tablo:
+   | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
+   - Gereksinim: web'deki başlık, kısaltılmış.
+   - Ekran: mobil ekran numarası ve adı.
+   - Mobil davranış: hangi buton veya alan, form validasyonu, başarıda ne görünür, hangi hata kodunda hangi mesaj, boş durumda ne yazar.
+   - Görünürlük: yetki kodu ve ek koşul (06 ile aynı).
+   Sonra "Mobilde karşılığı yok: FR-XXX-NN, …" satırı.
+4. Mobile özel gereksinimler: FR-MOB-01 … (token saklama, otomatik giriş, 401/403 davranışı, route koruması, yetki koduna göre menü, periyodik fiyat yenileme, okunmamış bildirim rozeti, ayarlar, geliştirici modu M11, sunucu uyanırken bekleme mesajı …) ve NFR-MOB-01 … (responsive telefon/tablet, zaman aşımları, token/şifre loglanmaz, Türkçe arayüz, Android, flutter analyze temiz, test adlarında numara …). Tablo: | No | Gereksinim | Ekran | Kabul kriteri (ölçülebilir) | İlgili (M, B, FR) |.
+5. Invariant'lar: INV-01…08 için | INV | Mobilde nasıl görünür | Ekran |. Mobil değeri düzeltmez veya gizlemez, olduğu gibi gösterir; invariant'ları backend ve AI ajanı denetler.
+6. Ekran → gereksinim özeti: 20 ekranın her biri için ilgili numaralar (08 bunu kullanır).
+7. Açık noktalar.
+
+Adımlar (her adımın sonunda dur ve özetle):
+1. Giriş, mobilde ortak kurallar, AUTH, USR, ROLE.
+2. MKT, SIM.
+3. TRD, PRT (K10, S4, S5, M24: emir ekranında piyasa kapalıysa kuyruk bilgisi, kullanılabilir nakit ve adet, dört emir durumu, ret nedeni, iptal ve bloke tutar, portföyde nakit / bloke / kullanılabilir ayrımı).
+4. LGE (S13: ligden ayrılma, OWNER'ın ligi silmesi, davet kodu sadece üyeye, biten ligde sabit sıralama ve kazanan).
+5. WCH, ALR (M25: alarm düzenleme yok), NTF (dört tür, rozet), ANN, RPT.
+6. FR-MOB, NFR-MOB.
+7. Invariant'lar, ekran özeti, açık noktalar ve doğrulama komutları.
+```
+
+### P-2.8 – 08-traceability.md (iskelet)
+
+```text
+docs/08-traceability.md dosyasının iskeletini yaz. Satırlar ilgili modül bitince eklenir (AGENTS.md PDD kuralı 5), şimdi sadece yapı ve kural yazılır.
+
+Referanslar: AGENTS.md (PDD kuralları 4, 5), docs/prompts/README.md (atıf biçimi), c:\borsalig-web\docs\prompts\README.md ("Mobil ile bağlantı", prompt kümeleri tablosu), docs/02-functional-requirements.md.
+
+Bölümler (Obsidian frontmatter, Türkçe):
+1. Amaç: gereksinim → modül → prompt → kod → test zinciri; hocanın "izlenebilirlik" şartı.
+2. Doldurma kuralı: ne zaman satır eklenir (modül bitince, kullanım kaydıyla aynı anda), kim ekler (ajan), kim kontrol eder (kullanıcı); 02'deki her mobil satır ve her FR-MOB en sonunda bir satır alır; "Mobilde karşılığı yok" olanlar sadece backend sütunlarıyla, isteğe bağlı.
+3. Atıf biçimi: mobil prompt "prompts/06-trading.md (P-6.2)", web prompt "borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3)", kod "mobil: lib/screens/trading/order_screen.dart" ve "borsalig-web: OrderServiceImpl#buy", test "mobil: test/screens/order_screen_test.dart" ve "borsalig-web: OrderServiceTest". Test adlarında FR numarası geçtiği için arama komutu (grep) ile doğrulanır.
+4. Boş tablo: | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |, modül başlıklarıyla (requirements.md sırası) ve bir örnek satır (FR-TRD-01, "örnek" diye işaretli).
+5. Doküman izlenebilirliği: 01–08'in hangi prompt'la yazıldığı (bu dosya, P-2.x) ve commit'i.
+6. Doğrulama komutları: 02'deki her numaranın 08'de bir satırı var mı; test adlarında geçen numaralar.
+
+Bitince dur.
+```
+
+## Kabul kriterleri
+
+- **AC-2.1** (P-2.1) Plan, çelişkiler ve sorular dosya yazılmadan sunuldu; her soruda gerekçe ve öneri var.
+- **AC-2.2** (P-2.2) `PLAN.md`: M14 ve B15 web K9'a atıf yapıyor; B1–B16'nın durumu güncel; 05 ve 07 Faz 2'de; takvim ve "Şu an" 21 Ara; M20–M27 ve B17 var. `AGENTS.md` prompt kuralları K9'a uygun. `prompts/README.md`, `01-project-setup.md`, bu dosya var. `c:\borsalig-web` değişmedi.
+- **AC-2.3** (P-2.3) 04'te 20 tablo var; §9'daki her alan var, §9'da olmayan alan yok; her kolonun tipi, null ve kısıtı yazılı; her FK'nın ON DELETE davranışı ve nedeni var; Mermaid ER diyagramı Obsidian'da açılıyor; §9'da olmayan her şey "(öneri)" ya da kullanıcı onaylı.
+- **AC-2.4** (P-2.4) 06'daki yetki tablosu `requirements.md` ile aynı (22 kod × 4 rol); 20 ekranın her birinin erişim kuralı ve her yazma işleminin yetki kodu var; 400, 401, 403, 404, 409, 422 ve ağ hatası için mobil davranış yazılı; login 401 istisnası var; kurallar FR numaralı.
+- **AC-2.5** (P-2.5) 01 roller, iki repo ilişkisi, kapsam ve kapsam dışıyla; kabul kriteri kopyalamıyor.
+- **AC-2.6** (P-2.6) 03'te emir durum diyagramı dört durumu ve geçiş nedenlerini, mobil katman diyagramı M1 ve M3'ü gösteriyor.
+- **AC-2.7** (P-2.7) 02'deki her ortak numara `requirements.md`'de var; `requirements.md`'deki her FR 02'de ya satırda ya "Mobilde karşılığı yok" listesinde geçiyor; FR-MOB ve NFR-MOB numaraları benzersiz; web kabul kriterleri kopyalanmamış; 8 invariant listeli.
+- **AC-2.8** (P-2.8) 08'de tablo başlıkları, doldurma kuralı ve atıf biçimi var.
+
+## Kapsam dışı
+
+- Kod yazmak.
+- `05-ui-ux-guidelines.md` ve `07-api-specification.md`: G2'nin başında (Faz 2) bu dosyanın sonuna eklenecek prompt'larla (P-2.9 ve sonrası) yazılır.
+- Modül dokümanları (`docs/modules/`): Faz 3–6'da, ilgili kodun önünde.
+- Web reposundaki değişiklikler (B17, 04'teki öneriler): web oturumunda yapılır.
+
+## Çıktılar
+
+- P-2.2: `docs/PLAN.md`, `AGENTS.md`, `docs/prompts/README.md` (yeni), `docs/prompts/01-project-setup.md` (yeniden adlandırma), bu dosya (yeni)
+- P-2.3…P-2.8: `docs/04-database-design.md`, `docs/06-authentication-authorization.md`, `docs/01-project-overview.md`, `docs/03-technical-architecture.md`, `docs/02-functional-requirements.md`, `docs/08-traceability.md`
+
+## Doğrulama
+
+Bash aracında, proje kökünden. 2, 3 ve 4 numaralı kontroller dosyalar yazılınca çalıştırılır.
+
+```bash
+w=/c/borsalig-web/docs/requirements.md; m=docs/02-functional-requirements.md
+git -C /c/borsalig-web status --short                                                     # 1 web reposunda bizden değişiklik yok
+grep -oE "N?FR-[A-Z]+-[0-9]{2}|INV-0[1-8]" $m | grep -v MOB | sort -u | while read n; do grep -q "$n" $w || echo "$n web'de yok"; done   # 2
+grep -oE "^\| FR-[A-Z]+-[0-9]{2}" $w | cut -c3- | while read n; do grep -q "$n" $m || echo "$n 02'de yok"; done                         # 3
+grep -oE "^\| N?FR-MOB-[0-9]{2}" $m | sort | uniq -d                                       # 4 tekrarlanan mobil numara
+grep -cE "^### [0-9]+\. " docs/04-database-design.md                                       # 5 tablo sayısı
+```
+
+| # | Kontrol | Beklenen | Sonuç |
+|---|---|---|---|
+| 1 | Web reposu değişmedi | Sadece kullanıcının kendi değişikliği (`M docs/PLAN.md`, 21 Ara'da oturum başında da vardı) | ✅ (21 Ara, P-2.2) |
+| 2 | 02'deki ortak numaralar web'de var | Boş çıktı | |
+| 3 | Web'deki bütün FR'ler (21 Ara: 146) 02'de | Boş çıktı | |
+| 4 | Mobil numaralar benzersiz | Boş çıktı | |
+| 5 | 04'te 20 tablo | `20` | |
+
+## Kullanım kaydı
+
+| Tarih | Prompt | Model / araç | Çıktı özeti | Elle yapılan düzeltmeler | Commit |
+|---|---|---|---|---|---|
+| 21 Ara | P-2.1 | Claude Code (masaüstü), Claude Opus 5.5 | Okuma; 5 adımlı plan, 18 çelişki veya eksik, 7 soru. Dosya yazılmadı | — | — |
+| 21 Ara | P-2.2 | Claude Code (masaüstü), Claude Opus 5.5 | `PLAN.md` (M20–M27, B17, ekranlar, fazlar), `AGENTS.md` (K9), `prompts/README.md`, `01-project-setup.md` (yeniden adlandırma ve K9), bu dosya | (kullanıcı kontrol eder) | |
+| 21 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.5 | Kullanıcı B17'yi web'de işledi (web `4954499`): `PLAN.md`'de B17 eşlendi olarak işaretlendi, FR sayısı 146'ya göre düzeltildi | B17 kullanıcıdan (web oturumu) | |
