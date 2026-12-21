@@ -4,7 +4,7 @@ tags: [borsalig, mobil, pdd, prompts]
 
 # 02 – PDD temel dokümanları
 
-**Amaç:** Mobil PDD'nin temel dokümanlarını (`docs/01…08-*.md`) web gereksinimleriyle tutarlı, yapay zekâya referans verilebilir biçimde yazmak.
+**Amaç:** Mobil PDD'nin temel dokümanlarını (`docs/prompts/01…08-*.md`) web gereksinimleriyle tutarlı, yapay zekâya referans verilebilir biçimde yazmak.
 
 **Bağlam:** Bu kümede kod yazılmaz, sadece doküman çıkar. Web Faz 2'de `c:\borsalig-web\docs\requirements.md` (145 FR, 31 NFR, 8 INV) yazıldı ve web K9, K10 kararları verildi. G1 sırasında mobilin B17 isteğiyle FR-PRT-02, FR-LGE-10 ve 23 genişledi, FR-LGE-25 eklendi (web `4954499`, 146 FR). G1'de (Faz 1) 01, 02, 03, 04, 06 ve 08'in iskeleti yazılır. 05 ve 07 G2'nin başında (Faz 2) bu dosyanın sonuna eklenecek prompt'larla yazılır. 04 ve 06, web Faz 3 (veri modeli) ve Faz 4 (kimlik doğrulama) prompt'larının referansıdır (M17, B16).
 
@@ -265,7 +265,7 @@ Bitince değişiklikleri özetle ve dur. Commit kullanıcı isteyince.
 ### P-2.3 – 04-database-design.md (kesin hâl) #birlikte
 
 ```text
-docs/04-database-design.md dosyasını yaz. Kesin hâldir: web Faz 3 (entity'ler ve Flyway migration'ları, borsalig-web: docs/prompts/04-veri-modeli.md) bu dosyayı referans alır (M17, B16). Önce kararları sor, onaydan sonra dosyayı yaz.
+docs/prompts/04-database-design.md dosyasını yaz. Kesin hâldir: web Faz 3 (entity'ler ve Flyway migration'ları, borsalig-web: docs/prompts/04-veri-modeli.md) bu dosyayı referans alır (M17, B16). Önce kararları sor, onaydan sonra dosyayı yaz.
 
 Referanslar: c:\borsalig-web\BorsaLig.md §9 (20 tablo, alanlar, benzersizlik kuralları), c:\borsalig-web\docs\requirements.md (alan adları ve kurallar: AUTH, USR, MKT, TRD, PRT, LGE, WCH, ALR, NTF, ANN; NFR-API-07, 08; INV-01…08), c:\borsalig-web\docs\PLAN.md K5 (Flyway), docs/PLAN.md kararları.
 
@@ -306,7 +306,7 @@ Bitince kararları ve açık noktaları özetle, sonra dur.
 ### P-2.4 – 06-authentication-authorization.md (kesin hâl) #birlikte
 
 ```text
-docs/06-authentication-authorization.md dosyasını yaz. Kesin hâldir: web Faz 4 (borsalig-web: docs/prompts/05-kimlik-dogrulama-ve-yetki.md) bu dosyayı referans alır (M17, B16). Önce kısa bir plan ve kararları sun, onaydan sonra yaz.
+docs/prompts/06-authentication-authorization.md dosyasını yaz. Kesin hâldir: web Faz 4 (borsalig-web: docs/prompts/05-kimlik-dogrulama-ve-yetki.md) bu dosyayı referans alır (M17, B16). Önce kısa bir plan ve kararları sun, onaydan sonra yaz.
 
 Referanslar: c:\borsalig-web\docs\requirements.md (Roller ve varsayılan yetkiler, Ortak kabul kuralları, AUTH, USR, ROLE, her modülün "yetkisi olmayan" FR'si, NFR-SEC, NFR-API-02, INV-07, INV-08), c:\borsalig-web\BorsaLig.md §8 ve §15, docs/PLAN.md (M5, M6, M7, M8, M11, M26, M27, Ekranlar tablosu), AGENTS.md "Backend ile bağlantı".
 
@@ -337,7 +337,7 @@ Bitince özetle ve dur.
 ### P-2.5 – 01-project-overview.md
 
 ```text
-docs/01-project-overview.md dosyasını yaz. Kısa ve okunur olsun (1-2 sayfa), ayrıntı için diğer dokümanlara atıf yap.
+docs/prompts/01-project-overview.md dosyasını yaz. Kısa ve okunur olsun (1-2 sayfa), ayrıntı için diğer dokümanlara atıf yap.
 
 Referanslar: Mobil.txt, docs/PLAN.md, AGENTS.md, c:\borsalig-web\docs\requirements.md (Roller, Kapsam dışı), c:\borsalig-web\docs\PLAN.md (K1, K3, K4).
 
@@ -358,9 +358,9 @@ Kurallar: requirements.md'deki kabul kriterlerini kopyalama. Uydurma; bilinmeyen
 ### P-2.6 – 03-technical-architecture.md
 
 ```text
-docs/03-technical-architecture.md dosyasını yaz. Mimariyi etkileyen her değişiklik ileride bu dosyaya işlenir (AGENTS.md PDD kuralı 6).
+docs/prompts/03-technical-architecture.md dosyasını yaz. Mimariyi etkileyen her değişiklik ileride bu dosyaya işlenir (AGENTS.md PDD kuralı 6).
 
-Referanslar: AGENTS.md (Teknoloji, Klasör yapısı, Ekran kuralları, Backend ile bağlantı, Bilinen tuzaklar), docs/PLAN.md (M1–M6, M11, M27), c:\borsalig-web\docs\PLAN.md (K1, K3, K4, K5, K8, K10), c:\borsalig-web\BorsaLig.md §5 ve §15, c:\borsalig-web\docs\requirements.md (TRD giriş metni, FR-TRD-10, 20…27, NFR-API-01…08), docs/04-database-design.md, docs/06-authentication-authorization.md.
+Referanslar: AGENTS.md (Teknoloji, Klasör yapısı, Ekran kuralları, Backend ile bağlantı, Bilinen tuzaklar), docs/PLAN.md (M1–M6, M11, M27), c:\borsalig-web\docs\PLAN.md (K1, K3, K4, K5, K8, K10), c:\borsalig-web\BorsaLig.md §5 ve §15, c:\borsalig-web\docs\requirements.md (TRD giriş metni, FR-TRD-10, 20…27, NFR-API-01…08), docs/prompts/04-database-design.md, docs/prompts/06-authentication-authorization.md.
 
 Bölümler (Obsidian frontmatter, Türkçe):
 1. Genel mimari: Mermaid diyagramı (Flutter uygulaması, React, Spring Boot, PostgreSQL, Render, Neon, GitHub Actions). Tek kaynak backend'dir, mobil hesap yapmaz (B11).
@@ -381,9 +381,9 @@ Kurallar: requirements.md'deki iş kuralı formüllerini kopyalama, numarayla at
 ### P-2.7 – 02-functional-requirements.md #birlikte
 
 ```text
-docs/02-functional-requirements.md dosyasını yaz. Ortak gereksinimler web numaralarıyla girer, mobil bunları ekran davranışıyla genişletir. Mobile özel olanlar FR-MOB / NFR-MOB numarası alır (M13). Adım adım çalış: her adımın sonunda dur, kullanıcı onaylasın.
+docs/prompts/02-functional-requirements.md dosyasını yaz. Ortak gereksinimler web numaralarıyla girer, mobil bunları ekran davranışıyla genişletir. Mobile özel olanlar FR-MOB / NFR-MOB numarası alır (M13). Adım adım çalış: her adımın sonunda dur, kullanıcı onaylasın.
 
-Referanslar: c:\borsalig-web\docs\requirements.md (tamamı), docs/PLAN.md (Ekranlar, M4–M13, M23–M27), docs/06-authentication-authorization.md (ekran ve buton eşlemesi), docs/04-database-design.md, AGENTS.md "Ekran kuralları".
+Referanslar: c:\borsalig-web\docs\requirements.md (tamamı), docs/PLAN.md (Ekranlar, M4–M13, M23–M27), docs/prompts/06-authentication-authorization.md (ekran ve buton eşlemesi), docs/prompts/04-database-design.md, AGENTS.md "Ekran kuralları".
 
 Kurallar:
 - Web numaraları değişmez, yeni ortak numara verilmez. Web'de olmayan ortak bir gereksinim gerekiyorsa PLAN.md "Backend istekleri"ne yazılır ve kullanıcıya söylenir.
@@ -421,9 +421,9 @@ Adımlar (her adımın sonunda dur ve özetle):
 ### P-2.8 – 08-traceability.md (iskelet)
 
 ```text
-docs/08-traceability.md dosyasının iskeletini yaz. Satırlar ilgili modül bitince eklenir (AGENTS.md PDD kuralı 5), şimdi sadece yapı ve kural yazılır.
+docs/prompts/08-traceability.md dosyasının iskeletini yaz. Satırlar ilgili modül bitince eklenir (AGENTS.md PDD kuralı 5), şimdi sadece yapı ve kural yazılır.
 
-Referanslar: AGENTS.md (PDD kuralları 4, 5), docs/prompts/README.md (atıf biçimi), c:\borsalig-web\docs\prompts\README.md ("Mobil ile bağlantı", prompt kümeleri tablosu), docs/02-functional-requirements.md.
+Referanslar: AGENTS.md (PDD kuralları 4, 5), docs/prompts/README.md (atıf biçimi), c:\borsalig-web\docs\prompts\README.md ("Mobil ile bağlantı", prompt kümeleri tablosu), docs/prompts/02-functional-requirements.md.
 
 Bölümler (Obsidian frontmatter, Türkçe):
 1. Amaç: gereksinim → modül → prompt → kod → test zinciri; hocanın "izlenebilirlik" şartı.
@@ -457,19 +457,19 @@ Bitince dur.
 ## Çıktılar
 
 - P-2.2: `docs/PLAN.md`, `AGENTS.md`, `docs/prompts/README.md` (yeni), `docs/prompts/01-project-setup.md` (yeniden adlandırma), bu dosya (yeni)
-- P-2.3…P-2.8: `docs/04-database-design.md`, `docs/06-authentication-authorization.md`, `docs/01-project-overview.md`, `docs/03-technical-architecture.md`, `docs/02-functional-requirements.md`, `docs/08-traceability.md`
+- P-2.3…P-2.8: `docs/prompts/04-database-design.md`, `docs/prompts/06-authentication-authorization.md`, `docs/prompts/01-project-overview.md`, `docs/prompts/03-technical-architecture.md`, `docs/prompts/02-functional-requirements.md`, `docs/prompts/08-traceability.md`
 
 ## Doğrulama
 
 Bash aracında, proje kökünden. 2, 3 ve 4 numaralı kontroller dosyalar yazılınca çalıştırılır.
 
 ```bash
-w=/c/borsalig-web/docs/requirements.md; m=docs/02-functional-requirements.md
+w=/c/borsalig-web/docs/requirements.md; m=docs/prompts/02-functional-requirements.md
 git -C /c/borsalig-web status --short                                                     # 1 web reposunda bizden değişiklik yok
 grep -oE "N?FR-[A-Z]+-[0-9]{2}|INV-0[1-8]" $m | grep -v MOB | sort -u | while read n; do grep -q "$n" $w || echo "$n web'de yok"; done   # 2
 grep -oE "^\| FR-[A-Z]+-[0-9]{2}" $w | cut -c3- | while read n; do grep -q "$n" $m || echo "$n 02'de yok"; done                         # 3
 grep -oE "^\| N?FR-MOB-[0-9]{2}" $m | sort | uniq -d                                       # 4 tekrarlanan mobil numara
-grep -cE "^### [0-9]+\. " docs/04-database-design.md                                       # 5 tablo sayısı
+grep -cE "^### [0-9]+\. " docs/prompts/04-database-design.md                                       # 5 tablo sayısı
 ```
 
 | # | Kontrol | Beklenen | Sonuç |
@@ -478,12 +478,20 @@ grep -cE "^### [0-9]+\. " docs/04-database-design.md                            
 | 2 | 02'deki ortak numaralar web'de var | Boş çıktı | |
 | 3 | Web'deki bütün FR'ler (21 Ara: 146) 02'de | Boş çıktı | |
 | 4 | Mobil numaralar benzersiz | Boş çıktı | |
-| 5 | 04'te 20 tablo | `20` | |
+| 5 | 04'te 20 tablo | `20` | ✅ 20 (21 Ara). Ayrıca §9'daki her alanın 04'te olduğu ve §9'da olmayan alan eklenmediği Python ile kontrol edildi: tutarlı |
+| 6 | 06 web ile tutarlı (AC-2.4) | 22 kod × 4 rol aynı, web'deki her endpoint 06'da, 20 ekran, 06'daki her numara web'de | ✅ (21 Ara, Python): 22 kod aynı, 60 endpoint'in hepsi var, 20 ekran, 93 numaranın hepsi web'de, 12 bölüm. B18 sonrası tekrar: 94 numara (NFR-SEC-08 eklendi), hepsi web'de |
 
 ## Kullanım kaydı
 
 | Tarih | Prompt | Model / araç | Çıktı özeti | Elle yapılan düzeltmeler | Commit |
 |---|---|---|---|---|---|
 | 21 Ara | P-2.1 | Claude Code (masaüstü), Claude Opus 5.5 | Okuma; 5 adımlı plan, 18 çelişki veya eksik, 7 soru. Dosya yazılmadı | — | — |
-| 21 Ara | P-2.2 | Claude Code (masaüstü), Claude Opus 5.5 | `PLAN.md` (M20–M27, B17, ekranlar, fazlar), `AGENTS.md` (K9), `prompts/README.md`, `01-project-setup.md` (yeniden adlandırma ve K9), bu dosya | (kullanıcı kontrol eder) | |
-| 21 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.5 | Kullanıcı B17'yi web'de işledi (web `4954499`): `PLAN.md`'de B17 eşlendi olarak işaretlendi, FR sayısı 146'ya göre düzeltildi | B17 kullanıcıdan (web oturumu) | |
+| 21 Ara | P-2.2 | Claude Code (masaüstü), Claude Opus 5.5 | `PLAN.md` (M20–M27, B17, ekranlar, fazlar), `AGENTS.md` (K9), `prompts/README.md`, `01-project-setup.md` (yeniden adlandırma ve K9), bu dosya | (kullanıcı kontrol eder) | `7bc8b17` |
+| 21 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.5 | Kullanıcı B17'yi web'de işledi (web `4954499`): `PLAN.md`'de B17 eşlendi olarak işaretlendi, FR sayısı 146'ya göre düzeltildi | B17 kullanıcıdan (web oturumu) | `7bc8b17` |
+| 21 Ara | P-2.3 (adım 1) | Claude Code (masaüstü), Claude Opus 5.5 | 12 karar gerekçe ve öneriyle sunuldu; seçim gerektiren dört karar ayrıca vurgulandı: `avg_cost` 4 hane, `leagues.status`'a sadece PENDING/FINISHED yazılır, `orders` CASCADE + `trades` RESTRICT, NASDAQ 17:30–23:59. Dosya yazılmadı | Kullanıcı 12 kararı olduğu gibi onayladı | — |
+| 21 Ara | P-2.3 (adım 2) | Claude Code (masaüstü), Claude Opus 5.5 | `docs/prompts/04-database-design.md`: 11 bölüm, Mermaid ER diyagramı, 20 tablo, 26 FK'nın silme davranışı, benzersizlik ve index tabloları, hesaplanan değerler, seed (4 rol, 22 yetki, 4 piyasa, 7 sektör, 14 varlık), INV → kısıt eşlemesi, mobil ekran → tablo eşlemesi. Kararlardan sonra 5 öneri çıktı (bölüm 11) | (kullanıcı kontrol eder) | |
+| 21 Ara | P-2.3 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.5 | Bölüm 11'deki 2–5 numaralı öneriler kabul edildi, "(öneri)" işaretleri kaldırıldı. 1 (web Faz 6) ve 6 (web oturumu) açık | Kararlar kullanıcıdan ("Kabul, 06'ya geç") | |
+| 21 Ara | P-2.3 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.5 | 04 `docs/`'tan `docs/prompts/`'a taşındı; bütün temel dokümanlar orada olacak (M28). `AGENTS.md`, `CLAUDE.md`, `PLAN.md`, `prompts/README.md` ve bu dosyadaki P-2.3…P-2.8 yolları güncellendi (P-2.1'in aynen metni değişmedi) | Kullanıcının isteği ("04-database-design.md prompts altında değil onu da düzelt"); numara çakışması sorulup kabul edildi | |
+| 21 Ara | P-2.4 (adım 1) | Claude Code (masaüstü), Claude Opus 5.5 | 06 planı ve 7 karar sunuldu: yetkisiz route → Dashboard + SnackBar, alt menü (5 sekme, bildirim zili AppBar'da), geliştirici modu (debug, buton ve router), sunucu uyanma mesajı ve zaman aşımları (150 s / 30 s), çıkış ve provider temizliği, cihazda sadece token, 401 mesajı. Dosya yazılmadı | Kullanıcı 7 kararı onayladı | — |
+| 21 Ara | P-2.4 (adım 2) | Claude Code (masaüstü), Claude Opus 5.5 | `docs/prompts/06-authentication-authorization.md`: 12 bölüm, 5 Mermaid sıra diyagramı, token kuralları, HTTP durum tablosu, 22 kod × 4 rol, 20 ekran erişimi ve route koruması, alt menü ve 4 rolün görünümü, 41 satırlık buton eşlemesi, geliştirici modu, sahiplik ve lig içi roller, endpoint → yetki kodu tablosu, riskler, mobil ve backend test senaryoları. §15 taslağıyla iki çelişki bulundu → `PLAN.md` B18 | (kullanıcı kontrol eder) | |
+| 21 Ara | P-2.4 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.5 | Kullanıcı B18'i web'e işledi (yeni NFR-SEC-08; NFR-SEC-03, FR-AUTH-11, 15 güncellendi). 06 bölüm 9, 10, 11, 12 buna göre güncellendi, `PLAN.md` B18 eşlendi. Kontrol 6 yeniden çalıştırıldı | B18 kullanıcıdan (web oturumu) | |

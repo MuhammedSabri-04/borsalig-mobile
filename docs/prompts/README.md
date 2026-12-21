@@ -20,6 +20,7 @@ Flutter uygulamasını ve PDD dokümanlarını yapay zekâya yazdırırken kulla
 ## Dosya adı ve numaralar
 
 - Dosya: `NN-modul-adi.md`. `NN` yapım sırasıdır (aşağıdaki tablo). Adlar `Mobil.txt` örneğindeki gibi İngilizcedir.
+- Temel dokümanlar (`01-project-overview.md` … `08-traceability.md`) da bu klasördedir (M28). Prompt içermezler; numaraları `Mobil.txt` sırasıdır ve aynı numaralı prompt dosyasıyla ilgisi yoktur. Bir temel dokümanı yazan prompt `02-documentation.md`'dedir (P-2.3 → `04-database-design.md` gibi).
 - Prompt: `P-6.2` (06 numaralı dosyanın 2. prompt'u). Kabul kriteri: `AC-6.2`.
 - Commit'lenmiş bir dosyanın adı ve içindeki `P` / `AC` numaraları **değişmez**. Sonradan eklenen prompt sona eklenir, mantıken arada olsa bile. Kalkan prompt silinmez, başına "İptal:" yazılır.
 - Numaralarda düz tire (`-`) kullanılır.
@@ -51,7 +52,7 @@ Boş şablon:
 
 **Gereksinimler:** FR-XXX-01 … · FR-MOB-03 · INV-01
 
-**Referans dokümanlar:** `AGENTS.md`, `docs/02-functional-requirements.md` (<bölüm>), `docs/modules/<modül>.md`, `docs/06-authentication-authorization.md`, `docs/07-api-specification.md` (<endpoint'ler>)
+**Referans dokümanlar:** `AGENTS.md`, `docs/prompts/02-functional-requirements.md` (<bölüm>), `docs/modules/<modül>.md`, `docs/prompts/06-authentication-authorization.md`, `docs/prompts/07-api-specification.md` (<endpoint'ler>)
 
 ## Promptlar
 

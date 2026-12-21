@@ -147,6 +147,6 @@ itiraz etmiyorum yaz
 | 16 Ara | — | Elle (`flutter create`, paket ekleme). Yapay zekâ kullanılmadı (kullanıcı doğrular). | Flutter iskeleti; Riverpod, go_router, dio, flutter_secure_storage, fl_chart | — | `8236bf4` |
 | 17 Ara | P-1.1 | Claude Code, Claude Opus 5.5 | 19 soru + varsayım listesi. Dosya oluşturulmadı. | — | — |
 | 17 Ara | P-1.2 | Claude Code, Claude Opus 5.5 | `docs/PLAN.md`, `AGENTS.md`, `CLAUDE.md`, bu dosya. BorsaLig.md kopyası kaldırıldı, `.gitignore`'a `.obsidian/` eklendi. | (kullanıcı kontrol edip doldurur) | `f690c08` |
-| 21 Ara | P-2.2 | Claude Code, Claude Opus 5.5 | Bu dosya K9 şablonuna çekildi, `project-setup.md` → `01-project-setup.md`. İçerik değişmedi; commit hash'i düzeltildi (önceki kayıtta `8165aad` yazıyordu, gerçek commit `f690c08`) | — | |
+| 21 Ara | P-2.2 | Claude Code, Claude Opus 5.5 | Bu dosya K9 şablonuna çekildi, `project-setup.md` → `01-project-setup.md`. İçerik değişmedi; commit hash'i düzeltildi (önceki kayıtta `8165aad` yazıyordu, gerçek commit `f690c08`) | — | `7bc8b17` |
 
 > İlk commit (`8236bf4`) sadece `flutter create` iskeletidir, yapay zekânın ürettiği kod içermez. Bu yüzden "önce doküman, sonra kod" sırası bozulmuş sayılmaz. Yapay zekâ ile yazılan ilk kod Faz 3'te, dokümanlar commit'lendikten sonra gelir.

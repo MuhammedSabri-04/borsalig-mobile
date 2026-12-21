@@ -14,7 +14,7 @@ Değerlendirmenin merkezi **PDD**'dir. Çalışan uygulama tek başına yetmez. 
 |---|---|
 | `docs/PLAN.md` | Fazlar, görevler, kararlar (M1…), Backend istekleri (B1…). **Sıradaki iş buradan seçilir.** |
 | `Mobil.txt` | Hocanın ödev metni. Şartların asıl kaynağı. |
-| `docs/01…08-*.md` | PDD temel dokümanları: genel bakış, gereksinimler, mimari, veritabanı, UI/UX, auth, API, izlenebilirlik |
+| `docs/prompts/01…08-*.md` | PDD temel dokümanları: genel bakış, gereksinimler, mimari, veritabanı, UI/UX, auth, API, izlenebilirlik |
 | `docs/modules/*.md` | Modül dokümanları (11 başlık) |
 | `docs/prompts/README.md` | Prompt dokümanlarının kuralları ve şablonu (web K9, M21), Flutter genel sistem bağlamı, prompt kümeleri tablosu |
 | `docs/prompts/NN-*.md` | Prompt dokümanları (`P-x.y`, `AC-x.y`) ve kullanım kayıtları |

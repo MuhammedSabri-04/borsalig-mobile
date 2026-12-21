@@ -8,7 +8,7 @@ tags: [borsalig, mobil, pdd, plan]
 > Ödev metni: `Mobil.txt` · Kod ve çalışma kuralları: [[AGENTS]] · Projenin bütün kararları: [BorsaLig.md (web reposu)](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md) · Web planı: [web PLAN.md](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/docs/PLAN.md)
 > Bu plan sadece **borsalig-mobile** (Flutter uygulaması + PDD dokümantasyonu). Backend ve web arayüzü `borsalig-web` reposunda.
 
-**Şu an:** Faz 1 (G1, 21 Ara). Hazırlık bitti, sıradaki: `04-database-design.md` #birlikte (`prompts/02-documentation.md` P-2.3)
+**Şu an:** Faz 1 (G1, 21 Ara). 04 ve 06 yazıldı (`docs/prompts/`, M28), sıradaki: commit (b), sonra `01-project-overview.md` (`prompts/02-documentation.md` P-2.5)
 
 **İşaretler:** `- [ ]` yapılacak · `- [x]` bitti · #birlikte = birlikte, adım adım yapılır · 🔗 = web projesini etkiler
 
@@ -55,6 +55,7 @@ Kod, modül ve prompt dokümanı commit'lendikten sonra yazılır. Commit sıras
 | M25 | Alarm düzenleme | ✅ Yok | 21 Ara. API'de düzenleme yok, tetiklenen alarm yeniden açılmaz (FR-ALR-04). Alarm silinip yenisi kurulur. |
 | M26 | Yönetim ekranları | ✅ | 21 Ara. Ekran 16, `MARKET_MANAGE`, `INSTRUMENT_*`, `MARKET_EVENT_TRIGGER`, `ANNOUNCEMENT_*` kodlarından herhangi biri varsa açılır, her sekme kendi koduyla görünür. Piyasa ve sektör CRUD'u mobilde yok (web arayüzü ve Swagger). Ekran 14'te "Kullanıcı ekle" (`USER_CREATE`, FR-USR-03). |
 | M27 | Oturum ayrıntıları | ✅ | 21 Ara, 06'ya girer. Login ve register cevabındaki 401 oturum kapatmaz, form hatası olarak görünür. Ağ hatası veya zaman aşımında token silinmez, "Tekrar dene" gösterilir. `/users/me` uygulama öne gelince ve her 403'te yenilenir, menü buna göre güncellenir (B3). Zamanlar İstanbul saatiyle ve ofsetsiz gelir (NFR-API-08), dönüştürülmeden gösterilir. `expiresAt` cihaz saatiyle karşılaştırılmaz, 401'e güvenilir. |
+| M28 | Temel dokümanların yeri | ✅ `docs/prompts/` | 21 Ara, kullanıcı kararı. `01…08` temel dokümanları (`01-project-overview` … `08-traceability`) prompt dosyalarıyla aynı klasörde durur. Aynı numaralı iki dosya yan yana olur (ör. `04-database-design.md` ve `04-authentication.md`), bilerek böyle. Ad soneki ayırır: temel doküman konuyu, prompt dosyası modülü anlatır. `P-x.y` numarası sadece prompt dosyalarından gelir. |
 
 **Web'den gelen kararlar (G1, 21 Ara):** Mobil ekranlar şu web kararlarına göre yazılır, burada tekrar tartışılmaz: K9 (prompt şablonu), K10 (kapalı piyasada emir kuyruğa girer, dört emir durumu), S2 (para 2, fiyat 4 hane), S3 (lig başlamadan emir yok), S4 (reddedilen emir saklanır), S5 (blokaj, kullanılabilir nakit ve adet), S6 (lig bitince bekleyen emirler iptal), S7 (çıkışta token sadece cihazdan silinir), S8 (geçmişi olan kullanıcı silinmez, pasifleşir), S9 (roller sabit, sadece yetki listesi değişir), S10 (tek sanal para birimi), S11 (hafta sonu kapalı, CRYPTO açık), S12 (kişisel portföy 100.000), S13 (ligden ayrılma, OWNER başlamamış ligi siler). Ayrıntı: web `docs/requirements.md` "Açık sorular" ve web `PLAN.md`.
 
@@ -146,7 +147,7 @@ B1–B16, 21 Ara'da web `PLAN.md` "Mobil backend istekleri" bölümünde gereksi
 | B5 | `GET /leagues?scope=all` (`LEAGUE_READ`), varsayılan `scope=mine` | Ligler | Eşlendi: FR-LGE-10 · web Faz 7 |
 | B6 | Duyurular için `POST/PUT/DELETE /announcements` (`ANNOUNCEMENT_*` yetki kodu) | Yönetim → Duyurular | Eşlendi: FR-ANN-02, 03, 04 · web Faz 8 |
 | B7 | `GET /admin/reports` alanları: `userCount`, `activeLeagueCount`, `todayTradeCount`, `todayVolume`, `topInstruments[{symbol, tradeCount}]`, `volumeByMarket[{marketCode, volume}]` | Raporlar | Eşlendi: FR-RPT-01, 02 · web Faz 8 |
-| B8 | `PUT /notifications/{id}/read`, `PUT /notifications/read-all`, `GET /notifications/unread-count` | Bildirimler, alt menü rozeti | Eşlendi: FR-NTF-01…04 · web Faz 8 |
+| B8 | `PUT /notifications/{id}/read`, `PUT /notifications/read-all`, `GET /notifications/unread-count` | Bildirimler, AppBar zil rozeti | Eşlendi: FR-NTF-01…04 · web Faz 8 |
 | B9 | Liste endpoint'lerinde `page`/`size` ve sabit sayfa formatı (`content, page, size, totalElements, totalPages`) | Emirler, bildirimler, kullanıcılar | Eşlendi: NFR-API-04 · web Faz 5 |
 | B10 | Validasyon hatalarında `ApiError` içinde alan bazlı liste (`field`, `message`) | Formlar | Eşlendi: NFR-API-05 · FR-AUTH-04 · web Faz 4 |
 | B11 | Portföy cevabında hesaplanmış alanlar: toplam değer, pozisyon başına güncel değer ve kâr/zarar. Mobil iş kuralı hesaplamaz. | Portföy, Dashboard | Eşlendi: FR-PRT-03, 04, 05 · web Faz 6 |
@@ -156,6 +157,7 @@ B1–B16, 21 Ara'da web `PLAN.md` "Mobil backend istekleri" bölümünde gereksi
 | B15 | Web reposunda `docs/prompts/` açılır, web K9 şablonu (`borsalig-web/docs/prompts/README.md`) kullanılır. Web AGENTS.md'ye kural eklenir (M14). | PDD | ✅ web Faz 2 |
 | B16 | Web Faz 3 ve Faz 4 prompt'larında mobil `04-database-design.md` ve `06-authentication-authorization.md` referans verilir (M17). | PDD | Eşlendi: web `docs/prompts/README.md` "Mobil ile bağlantı" · web Faz 3, 4 |
 | B17 | `GET /portfolios` listesinde her portföy için emir verilebilir olup olmadığını gösteren bilgi: ligin durumu (`leagueStatus`) ve kullanıcının ligden ayrılıp ayrılmadığı (`leftAt` veya benzeri). Ayrıca FR-PRT-02 ve FR-LGE-10'da süren ligden ayrılan üyenin portföyünün ve liginin listede kalıp kalmadığı netleşmeli (FR-LGE-23 "okuyabilir" diyor). Yeni alan ekler, mevcut sözleşmeyi bozmaz. | Emir ver (portföy seçimi), Portföy, Ligler | Eşlendi (21 Ara, web `4954499`): FR-PRT-02 (`leagueStatus`, `leftAt`) · FR-LGE-10, 23 · yeni FR-LGE-25 (API'deki lig durumu saate göre) · web Faz 6, 7 |
+| B18 | Güvenlik zincirinde: (1) `/api/v1/admin/**` için rol adıyla URL kuralı olmasın (`BorsaLig.md` §15 taslağındaki `hasAnyRole`), sadece `@PreAuthorize(hasAuthority)`; yoksa Admin'in bir `/admin/**` yetkisini başka role vermesi (FR-ROLE-04) çalışmaz. (2) Sadece `register` ve `login` açık olsun, `/auth/**` değil; `logout` tokenlı (NFR-SEC-03, FR-AUTH-15). (3) Pasifleştirilen kullanıcının token'ıyla gelen 401'de "hesap pasif" mesajı (FR-AUTH-11). Ayrıntı: `06-authentication-authorization.md` bölüm 10 | Rol-yetki demosu, oturum düşmesi | Eşlendi (21 Ara, web): NFR-SEC-03, yeni NFR-SEC-08 · FR-AUTH-11, 15 · web Faz 4 |
 
 ---
 
@@ -177,9 +179,9 @@ Web `docs/requirements.md` commit'lendi (21 Ara). Kod yok, sadece doküman. Dok�
 
 - [x] Hazırlık (P-2.2): `prompts/README.md` (K9, M21), `project-setup.md` → `01-project-setup.md`, `prompts/02-documentation.md`, bu plan ve `AGENTS.md` güncellendi
 - [x] Backend istekleri B1–B16 web `PLAN.md`'ye eşlendi 🔗
-- [ ] Commit (a): plan, kurallar ve prompt dosyaları
-- [ ] `04-database-design.md` #birlikte (P-2.3): 20 tablo, alanlar ve tipler, kısıtlar, ilişkiler, silme davranışı, Mermaid ER diyagramı. Kesin hâl (M17) 🔗
-- [ ] `06-authentication-authorization.md` #birlikte (P-2.4): kayıt/giriş/çıkış, token saklama, 401/403 davranışı (M27), yetki kodları ve matris, ekran ve buton eşlemesi, sahiplik kuralları. Kesin hâl (M17) 🔗
+- [x] Commit (a): plan, kurallar ve prompt dosyaları (`7bc8b17`)
+- [x] `04-database-design.md` #birlikte (P-2.3): 20 tablo, alanlar ve tipler, kısıtlar, ilişkiler, silme davranışı, Mermaid ER diyagramı. Kesin hâl (M17) 🔗
+- [x] `06-authentication-authorization.md` #birlikte (P-2.4): kayıt/giriş/çıkış, token saklama, 401/403 davranışı (M27), yetki kodları ve matris, ekran ve buton eşlemesi, sahiplik kuralları. Kesin hâl (M17) 🔗
 - [ ] Commit (b): 04 + 06 (web Faz 3 bunu bekliyor)
 - [ ] `01-project-overview.md` (P-2.5): amaç, kapsam, roller, iki repo ilişkisi, kapsam dışı
 - [ ] `03-technical-architecture.md` (P-2.6): Spring Boot + Flutter, katmanlar (M1, M3), veri akışı, oturum (M5, M27), emir kuyruğu ve blokaj (Mermaid), ortamlar
@@ -247,7 +249,7 @@ Faz 1'den buraya taşınanlar: 05 ve 07 (web `PLAN.md`, 21 Ara kararı). Prompt'
 - [ ] Ligler: `LEAGUE_JOIN` varsa liglerim + davet koduyla katılma, yoksa tüm ligler (M8)
 - [ ] Lig oluştur / düzenle (OWNER, başlamamış ligde), izinli piyasa seçimi
 - [ ] Lig detayı ve sıralama: davet kodu sadece üyeye; OWNER için üye çıkarma ve ligi silme (başlamamış ligde); üye için ligden ayrılma (OWNER'da yok, biten ligde yok); biten ligde sabit sıralama ve kazanan (S13)
-- [ ] Bildirimler: dört tür, okundu işaretleme, hepsini okundu yap, alt menüde okunmamış rozeti (B8)
+- [ ] Bildirimler: dört tür, okundu işaretleme, hepsini okundu yap, AppBar'daki zil ikonunda okunmamış rozeti (B8, 06 bölüm 6)
 - [ ] İzleme listesi (P2): ekle, çıkar, yeniden adlandır
 - [ ] Fiyat alarmları (P2): listele, kur, sil (düzenleme yok, M25)
 - [ ] Testler: sıralama ekranında Empty, davet kodu validasyonu

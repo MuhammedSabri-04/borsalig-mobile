@@ -11,7 +11,7 @@
 4. Görev bitince:
    - `flutter analyze` ve `flutter test` çalıştır, sonucu olduğu gibi söyle.
    - İlgili `docs/prompts/*.md` dosyasına kullanım kaydını ekle (ana prompt tam metin, düzeltmeler tek satır).
-   - `docs/08-traceability.md`'ye satır ekle.
+   - `docs/prompts/08-traceability.md`'ye satır ekle.
    - `PLAN.md`'de kutuyu işaretle. Faz bittiyse "Şu an" satırını güncelle.
 5. Backend'de eksik bir şey bulursan web reposuna dokunma. `PLAN.md` "Backend istekleri"ne ekle ve kullanıcıya söyle.
 6. Commit ve push sadece kullanıcı isteyince yapılır. Doküman ve kod ayrı commit'lenir, önce doküman. Commit mesajları Türkçe ve kısa olur (mevcut geçmiş gibi).
