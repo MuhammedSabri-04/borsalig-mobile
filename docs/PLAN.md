@@ -8,7 +8,7 @@ tags: [borsalig, mobil, pdd, plan]
 > Ödev metni: `Mobil.txt` · Kod ve çalışma kuralları: [[AGENTS]] · Projenin bütün kararları: [BorsaLig.md (web reposu)](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md) · Web planı: [web PLAN.md](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/docs/PLAN.md)
 > Bu plan sadece **borsalig-mobile** (Flutter uygulaması + PDD dokümantasyonu). Backend ve web arayüzü `borsalig-web` reposunda.
 
-**Şu an:** Faz 1 (G1, 21 Ara). 04 ve 06 yazıldı (`docs/prompts/`, M28), sıradaki: commit (b), sonra `01-project-overview.md` (`prompts/02-documentation.md` P-2.5)
+**Şu an:** Faz 1 (G1, 21 Ara). 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı (04 ve 06 commit b'de), sıradaki: commit (c)
 
 **İşaretler:** `- [ ]` yapılacak · `- [x]` bitti · #birlikte = birlikte, adım adım yapılır · 🔗 = web projesini etkiler
 
@@ -157,7 +157,8 @@ B1–B16, 21 Ara'da web `PLAN.md` "Mobil backend istekleri" bölümünde gereksi
 | B15 | Web reposunda `docs/prompts/` açılır, web K9 şablonu (`borsalig-web/docs/prompts/README.md`) kullanılır. Web AGENTS.md'ye kural eklenir (M14). | PDD | ✅ web Faz 2 |
 | B16 | Web Faz 3 ve Faz 4 prompt'larında mobil `04-database-design.md` ve `06-authentication-authorization.md` referans verilir (M17). | PDD | Eşlendi: web `docs/prompts/README.md` "Mobil ile bağlantı" · web Faz 3, 4 |
 | B17 | `GET /portfolios` listesinde her portföy için emir verilebilir olup olmadığını gösteren bilgi: ligin durumu (`leagueStatus`) ve kullanıcının ligden ayrılıp ayrılmadığı (`leftAt` veya benzeri). Ayrıca FR-PRT-02 ve FR-LGE-10'da süren ligden ayrılan üyenin portföyünün ve liginin listede kalıp kalmadığı netleşmeli (FR-LGE-23 "okuyabilir" diyor). Yeni alan ekler, mevcut sözleşmeyi bozmaz. | Emir ver (portföy seçimi), Portföy, Ligler | Eşlendi (21 Ara, web `4954499`): FR-PRT-02 (`leagueStatus`, `leftAt`) · FR-LGE-10, 23 · yeni FR-LGE-25 (API'deki lig durumu saate göre) · web Faz 6, 7 |
-| B18 | Güvenlik zincirinde: (1) `/api/v1/admin/**` için rol adıyla URL kuralı olmasın (`BorsaLig.md` §15 taslağındaki `hasAnyRole`), sadece `@PreAuthorize(hasAuthority)`; yoksa Admin'in bir `/admin/**` yetkisini başka role vermesi (FR-ROLE-04) çalışmaz. (2) Sadece `register` ve `login` açık olsun, `/auth/**` değil; `logout` tokenlı (NFR-SEC-03, FR-AUTH-15). (3) Pasifleştirilen kullanıcının token'ıyla gelen 401'de "hesap pasif" mesajı (FR-AUTH-11). Ayrıntı: `06-authentication-authorization.md` bölüm 10 | Rol-yetki demosu, oturum düşmesi | Eşlendi (21 Ara, web): NFR-SEC-03, yeni NFR-SEC-08 · FR-AUTH-11, 15 · web Faz 4 |
+| B18 | Güvenlik zincirinde: (1) `/api/v1/admin/**` için rol adıyla URL kuralı olmasın (`BorsaLig.md` §15 taslağındaki `hasAnyRole`), sadece `@PreAuthorize(hasAuthority)`; yoksa Admin'in bir `/admin/**` yetkisini başka role vermesi (FR-ROLE-04) çalışmaz. (2) Sadece `register` ve `login` açık olsun, `/auth/**` değil; `logout` tokenlı (NFR-SEC-03, FR-AUTH-15). (3) Pasifleştirilen kullanıcının token'ıyla gelen 401'de "hesap pasif" mesajı (FR-AUTH-11). Ayrıntı: `06-authentication-authorization.md` bölüm 10 | Rol-yetki demosu, oturum düşmesi | Eşlendi (21 Ara, web `c540522`): NFR-SEC-03, yeni NFR-SEC-08 · FR-AUTH-11, 15 · web Faz 4 |
+| B19 | Varlık yönetimi ekranında pasif varlıkların görünmesi: FR-MKT-03 pasif varlıkları listelemiyor. Yönetim yetkisi (`INSTRUMENT_UPDATE` veya `INSTRUMENT_DELETE`) olan kullanıcı pasif varlıkları da görebilmeli ki yeniden aktifleştirebilsin veya silebilsin (FR-MKT-11, 12). Öneri: `GET /instruments`'a `includeInactive=true` parametresi, sadece bu yetkilerden biri olana etkili (yoksa yok sayılır); cevapta `active` alanı. Yeni parametre ve alan ekler, mevcut sözleşmeyi bozmaz | Piyasa ve varlık yönetimi (16) | Eşlendi (21 Ara, web `2573752`): FR-MKT-03 (`active` her varlıkta, `includeInactive=true` yetkisizde yok sayılır) · web Faz 5 |
 
 ---
 
@@ -182,11 +183,11 @@ Web `docs/requirements.md` commit'lendi (21 Ara). Kod yok, sadece doküman. Dok�
 - [x] Commit (a): plan, kurallar ve prompt dosyaları (`7bc8b17`)
 - [x] `04-database-design.md` #birlikte (P-2.3): 20 tablo, alanlar ve tipler, kısıtlar, ilişkiler, silme davranışı, Mermaid ER diyagramı. Kesin hâl (M17) 🔗
 - [x] `06-authentication-authorization.md` #birlikte (P-2.4): kayıt/giriş/çıkış, token saklama, 401/403 davranışı (M27), yetki kodları ve matris, ekran ve buton eşlemesi, sahiplik kuralları. Kesin hâl (M17) 🔗
-- [ ] Commit (b): 04 + 06 (web Faz 3 bunu bekliyor)
-- [ ] `01-project-overview.md` (P-2.5): amaç, kapsam, roller, iki repo ilişkisi, kapsam dışı
-- [ ] `03-technical-architecture.md` (P-2.6): Spring Boot + Flutter, katmanlar (M1, M3), veri akışı, oturum (M5, M27), emir kuyruğu ve blokaj (Mermaid), ortamlar
-- [ ] `02-functional-requirements.md` #birlikte (P-2.7): web numaraları + ekran davranışı (M23), mobile özel `FR-MOB` / `NFR-MOB`, invariant'lar (`INV-01…08`)
-- [ ] `08-traceability.md` (P-2.8): boş tablo, doldurma kuralı, atıf biçimi
+- [x] Commit (b): 04 + 06 (web Faz 3 bunu bekliyor) → `1f0a763`
+- [x] `01-project-overview.md` (P-2.5): amaç, kapsam, roller, iki repo ilişkisi, kapsam dışı
+- [x] `03-technical-architecture.md` (P-2.6): Spring Boot + Flutter, katmanlar (M1, M3), veri akışı, oturum (M5, M27), emir kuyruğu ve blokaj (Mermaid), ortamlar
+- [x] `02-functional-requirements.md` #birlikte (P-2.7): web numaraları + ekran davranışı (M23), mobile özel `FR-MOB` / `NFR-MOB`, invariant'lar (`INV-01…08`)
+- [x] `08-traceability.md` (P-2.8): boş tablo, doldurma kuralı, atıf biçimi
 - [ ] Commit (c): 01, 02, 03, 08
 - [x] B17 web oturumunda web `PLAN.md`'ye ve `requirements.md`'ye aktarıldı (web `4954499`) 🔗
 
