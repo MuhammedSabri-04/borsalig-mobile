@@ -650,4 +650,4 @@ Mobil tablolara erişmez. Aşağıdaki tablo, her ekranın hangi tabloların ver
 | 3 | `price_alerts`: `CHECK (active = (triggered_at IS NULL))` | Eklensin | Kapandı (21 Ara): kabul |
 | 4 | Ligde tek OWNER için kısmi unique index | Eklensin | Kapandı (21 Ara): kabul |
 | 5 | Örnek varlıkların başlangıç fiyatları ve ek index'ler (`trades (executed_at)`, `orders (instrument_id)`, `holdings (instrument_id)`) | Bölüm 6 ve 8'deki gibi | Kapandı (21 Ara): kabul. Fiyatlar web Faz 3'te değişebilir |
-| 6 | `BorsaLig.md` §9'a bu dosyaya atıf | §9'un başına "kesin tipler ve kısıtlar: mobil `04-database-design.md`" notu | Açık: web oturumunda |
+| 6 | `BorsaLig.md` §9'a bu dosyaya atıf | §9'un başına "kesin tipler ve kısıtlar: mobil `04-database-design.md`" notu | Kapandı (21 Ara): web `BorsaLig.md` §9'un başında not var (mobil 04'e ve web `docs/prompts/04-veri-modeli.md`'ye atıf; web `8e5e760`) |
