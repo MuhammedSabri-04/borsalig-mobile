@@ -38,7 +38,7 @@ Ayrıntı web reposunda (`borsalig-web/AGENTS.md`, `BorsaLig.md` §5, web `docs/
 |---|---|
 | Katmanlar | controller → service → repository. Controller ve service için `I` ön ekli arayüz + `impl/` (mobil M1 bunun karşılığı). Repository Spring Data arayüzü |
 | Cevap | `RootEntity`: `{ "result": true, "data": … }` (NFR-API-01). Liste cevabı `data = { content, page, size, totalElements, totalPages }` (NFR-API-04) |
-| Hata | `ApiError`: `{ "status", "exception": { "hostName", "path", "createTime", "code", "message" } }`, 401 ve 403 dahil (NFR-API-02). `code` `MessageType` kodudur. 400'de `message` alan listesidir `[{field, message}]` (NFR-API-05) |
+| Hata | `ApiError`: `{ "status", "exception": { "hostName", "path", "createTime", "code", "message" } }`, 401 ve 403 dahil (NFR-API-02). `code` `MessageType` kodudur. 400'de `message` iki tipte gelebilir: alan hatasında `[{field, message}]` listesi (NFR-API-05; aynı alandaki hatalar tek satırda ", " ile birleşik), okunamayan JSON'da düz metin ("İstek gövdesi okunamadı"). `ApiClient` ikisini de çözer |
 | Sayılar | `BigDecimal`, JSON'da sayı. Para 2, fiyat 4 hane (NFR-API-07) |
 | Zaman | `Clock` bean'i, İstanbul saati, ofsetsiz ISO-8601 (NFR-API-08). Testte saat ayarlanabilir (NFR-TST-02) |
 | Şema | Flyway migration'ları (web K5), şema: [04](04-database-design.md) |

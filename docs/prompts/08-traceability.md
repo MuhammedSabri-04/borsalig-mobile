@@ -60,7 +60,7 @@ Satırlar yazılırken hangi dosyaya bakılacağı. Web küme numaraları web `d
 |---|---|---|---|
 | AUTH | `modules/user-management.md` (kayıt/giriş) | `prompts/04-authentication.md` | 05 Kimlik doğrulama ve yetki |
 | USR | `modules/user-management.md` (yönetim) | `prompts/11-user-management.md` | 05 / 10 |
-| ROLE | `modules/role-management.md` | `prompts/12-role-management.md` | 05 Kimlik doğrulama ve yetki |
+| ROLE | `modules/role-management.md` | `prompts/12-role-management.md` | 05 (mekanizma) / 10 |
 | MKT, SIM | `modules/market.md` | `prompts/05-market.md` | 06 Piyasa, varlık ve fiyat simülatörü |
 | TRD | `modules/trading.md` | `prompts/06-trading.md` | 07 Emir ve portföy |
 | PRT | `modules/portfolio.md` | `prompts/06-trading.md` | 07 Emir ve portföy |

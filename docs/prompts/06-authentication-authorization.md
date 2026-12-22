@@ -201,13 +201,13 @@ sequenceDiagram
 
 ## 4. HTTP durumlarına göre mobil davranış
 
-Çözümleme tek yerde, `ApiClient`'ta yapılır. Her hata `ApiException`'a çevrilir: HTTP durumu, `ApiError.exception.code` (`MessageType`, ör. `"1004"`), mesaj ve 400'de alan listesi (NFR-API-02, 05).
+Çözümleme tek yerde, `ApiClient`'ta yapılır. Her hata `ApiException`'a çevrilir: HTTP durumu, `ApiError.exception.code` (`MessageType`, ör. `"1004"`), mesaj ve 400'de varsa alan listesi (NFR-API-02, 05; 400'de `message` liste veya düz metindir).
 
 | Durum | Ne zaman ("Ortak kabul kuralları") | Mobil ne yapar |
 |---|---|---|
-| 200 | Başarılı, `RootEntity` (NFR-API-01) | `data` modele çevrilir. Yazma işleminden sonra ilgili liste yenilenir |
-| 400 | Validasyon: eksik alan, yanlış tip, aralık dışı değer | Formda: `[{field, message}]` listesi ilgili alanların altında gösterilir (NFR-API-05). Alan eşleşmezse veya form yoksa mesaj SnackBar'da |
-| 401 | `exception.code` üç değerden biri (web Faz 4, 22 Ara): `1005` token yok, geçersiz, oynanmış, süresi dolmuş veya kullanıcı silinmiş (FR-AUTH-08…11) · `1007` hesap pasif, login'de ve eldeki token'la atılan istekte (FR-AUTH-07, 11) · `1008` e-posta veya şifre hatalı, sadece login (FR-AUTH-06) | Mobil üç kodu ayırt etmez, davranış HTTP 401'e göredir. Login ve register cevabında: form hatası, oturum zaten yok (M27). Diğer bütün isteklerde: token silinir, provider'lar temizlenir, Login'e gidilir, SnackBar'da `ApiError` mesajı, mesaj yoksa "Oturumunuz sona erdi, tekrar giriş yapın" (karar 7) |
+| 200 | Başarılı, `RootEntity` (NFR-API-01) | `data` modele çevrilir. `POST /auth/logout` ve `PUT /users/me/password` cevabında `data` null'dır, modele çevrilmez. Yazma işleminden sonra ilgili liste yenilenir |
+| 400 | Validasyon: eksik alan, yanlış tip, aralık dışı değer; okunamayan JSON | `exception.message` iki tipte gelebilir, `ApiClient` ikisini de çözer. **Liste** `[{field, message}]` (alan hatası): formda ilgili alanların altında gösterilir (NFR-API-05); aynı alanda birden fazla hata tek satırda ", " ile birleşik gelir. Alan eşleşmezse veya form yoksa mesaj SnackBar'da. **Düz metin** (ör. "İstek gövdesi okunamadı"): SnackBar'da |
+| 401 | `exception.code` üç değerden biri (web Faz 4, 22 Ara): `1005` token yok, geçersiz, oynanmış, süresi dolmuş veya kullanıcı silinmiş (FR-AUTH-08…11) · `1007` hesap pasif, login'de ve eldeki token'la atılan istekte (FR-AUTH-07, 11) · `1008` e-posta veya şifre hatalı, sadece login (FR-AUTH-06) | Davranış HTTP 401'e göredir, kod sadece SnackBar metnini seçer. Login ve register cevabında: form hatası (backend mesajı), oturum zaten yok (M27). Diğer bütün isteklerde: token silinir, provider'lar temizlenir, Login'e gidilir. SnackBar: `1007`'de backend mesajı ("Hesabınız pasif"), `1005`'te ve kod okunamazsa mobilin kendi metni "Oturumunuz sona erdi, tekrar giriş yapın" (karar 7, 22 Ara'da güncellendi: backend'in `1005` mesajı "Kimlik doğrulaması gerekli" kullanıcıya nedeni anlatmıyor) |
 | 403 | Gerekli yetki kodu yok **ya da kayıt başkasına ait** | `ApiError` mesajı SnackBar'da (ör. "Bu işlem için yetkiniz yok"). Oturum kapanmaz. `/users/me` yenilenir, menü ve butonlar yeni yetki listesine göre güncellenir (M27, FR-ROLE-04). Ekranın kendi yetkisi kalktıysa router kullanıcıyı Dashboard'a çıkarır (bölüm 6) |
 | 404 | Kayıt yok | Detay ekranında `ErrorView` ("Kayıt bulunamadı", geri butonu). İşlemde mesaj SnackBar'da ve liste yenilenir (kayıt başka biri tarafından silinmiş olabilir) |
 | 409 | Benzersizlik ihlali, eşzamanlı güncelleme (FR-AUTH-03, FR-TRD-19, FR-WCH-01 …) | `ApiError` mesajı formda veya SnackBar'da. Emirde: "İşlem çakıştı, tekrar deneyin" ve portföy yenilenir |
@@ -442,7 +442,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | Admin bir rolün yetki listesini değiştirir | Yetkiler her istekte veritabanından okunur; değişiklik o roldeki kullanıcıların bir sonraki isteğinde geçerli, yeniden giriş gerekmez (FR-ROLE-04, B3) | Etkilenen kullanıcının sıradaki yetkisiz isteği 403 alır → `/users/me` yenilenir → menü ve butonlar güncellenir. Uygulama öne gelince de `/users/me` yenilenir (M27). Kod geri eklenince bir sonraki yenilemede menü geri gelir |
 | Admin bir kullanıcının rolünü değiştirir | Bir sonraki istekte geçerli (FR-USR-04) | Yukarıdakiyle aynı |
 | Admin kendi rolünün yetkilerini değiştirir | Aynı | Kaydetten sonra `/users/me` hemen yenilenir (öneri) |
-| Admin bir kullanıcıyı pasifleştirir veya siler | O kullanıcının elindeki token hemen geçersiz, sıradaki istek 401; yeniden giriş de 401 (FR-AUTH-11, FR-AUTH-07). Pasifleştirmede 401 mesajı "hesabınız pasif" (FR-AUTH-07 ile aynı), silinmede genel 401 mesajı | 401 yolu: token silinir, Login açılır, backend'in mesajı Login ekranında SnackBar'da görünür; böylece kullanıcı neden çıkış yapıldığını görür (karar 7) |
+| Admin bir kullanıcıyı pasifleştirir veya siler | O kullanıcının elindeki token hemen geçersiz, sıradaki istek 401; yeniden giriş de 401 (FR-AUTH-11, FR-AUTH-07). Pasifleştirmede 401 mesajı "hesabınız pasif" (FR-AUTH-07 ile aynı), silinmede genel 401 mesajı | 401 yolu: token silinir, Login açılır, SnackBar'da pasifleştirmede (`1007`) backend'in mesajı, silinmede (`1005`) mobilin "Oturumunuz sona erdi, tekrar giriş yapın" metni görünür; böylece kullanıcı neden çıkış yapıldığını görür (karar 7) |
 | Admin rolünden `ROLE_MANAGE` çıkarılmaya çalışılır | 422 (FR-ROLE-05) | Kutu kilitli (öneri); yine de istek giderse 422 mesajı |
 | Admin kendini pasifleştirmeye veya rolünü değiştirmeye çalışır | 422 (FR-USR-06) | Kendi satırında buton yok; istek giderse 422 mesajı |
 
@@ -512,6 +512,8 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | `GET /admin/reports` | `REPORT_READ` | — | FR-RPT-01…03 |
 | `/api/test/**` (lig bitirme, fiyat, saat, bekleyen emirler) | Herkes (öneri) | Sadece `test` ve `ci` profilinde var, canlıda 404 | NFR-SEC-04, FR-LGE-19, NFR-TST-01…03 |
 
+`/admin/users`, `/admin/roles` ve `/admin/permissions` web Faz 8'de yazılır (22 Ara kararı); adresleri ve yetki kodları tablodaki gibidir.
+
 Bütün yollar `/api/v1` altındadır (test endpoint'leri hariç). Kontrol sırası (öneri): token (401) → yetki kodu (403) → kayıt var mı (404) → sahiplik veya OWNER (403) → validasyon (400) → iş kuralı (422). Birden fazla sorunlu istekte hangi kodun döneceği tanımlı değildir, testler tek sorunlu istekle yazılır.
 
 **Web'e iletilenler** (mobil `PLAN.md` B18, 21 Ara'da web gereksinimlerine işlendi):
@@ -532,7 +534,7 @@ Bütün yollar `/api/v1` altındadır (test endpoint'leri hariç). Kontrol sıra
 | Gizli butona güvenmek | Yetkisiz işlem | Görünürlük sadece arayüz içindir. Her endpoint backend'de `@PreAuthorize` ile korunur, AI test ajanı doğrudan istekle dener (NFR-SEC-05, NFR-SEC-08, INV-08) |
 | Geliştirici modu | Release'te açık kalırsa kullanıcı yetkisiz ekranları görür | Sadece `kDebugMode`; release derlemede kod yolu yok. Açık olsa bile backend 403 döner |
 | Test endpoint'leri | Canlıda fiyat veya saat değiştirilebilir | Controller canlı profilde hiç oluşmaz, istek 404 (NFR-SEC-04). Mobil bu adresleri hiç çağırmaz |
-| Hata mesajında iç ayrıntı | Saldırgana bilgi | 500 cevabı genel mesaj (NFR-SEC-07). Mobil `ApiError.message` dışında bir şey göstermez |
+| Hata mesajında iç ayrıntı | Saldırgana bilgi | 500 cevabı genel mesaj (NFR-SEC-07). Mobil `ApiError.message` ve kendi sabit metinleri dışında bir şey göstermez |
 | Kullanıcı numaralandırma | E-postanın kayıtlı olup olmadığı anlaşılır | Login'de aynı mesaj (FR-AUTH-06). Register'daki 409 bu bilgiyi verir; kabul edilen risk (kayıt formunun doğası) |
 | Yetki listesi gecikmesi | Yetkisi kalkan kullanıcı butonu bir süre görür | Sıradaki istek 403 alır, menü yenilenir (bölüm 9). Asıl kontrol backend'de |
 
@@ -549,7 +551,7 @@ Test adı gereksinim numarasıyla başlar (AGENTS PDD kuralı 4). Mobil testlerd
 | FR-AUTH-06 Login cevabındaki 401 form hatasıdır, oturum kapatma yoluna girmez | Provider | Mesaj formda, `TokenStorage.delete` çağrılmaz, route Login'de kalır |
 | FR-AUTH-12 Açılışta token varsa `/users/me` ile otomatik giriş yapılır | Provider + router | Route `/dashboard`, `permissions[]` bellekte |
 | FR-AUTH-12 Açılışta ağ hatası token'ı silmez | Provider | Hata durumu, "Tekrar dene"; token duruyor |
-| FR-AUTH-10 Korunan istekte 401 token'ı siler ve Login'e götürür | ApiClient + provider | Token silindi, route `/login`, SnackBar mesajı |
+| FR-AUTH-10 Korunan istekte 401 token'ı siler ve Login'e götürür | ApiClient + provider | Token silindi, route `/login`. SnackBar: `1005`'te "Oturumunuz sona erdi, tekrar giriş yapın", `1007`'de backend mesajı |
 | FR-AUTH-14 Şifre değiştirmede 422 oturumu kapatmaz | Widget | Eski şifre alanında mesaj, token duruyor |
 | FR-AUTH-15 Çıkış, logout isteği başarısız olsa da token'ı siler | Provider | Token silindi, provider'lar temizlendi, route `/login` |
 | FR-TRD-17 Yetkisiz kullanıcı emir ekranına route'tan giremez | Router | İzleyici `/orders/new` → `/dashboard` + SnackBar |
@@ -569,15 +571,15 @@ Test adı gereksinim numarasıyla başlar (AGENTS PDD kuralı 4). Mobil testlerd
 | FR-AUTH-08…11 | Tokensız, oynanmış, süresi dolmuş (Clock), pasifleştirilen kullanıcının token'ı 401 | 4 |
 | NFR-SEC-01 | `password_hash` `$2` ile başlar, cevaplarda yok | 4 |
 | NFR-SEC-03 | Açık adresler tokensız 200, diğer `/api/**` 401 | 4 |
-| NFR-SEC-04 | Canlı profilde `/api/test/**` 404 | 4 |
+| NFR-SEC-04 | Canlı profilde `/api/test/**` 404 | 5 |
 | NFR-API-02 | 401 ve 403 cevabı `ApiError` formatında | 4 |
-| FR-USR-08, FR-ROLE-06 | Yönetim endpoint'leri Admin dışı rollerle 403 | 4 |
-| FR-ROLE-04, FR-USR-04 | Yetki ve rol değişikliği aynı token'la bir sonraki istekte geçerli | 4 |
-| NFR-SEC-08 | Yatırımcı rolüne `REPORT_READ` verilince `GET /admin/reports` 200, geri alınınca 403 (adreste rol kuralı yok) | 4 |
+| FR-USR-08, FR-ROLE-06 | Yönetim endpoint'leri Admin dışı rollerle 403 | 8 |
+| FR-ROLE-04, FR-USR-04 | Yetki ve rol değişikliği aynı token'la bir sonraki istekte geçerli | 4 (mekanizma, test controller'ı ile), 8 (yönetim endpoint'leriyle) |
+| NFR-SEC-08 | Yatırımcı rolüne `REPORT_READ` verilince `GET /admin/reports` 200, geri alınınca 403 (adreste rol kuralı yok) | 4 (mekanizma, test controller'ı ile), 8 (`GET /admin/reports` ile) |
 | FR-AUTH-15, NFR-SEC-03 | Tokensız `POST /auth/logout` 401 | 4 |
-| FR-ROLE-05, FR-USR-06 | Admin'in kendini kilitleyen işlemleri 422 | 4 |
+| FR-ROLE-05, FR-USR-06 | Admin'in kendini kilitleyen işlemleri 422 | 8 |
 | FR-MKT-13, FR-SIM-11, FR-TRD-17, FR-PRT-08, FR-LGE-20, FR-WCH-08, FR-ALR-09, FR-ANN-05, FR-RPT-04 | Her modülün "yetkisi olmayan kullanıcı" testi | 5–8 |
 | INV-07 | İki Yatırımcı ile bütün sahiplik endpoint'leri 403, A'nın verisi değişmez | 6–8, AI ajanı |
-| INV-08 | İzleyici, Admin ve Piyasa Yöneticisi ile `POST /orders` 403; yetki kaldırılıp geri eklenince 403 → 200 | 4, 6, AI ajanı |
+| INV-08 | İzleyici, Admin ve Piyasa Yöneticisi ile `POST /orders` 403; yetki kaldırılıp geri eklenince 403 → 200 | 4 (mekanizma, test controller'ı ile), 6, AI ajanı |
 
 Elle yapılan senaryolar (emülatörde 4 rolle giriş, yetki değişikliği demosu, geliştirici modu) `docs/test-plan.md`'ye Faz 7'de yazılır.
