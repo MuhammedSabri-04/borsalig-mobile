@@ -54,7 +54,9 @@ sequenceDiagram
 ```
 
 - Formda rol alanı yoktur. İstek gövdesinde `role` gönderilmez, backend gönderilse de yok sayar (FR-AUTH-02, M7).
-- Form validasyonu backend'in kurallarıyla aynıdır: e-posta biçimi, şifre en az 8 karakter, görünen ad 1–50 karakter (FR-AUTH-04). Backend yine kontrol eder.
+- Form validasyonu backend'in kurallarıyla aynıdır: e-posta biçimi, şifre en az 8 karakter ve UTF-8 olarak en fazla 72 bayt, görünen ad 1–50 karakter (FR-AUTH-04). Backend yine kontrol eder.
+- **Şifre üst sınırı (web Faz 4, 22 Ara):** Sınır karakter değil bayttır, çünkü BCrypt 72 bayttan uzun şifreyi işleyemez. Türkçe harfler (ç, ğ, ı, ö, ş, ü) 2 bayttır. Formda `utf8.encode(password).length <= 72` ile sayılır (`dart:convert`, paket gerekmez). Aşarsa alan hatası "Şifre çok uzun (en fazla 72 bayt)" (backend mesajıyla aynı), istek gitmez. Kural kayıtta ve yeni şifre alanında geçerlidir; login'de ve eski şifre alanında uzunluk kontrolü yoktur.
+- **İstek alanları:** `POST /auth/register` gövdesi `email`, `password`, `displayName`. 400 cevabındaki `field` değerleri de bu adlardır; mobil alan hatasını bu adla eşler (bölüm 4).
 - Başarılı kayıt girişle aynı cevabı döner, ayrıca giriş yapılmaz (FR-AUTH-01).
 
 ### Giriş (FR-AUTH-05…07)
@@ -77,7 +79,7 @@ sequenceDiagram
         P->>T: token'ı yaz (sadece token)
         P-->>E: girişli
         E-->>K: Dashboard
-    else 401 (yanlış şifre, kayıtsız e-posta, pasif hesap)
+    else 401 (1008 yanlış şifre veya kayıtsız e-posta · 1007 pasif hesap)
         B-->>A: ApiError
         A-->>P: ApiException(401)
         Note over A,P: login ve register 401'i oturum kapatma yoluna girmez (M27)
@@ -90,7 +92,8 @@ sequenceDiagram
     end
 ```
 
-- Yanlış şifre ile kayıtsız e-posta aynı mesajı alır (FR-AUTH-06). Mobil mesajı değiştirmez, `ApiError.message`'ı gösterir. Pasif hesap mesajı da backend'den gelir (FR-AUTH-07).
+- Yanlış şifre ile kayıtsız e-posta aynı kodu (`1008`) ve aynı mesajı alır (FR-AUTH-06). Mobil mesajı değiştirmez, `ApiError.message`'ı gösterir. Pasif hesap `1007` "Hesabınız pasif" döner (FR-AUTH-07); ama pasif hesaba **yanlış** şifreyle girilirse `1008` döner, hesabın pasif olduğu sadece doğru şifreyi girene söylenir (web Faz 4, 22 Ara). Mobil iki kodu ayırt etmez, ikisi de formun altında backend mesajıdır.
+- **İstek alanları:** `POST /auth/login` gövdesi `email`, `password`. Login'de şifre uzunluğu kontrol edilmez, sadece boş olmaması.
 - Şifre sadece istek gövdesinde gider. Hiçbir yerde saklanmaz, loglanmaz, `AuthNotifier` durumunda tutulmaz.
 - Login butonuna basıldıktan 10 saniye sonra cevap gelmemişse butonun altında "Sunucu uyanıyor, bu 1–2 dakika sürebilir" yazar (karar 4, M20).
 
@@ -162,7 +165,7 @@ sequenceDiagram
     participant A as ApiClient
     participant B as Backend
     K->>E: eski şifre, yeni şifre, yeni şifre (tekrar)
-    E->>E: validasyon: yeni ≥ 8 karakter, iki alan aynı
+    E->>E: validasyon: yeni ≥ 8 karakter ve ≤ 72 bayt, iki alan aynı
     E->>P: changePassword(old, new)
     P->>A: PUT /users/me/password (Bearer)
     A->>B: istek
@@ -177,6 +180,8 @@ sequenceDiagram
 
 - Eski şifre yanlışsa backend 401 değil 422 döner, çünkü 401 mobilde oturumu kapatır (FR-AUTH-14, M5).
 - "Yeni şifre (tekrar)" sadece mobilde kontrol edilir, backend'e gitmez (öneri).
+- Yeni şifre kayıttaki kuralla aynıdır: en az 8 karakter, en fazla 72 bayt (FR-AUTH-04). Eski şifre alanında uzunluk kontrolü yoktur.
+- **İstek alanları:** `PUT /users/me/password` gövdesi `oldPassword`, `newPassword`; `PUT /users/me` (ad değiştirme, FR-AUTH-13) gövdesi `displayName`. 400'deki `field` değerleri bu adlardır.
 - Şifre değişince mevcut token geçerli kalır (sunucuda oturum yok, S7), kullanıcı yeniden giriş yapmaz.
 
 ## 3. Token yönetimi
@@ -202,7 +207,7 @@ sequenceDiagram
 |---|---|---|
 | 200 | Başarılı, `RootEntity` (NFR-API-01) | `data` modele çevrilir. Yazma işleminden sonra ilgili liste yenilenir |
 | 400 | Validasyon: eksik alan, yanlış tip, aralık dışı değer | Formda: `[{field, message}]` listesi ilgili alanların altında gösterilir (NFR-API-05). Alan eşleşmezse veya form yoksa mesaj SnackBar'da |
-| 401 | Token yok, geçersiz, oynanmış, süresi dolmuş; kullanıcı pasifleştirildi veya silindi (FR-AUTH-08…11) | Login ve register cevabında: form hatası, oturum zaten yok (M27). Diğer bütün isteklerde: token silinir, provider'lar temizlenir, Login'e gidilir, SnackBar'da `ApiError` mesajı, mesaj yoksa "Oturumunuz sona erdi, tekrar giriş yapın" (karar 7) |
+| 401 | `exception.code` üç değerden biri (web Faz 4, 22 Ara): `1005` token yok, geçersiz, oynanmış, süresi dolmuş veya kullanıcı silinmiş (FR-AUTH-08…11) · `1007` hesap pasif, login'de ve eldeki token'la atılan istekte (FR-AUTH-07, 11) · `1008` e-posta veya şifre hatalı, sadece login (FR-AUTH-06) | Mobil üç kodu ayırt etmez, davranış HTTP 401'e göredir. Login ve register cevabında: form hatası, oturum zaten yok (M27). Diğer bütün isteklerde: token silinir, provider'lar temizlenir, Login'e gidilir, SnackBar'da `ApiError` mesajı, mesaj yoksa "Oturumunuz sona erdi, tekrar giriş yapın" (karar 7) |
 | 403 | Gerekli yetki kodu yok **ya da kayıt başkasına ait** | `ApiError` mesajı SnackBar'da (ör. "Bu işlem için yetkiniz yok"). Oturum kapanmaz. `/users/me` yenilenir, menü ve butonlar yeni yetki listesine göre güncellenir (M27, FR-ROLE-04). Ekranın kendi yetkisi kalktıysa router kullanıcıyı Dashboard'a çıkarır (bölüm 6) |
 | 404 | Kayıt yok | Detay ekranında `ErrorView` ("Kayıt bulunamadı", geri butonu). İşlemde mesaj SnackBar'da ve liste yenilenir (kayıt başka biri tarafından silinmiş olabilir) |
 | 409 | Benzersizlik ihlali, eşzamanlı güncelleme (FR-AUTH-03, FR-TRD-19, FR-WCH-01 …) | `ApiError` mesajı formda veya SnackBar'da. Emirde: "İşlem çakıştı, tekrar deneyin" ve portföy yenilenir |
@@ -448,7 +453,10 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 
 **JWT ve filtre:**
 - Token durumsuzdur, sunucuda oturum yoktur (`SessionCreationPolicy.STATELESS`). Süre 24 saat (FR-AUTH-05). İmza anahtarı `JWT_SECRET` ortam değişkeninden okunur (NFR-SEC-02). Token'ın içinde kullanıcı kimliği (`sub`) ve süre bulunur; yetkiler token'dan okunmaz (B3).
-- `JwtAuthenticationFilter`: `Authorization` başlığı yoksa isteği olduğu gibi geçirir, korunan adres 401'i zincirin sonunda alır. Başlık varsa token doğrulanır; geçersiz, oynanmış veya süresi dolmuşsa 401 (FR-AUTH-08…10). Kullanıcı veritabanından okunur; pasif veya silinmişse 401 (FR-AUTH-11).
+- `JwtAuthenticationFilter` cevap yazmaz, sadece kimliği kurar ya da kurmaz; 401'i zincirin sonu (`AuthenticationEntryPoint`) üretir (web Faz 4, 22 Ara). `Authorization` başlığı yoksa istek olduğu gibi geçer. Başlık varsa token doğrulanır: geçersiz, oynanmış veya süresi dolmuşsa kimlik kurulmaz; **korunan adreste** bu 401 (`1005`, FR-AUTH-08…10) olur, **açık adreslerde** (login, register) token yok sayılır ve istek çalışır. Kullanıcı veritabanından okunur: silinmişse 401 `1005`, pasifse 401 `1007` (FR-AUTH-11).
+- Giriş kuralını Spring'in hazır `DaoAuthenticationProvider`'ı değil backend'in kendi servisi (`AuthServiceImpl`) uygular. Hazır olan pasif hesabı şifreden önce denetler ve yanlış şifreyle bile hesabın var olduğunu belli ederdi. Sıra: kullanıcı yoksa veya şifre yanlışsa `1008`; şifre doğru ve hesap pasifse `1007` (FR-AUTH-06, 07).
+- Hata kodları (`MessageType`): `1005` kimlik doğrulanamadı, `1007` hesap pasif ("Hesabınız pasif"), `1008` e-posta veya şifre hatalı. Üçünün de HTTP kodu 401'dir; testler ve AI ajanı hatayı Türkçe mesajla değil kodla ayırt eder (NFR-API-02). Kaynak: `borsalig-web: docs/prompts/05-kimlik-dogrulama-ve-yetki.md`.
+- Şifre üst sınırı UTF-8 olarak 72 bayt, aşarsa 400 (FR-AUTH-04). Sınır olmazsa `BCryptPasswordEncoder.encode` hata fırlatır ve kayıt 500 döner.
 - `User.getAuthorities()` hem `ROLE_<name>`'i hem de rolün yetki kodlarını döner (§8). Kontroller `@PreAuthorize("hasAuthority('ORDER_CREATE')")` ile yapılır (`@EnableMethodSecurity`).
 - Tek güvenlik zinciri: `/api/**` korumalı, React'in statik dosyaları açık (web K1, web `PLAN.md` Faz 4). CORS açılmaz (NFR-SEC-06).
 - Adres seviyesinde rol kuralı yoktur (`/api/v1/admin/**` için `hasRole` gibi). Korunan adresler zincirde sadece `authenticated()` ister, yetki kodunu her endpoint `@PreAuthorize` ile kendisi ister (NFR-SEC-08). Böylece Admin'in rol-yetki eşlemesinde yaptığı her değişiklik çalışır (FR-ROLE-04).
@@ -536,7 +544,7 @@ Test adı gereksinim numarasıyla başlar (AGENTS PDD kuralı 4). Mobil testlerd
 
 | Test | Tür | Beklenen |
 |---|---|---|
-| FR-AUTH-04 Geçersiz e-posta, 8 karakterden kısa şifre veya boş adla kayıt formu gönderilmez | Widget | Alan hataları görünür, repository çağrılmaz |
+| FR-AUTH-04 Geçersiz e-posta, 8 karakterden kısa veya 72 bayttan uzun şifre ya da boş adla kayıt formu gönderilmez | Widget | Alan hataları görünür, repository çağrılmaz. Sınır bayt: 36 Türkçe harf (72 bayt) geçer, 37 (74 bayt) geçmez; 72 ASCII karakter geçer |
 | FR-AUTH-05 Başarılı girişte token yazılır ve Dashboard açılır | Provider + router | `TokenStorage`'da token var, route `/dashboard` |
 | FR-AUTH-06 Login cevabındaki 401 form hatasıdır, oturum kapatma yoluna girmez | Provider | Mesaj formda, `TokenStorage.delete` çağrılmaz, route Login'de kalır |
 | FR-AUTH-12 Açılışta token varsa `/users/me` ile otomatik giriş yapılır | Provider + router | Route `/dashboard`, `permissions[]` bellekte |
