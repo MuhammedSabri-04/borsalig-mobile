@@ -107,7 +107,7 @@ Web tarafı hazır (web Faz 6): `OrderServiceImpl#buy` ve `#sell` (P-7.3), `#can
 
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|
-| FR-TRD-01 Yetersiz bakiyeyle alım reddedilir *(örnek)* | modules/trading.md | prompts/06-trading.md (P-6.2) | borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3) | lib/screens/trading/order_screen.dart | OrderServiceImpl#buy | test/screens/order_screen_test.dart | OrderServiceTest |
+| FR-TRD-01 Yetersiz bakiyeyle alım reddedilir *(örnek)* | modules/trading.md | prompts/06-trading.md (P-6.2) | borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3) | lib/screens/trading/order_screen.dart | OrderServiceImpl#buy | test/screens/order_screen_test.dart | OrderServiceImplTest |
 
 ### Portföy ve işlem geçmişi (PRT)
 
