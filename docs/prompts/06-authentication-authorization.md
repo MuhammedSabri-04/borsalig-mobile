@@ -210,7 +210,7 @@ sequenceDiagram
 | 401 | `exception.code` üç değerden biri (web Faz 4, 22 Ara): `1005` token yok, geçersiz, oynanmış, süresi dolmuş veya kullanıcı silinmiş (FR-AUTH-08…11) · `1007` hesap pasif, login'de ve eldeki token'la atılan istekte (FR-AUTH-07, 11) · `1008` e-posta veya şifre hatalı, sadece login (FR-AUTH-06) | Davranış HTTP 401'e göredir, kod sadece SnackBar metnini seçer. Login ve register cevabında: form hatası (backend mesajı), oturum zaten yok (M27). Diğer bütün isteklerde: token silinir, provider'lar temizlenir, Login'e gidilir. SnackBar: `1007`'de backend mesajı ("Hesabınız pasif"), `1005`'te ve kod okunamazsa mobilin kendi metni "Oturumunuz sona erdi, tekrar giriş yapın" (karar 7, 22 Ara'da güncellendi: backend'in `1005` mesajı "Kimlik doğrulaması gerekli" kullanıcıya nedeni anlatmıyor) |
 | 403 | Gerekli yetki kodu yok **ya da kayıt başkasına ait** | `ApiError` mesajı SnackBar'da (ör. "Bu işlem için yetkiniz yok"). Oturum kapanmaz. `/users/me` yenilenir, menü ve butonlar yeni yetki listesine göre güncellenir (M27, FR-ROLE-04). Ekranın kendi yetkisi kalktıysa router kullanıcıyı Dashboard'a çıkarır (bölüm 6) |
 | 404 | Kayıt yok | Detay ekranında `ErrorView` ("Kayıt bulunamadı", geri butonu). İşlemde mesaj SnackBar'da ve liste yenilenir (kayıt başka biri tarafından silinmiş olabilir) |
-| 409 | Benzersizlik ihlali, eşzamanlı güncelleme (FR-AUTH-03, FR-TRD-19, FR-WCH-01 …) | `ApiError` mesajı formda veya SnackBar'da. Emirde: "İşlem çakıştı, tekrar deneyin" ve portföy yenilenir |
+| 409 | Benzersizlik ihlali, eşzamanlı güncelleme (FR-AUTH-03, FR-TRD-19, FR-WCH-01 …) | `ApiError` mesajı formda veya SnackBar'da. Emirde backend'in "tekrar deneyin" mesajı gösterilir ve portföy yenilenir; emir kendiliğinden yeniden gönderilmez |
 | 422 | İş kuralı (yetersiz bakiye, başlamış lig, eski şifre yanlış …) | `ApiError` mesajı formda veya SnackBar'da. Reddedilen emir `REJECTED` olarak saklandığı için Emirlerim'de ret nedeniyle görünür (K10) |
 | 5xx | Sunucu hatası, iç ayrıntı içermez (NFR-SEC-07) | "Sunucuda bir hata oluştu" + "Tekrar dene". Oturum kapanmaz |
 | Ağ hatası / zaman aşımı | Cevap yok | Token silinmez. Veri ekranında `ErrorView` + "Tekrar dene", işlemde SnackBar (M27). Yazma isteği kendiliğinden tekrar gönderilmez (öneri): emir iki kez gitmesin |
@@ -480,17 +480,17 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | `DELETE /admin/users/{id}` | `USER_DELETE` | Kendi id'si ve geçmişi olan 422 | FR-USR-07 |
 | `GET /admin/roles`, `GET /admin/permissions` | `ROLE_MANAGE` | — | FR-ROLE-01, 02 |
 | `PUT /admin/roles/{id}/permissions` | `ROLE_MANAGE` | Admin'den `ROLE_MANAGE` çıkarma 422 | FR-ROLE-03, 05 |
-| `GET /markets`, `/sectors`, `/instruments`, `/instruments/{id}`, `/instruments/{id}/prices` | Herkes | — | FR-MKT-01…05 |
+| `GET /markets`, `/sectors`, `/instruments`, `/instruments/{id}`, `/instruments/{id}/prices` | Herkes | Pasif piyasayı sadece `MARKET_MANAGE` olan görür; `includeInactive=true` sadece `INSTRUMENT_UPDATE` veya `INSTRUMENT_DELETE` olana etkili, diğerlerinde yok sayılır | FR-MKT-01…05 |
 | `POST/PUT/DELETE /admin/markets` | `MARKET_MANAGE` | — | FR-MKT-06…08 |
 | `POST/PUT/DELETE /admin/sectors` | `MARKET_MANAGE` | — | FR-MKT-09 |
 | `POST /admin/instruments` | `INSTRUMENT_CREATE` | — | FR-MKT-10 |
 | `PUT /admin/instruments/{id}` | `INSTRUMENT_UPDATE` | — | FR-MKT-11 |
 | `DELETE /admin/instruments/{id}` | `INSTRUMENT_DELETE` | Geçmişi olan 422 | FR-MKT-12 |
 | `POST /admin/market-events`, `POST /admin/simulator/pause`, `POST /admin/simulator/resume`, `GET /admin/simulator` | `MARKET_EVENT_TRIGGER` | — | FR-SIM-08…10 |
-| `POST /orders` | `ORDER_CREATE` | Portföy sahipliği | FR-TRD-01…16, 19, 25, 26 |
+| `POST /orders` | `ORDER_CREATE` | Portföy sahipliği | FR-TRD-01…16, 19, 25, 26, 29 |
 | `GET /orders?portfolioId=` | `PORTFOLIO_READ` | Portföy sahipliği | FR-TRD-18 |
 | `POST /orders/{id}/cancel` | `ORDER_CANCEL` | Emir sahipliği, `PENDING` değilse 422 | FR-TRD-22, 23 |
-| `GET /portfolios` | `PORTFOLIO_READ` | Sadece kendi portföyleri | FR-PRT-02 |
+| `GET /portfolios` (`?leagueId=`) | `PORTFOLIO_READ` | Sadece kendi portföyleri | FR-PRT-02 |
 | `GET /portfolios/{id}`, `GET /portfolios/{id}/trades` | `PORTFOLIO_READ` | Sahiplik | FR-PRT-03…07 |
 | `GET /leagues`, `GET /leagues/{id}`, `GET /leagues/{id}/ranking` | `LEAGUE_READ` | `inviteCode` sadece üyeye | FR-LGE-10…14, 16 |
 | `POST /leagues` | `LEAGUE_CREATE` | — | FR-LGE-01, 02 |

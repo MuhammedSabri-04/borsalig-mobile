@@ -362,7 +362,7 @@ Bütün emirler: bekleyen, gerçekleşen, reddedilen ve iptal edilen. 400, 401, 
 | `type` | varchar(20) | hayır | `'MARKET'` | `CHECK (type = 'MARKET')` | FR-TRD-09 |
 | `quantity` | integer | hayır | | `CHECK (quantity >= 1)` | FR-TRD-08. Bekleyen satışta bloke adet budur (FR-TRD-26) |
 | `status` | varchar(20) | hayır | | `CHECK (status IN ('PENDING','FILLED','REJECTED','CANCELLED'))` | K10, FR-TRD-10, 20–24 |
-| `reserved_amount` | numeric(19,2) | hayır | `0` | `CHECK (reserved_amount >= 0)`, `CHECK (side = 'BUY' OR reserved_amount = 0)` | Bekleyen alımda bloke tutar (FR-TRD-25, FR-TRD-18). Satış nakit bloke etmez |
+| `reserved_amount` | numeric(19,2) | hayır | `0` | `CHECK (reserved_amount >= 0)`, `CHECK (side = 'BUY' OR reserved_amount = 0)` | Bekleyen alımda bloke tutar (FR-TRD-25, FR-TRD-18). Emir sonuçlanınca da kayıtta kalır (FR-TRD-27, bölüm 11 madde 1). Satış nakit bloke etmez |
 | `reject_reason` | varchar(255) | evet | | `CHECK ((status = 'REJECTED') = (reject_reason IS NOT NULL))` | Sadece reddedilen emirde dolu (S4, FR-TRD-01, 18) |
 | `created_at` | timestamp | hayır | | | Verilme zamanı; liste yeniden eskiye (FR-TRD-18) |
 | `version` | bigint | hayır | `0` | | İptal ile kuyruk işlemesi çakışmasın (FR-TRD-20, 22) |
@@ -645,7 +645,7 @@ Mobil tablolara erişmez. Aşağıdaki tablo, her ekranın hangi tabloların ver
 
 | # | Konu | Öneri | Durum |
 |---|---|---|---|
-| 1 | Emir gerçekleşince, reddedilince veya iptal edilince `reserved_amount` sıfırlanır mı, yoksa ne bloke edildiğini göstermek için kalır mı? INV-01 denetimi sadece `PENDING` emirleri topladığı için ikisi de tutarlıdır | Kalsın (geçmişte görünür), API sadece `PENDING`'de gösterir | Açık: web Faz 6 prompt'u karar verir |
+| 1 | Emir gerçekleşince, reddedilince veya iptal edilince `reserved_amount` sıfırlanır mı, yoksa ne bloke edildiğini göstermek için kalır mı? INV-01 denetimi sadece `PENDING` emirleri topladığı için ikisi de tutarlıdır | Kalsın (geçmiş için), API sadece `PENDING`'de gösterir | Kapandı (23 Ara, web Faz 6, FR-TRD-27): `reserved_amount` emir kaydında kalır; API'de `reservedAmount` sadece `PENDING` alımda doludur, diğer durumlarda null |
 | 2 | `trades (order_id)` benzersiz | Benzersiz (piyasa emri tek seferde tamamen gerçekleşir) | Kapandı (21 Ara): kabul |
 | 3 | `price_alerts`: `CHECK (active = (triggered_at IS NULL))` | Eklensin | Kapandı (21 Ara): kabul |
 | 4 | Ligde tek OWNER için kısmi unique index | Eklensin | Kapandı (21 Ara): kabul |

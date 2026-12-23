@@ -37,7 +37,7 @@ Ayrıntı web reposunda (`borsalig-web/AGENTS.md`, `BorsaLig.md` §5, web `docs/
 | Konu | Özet |
 |---|---|
 | Katmanlar | controller → service → repository. Controller ve service için `I` ön ekli arayüz + `impl/` (mobil M1 bunun karşılığı). Repository Spring Data arayüzü |
-| Cevap | `RootEntity`: `{ "result": true, "data": … }` (NFR-API-01). Liste cevabı `data = { content, page, size, totalElements, totalPages }` (NFR-API-04) |
+| Cevap | `RootEntity`: `{ "result": true, "data": … }` (NFR-API-01). Liste cevabı `data = { content, page, size, totalElements, totalPages }` (NFR-API-04); `page` 0'dan başlar, `size` varsayılan 20, en fazla 100. `GET /markets` ve `GET /sectors` sayfasızdır, `data` doğrudan listedir |
 | Hata | `ApiError`: `{ "status", "exception": { "hostName", "path", "createTime", "code", "message" } }`, 401 ve 403 dahil (NFR-API-02). `code` `MessageType` kodudur. 400'de `message` iki tipte gelebilir: alan hatasında `[{field, message}]` listesi (NFR-API-05; aynı alandaki hatalar tek satırda ", " ile birleşik), okunamayan JSON'da düz metin ("İstek gövdesi okunamadı"). `ApiClient` ikisini de çözer |
 | Sayılar | `BigDecimal`, JSON'da sayı. Para 2, fiyat 4 hane (NFR-API-07) |
 | Zaman | `Clock` bean'i, İstanbul saati, ofsetsiz ISO-8601 (NFR-API-08). Testte saat ayarlanabilir (NFR-TST-02) |
@@ -139,13 +139,13 @@ flowchart TD
 
 ## 6. Emir kuyruğu ve blokaj (web K10, S5)
 
-Kuralların kesin hâli web `requirements.md` TRD bölümünde (giriş metni, FR-TRD-10, 20…27). Burada sadece akış.
+Kuralların kesin hâli web `requirements.md` TRD bölümünde (giriş metni, FR-TRD-10, 20…27, 29). Burada sadece akış.
 
 ```mermaid
 stateDiagram-v2
     [*] --> FILLED: verildi, piyasa açık, kurallar tutuyor (FR-TRD-02, 05)
     [*] --> PENDING: verildi, piyasa kapalı, kurallar son fiyatla tutuyor (FR-TRD-10)
-    [*] --> REJECTED: verilirken iş kuralı tutmadı, 422 (FR-TRD-01, 07, 11, 13–15)
+    [*] --> REJECTED: verilirken iş kuralı tutmadı, 422 (FR-TRD-01, 07, 11, 13–15, 29)
     PENDING --> FILLED: piyasa açıldı, verilme sırasıyla işlendi (FR-TRD-20)
     PENDING --> REJECTED: gerçekleşme anında kural tutmadı (FR-TRD-21)
     PENDING --> CANCELLED: kullanıcı iptal etti (FR-TRD-22)
@@ -157,6 +157,9 @@ stateDiagram-v2
 
 - 400, 401, 403 ve 404 alan istek emir kaydı oluşturmaz, diyagramda yoktur.
 - `FILLED`, `REJECTED` ve `CANCELLED` son durumlardır, iptal edilemez (FR-TRD-23).
+- Bekleyen emir verildiği fiyattan değil, açılıştaki fiyattan gerçekleşir; kurallar o fiyatla yeniden denetlenir (FR-TRD-20, 21).
+- Pasifleştirilen piyasanın bekleyen emirleri reddedilmez, `PENDING` kalır; piyasa yeniden aktif olup açılınca işlenir, kullanıcı o zamana kadar iptal edebilir (FR-MKT-07, FR-TRD-20).
+- `POST /orders` 200 cevabı hem `FILLED` hem `PENDING` içindir, ekran `status`'a bakar.
 
 **Blokajın etkisi:**
 
@@ -174,7 +177,7 @@ stateDiagram-v2
 
 | Ekran | Gösterilen |
 |---|---|
-| 6 Emir ver | Piyasa kapalıysa "Piyasa kapalı, emriniz açılışta sırayla gerçekleşir" uyarısı; kullanılabilir nakit (alım) veya adet (satış); "≈ adet × son fiyat (komisyon hariç)" (M24). Cevaptaki durum: `FILLED` ise "Gerçekleşti", `PENDING` ise "Kuyruğa alındı", 422 ise ret nedeni |
+| 6 Emir ver | Piyasa kapalıysa "Piyasa kapalı, emriniz açılışta sırayla, açılış fiyatından gerçekleşir" uyarısı; kullanılabilir nakit (alım) veya adet (satış); "≈ adet × son fiyat (komisyon hariç)" (M24). Cevaptaki durum: `FILLED` ise "Gerçekleşti", `PENDING` ise "Kuyruğa alındı", 422 ise ret nedeni |
 | 7 Emirlerim | 4 durum rozetle, `REJECTED`'de ret nedeni, `PENDING`'de bloke tutar ve "İptal et" (`ORDER_CANCEL`), gerçekleşenlerde fiyat ve komisyon (FR-TRD-18) |
 | 8 Portföy | Nakit, bloke nakit, kullanılabilir nakit; pozisyonlarda adet, bloke adet, kullanılabilir adet (FR-PRT-05) |
 | 12 Bildirimler | Bekleyen emir gerçekleşince veya reddedilince bildirim (FR-NTF-06) |

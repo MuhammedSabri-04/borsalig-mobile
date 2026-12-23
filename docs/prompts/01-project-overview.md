@@ -62,7 +62,7 @@ Dört global rol vardır. Her kullanıcının tek bir rolü olur, kayıt olan ku
 
 ## 4. Kapsam
 
-**Modüller** (web `requirements.md` önekleri, 146 FR):
+**Modüller** (web `requirements.md` önekleri, 147 FR; ayrıca 32 NFR):
 
 | Önek | Modül | FR |
 |---|---|---|
@@ -71,7 +71,7 @@ Dört global rol vardır. Her kullanıcının tek bir rolü olur, kayıt olan ku
 | ROLE | Rol ve yetki yönetimi | 6 |
 | MKT | Piyasa, sektör ve varlık | 13 |
 | SIM | Fiyat simülatörü ve piyasa saatleri | 11 |
-| TRD | Emir | 28 |
+| TRD | Emir | 29 |
 | PRT | Portföy ve işlem geçmişi | 8 |
 | LGE | Ligler | 25 |
 | WCH | İzleme listesi | 8 |

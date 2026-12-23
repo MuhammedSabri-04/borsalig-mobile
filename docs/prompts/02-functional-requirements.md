@@ -24,7 +24,7 @@ Bu kurallar her modül için geçerlidir, tablolarda tekrar yazılmaz.
 
 **Loading, Error, Empty:** Her veri ekranı `AsyncValue.when` kullanır: yüklenirken `LoadingView`, hatada `ErrorView` ("Tekrar dene" butonlu), boş listede `EmptyState` ve ekrana özel metin (AGENTS "Ekran kuralları"). Yazma işlemi sürerken buton devre dışı kalır ve üzerinde küçük bir yükleme göstergesi olur, iki kez gönderilemez (öneri).
 
-**Sayfalı listeler (NFR-API-04):** Sonsuz kaydırma: liste sonuna gelince sonraki sayfa yüklenir, altta küçük yükleme göstergesi. Sayfa boyutu 20. Aşağı çekince ilk sayfadan yenilenir.
+**Sayfalı listeler (NFR-API-04):** Sonsuz kaydırma: liste sonuna gelince sonraki sayfa yüklenir, altta küçük yükleme göstergesi. Sayfa numarası 0'dan başlar, sayfa boyutu 20 (backend'in varsayılanı, en fazla 100). Aşağı çekince ilk sayfadan yenilenir.
 
 **Validasyon hataları (NFR-API-05):** 400 cevabında `message` çoğunlukla `[{field, message}]` listesidir ve ilgili form alanlarının altında gösterilir. Eşleşmeyen alan veya formsuz istek için mesaj SnackBar'da. `message` düz metinse (ör. okunamayan JSON) o da SnackBar'da (06 bölüm 4).
 
@@ -115,20 +115,20 @@ Piyasaların, sektörlerin ve varlıkların listelenmesi, aranması, fiyat geçm
 
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
-| FR-MKT-01 | Piyasalar listelenir | 4 Piyasalar | Üstte piyasa seçici (yatay çipler: Tümü, BIST, NASDAQ, CRYPTO, FX). Her piyasanın yanında "Açık" / "Kapalı" rozeti (`open` alanından, FR-SIM-01) ve işlem saatleri. Mobil saati kendisi hesaplamaz | Herkes |
-| FR-MKT-02 | Sektörler listelenir | 4 Piyasalar, 16 Yönetim | Sektör filtresi (açılır liste, "Tüm sektörler"). Varlık ekleme ve düzenleme formunda sektör seçimi | Herkes |
-| FR-MKT-03 | Varlıklar aranır ve süzülür | 4 Piyasalar | Arama kutusu (sembol veya ad, yazmayı bıraktıktan kısa süre sonra istek, öneri) + piyasa ve sektör filtresi birlikte uygulanır. Sayfalı liste: sembol, ad, piyasa kodu, güncel fiyat; fiyat periyodik yenilenir (FR-MOB-10). Satıra dokununca 5 Varlık detayı. Boşta: "Aramanıza uyan varlık yok" ve "Filtreleri temizle". Yönetim ekranı (16) aynı endpoint'i `includeInactive=true` ile çağırır, `active` = false olanlar "Pasif" rozetiyle görünür (B19) | Herkes |
-| FR-MKT-04 | Varlık detayı görülür | 5 Varlık detayı | Sembol, ad, piyasa (para birimi etiketiyle, S10), sektör, güncel fiyat, piyasa açık/kapalı rozeti. Fiyat periyodik yenilenir. Butonlar: Al, Sat (`ORDER_CREATE`), İzleme listesine ekle (`WATCHLIST_MANAGE`), Alarm kur (`ALERT_MANAGE`). 404'te "Varlık bulunamadı" ve geri | Herkes (butonlar kendi koduyla) |
-| FR-MKT-05 | Fiyat geçmişi görülür | 5 Varlık detayı | `fl_chart` çizgi grafiği, eskiden yeniye. Aralık seçici: son 60, 240, 1.000 kayıt (yaklaşık 1 saat, 4 saat, 16 saat; öneri). Grafikte dokunulan noktanın fiyatı ve zamanı görünür. Kayıt yoksa "Henüz fiyat geçmişi yok" | Herkes |
-| FR-MKT-07 | Pasif piyasanın varlıklarına emir verilemez | 6 Emir ver, 7 Emirlerim | 422 mesajı emir ekranında; emir `REJECTED` olarak ret nedeniyle Emirlerim'de görünür (S4). Pasif piyasa normal kullanıcının listesinde yer almaz (backend süzer) | `ORDER_CREATE` |
-| FR-MKT-10 | Yönetici varlık ekler | 16 Yönetim → Varlıklar | "Varlık ekle": piyasa, sektör, sembol, ad, başlangıç fiyatı. Validasyon: sembol boş değil (büyük harfe çevirmeyi backend yapar, alan yazarken büyük harf gösterir; öneri), ad boş değil, fiyat > 0. 409 sembol alanının altında, 404 mesajı. Başarıda "Varlık eklendi" ve liste yenilenir | `INSTRUMENT_CREATE` |
-| FR-MKT-11 | Varlığın adı, sektörü ve aktifliği düzenlenir | 16 Yönetim → Varlıklar | "Düzenle": ad, sektör, aktif anahtarı. Fiyat ve sembol formda yoktur (fiyatı simülatör ve piyasa olayı değiştirir). Pasifleştirmede onay ("Bu varlığa emir verilemez"). Yönetim listesinde pasif varlıklar "Pasif" rozetiyle görünür | `INSTRUMENT_UPDATE` |
-| FR-MKT-12 | Geçmişi olmayan varlık silinir, olan silinemez | 16 Yönetim → Varlıklar | "Sil", onay diyaloğu. 422'de backend mesajı ve diyalogda "Pasifleştir" önerisi | `INSTRUMENT_DELETE` |
+| FR-MKT-01 | Piyasalar listelenir | 4 Piyasalar | Üstte piyasa seçici (yatay çipler: Tümü, BIST, NASDAQ, CRYPTO, FX). Her piyasanın yanında "Açık" / "Kapalı" rozeti (`open` alanından, FR-SIM-01) ve işlem saatleri. Mobil saati kendisi hesaplamaz. `GET /markets` sayfasız listedir. Pasif piyasa (`active` = false) sadece `MARKET_MANAGE` yetkisi olana gelir, yanında "Pasif" rozeti olur (öneri) | Herkes |
+| FR-MKT-02 | Sektörler listelenir | 4 Piyasalar, 16 Yönetim | Sektör filtresi (açılır liste, "Tüm sektörler"). Varlık ekleme ve düzenleme formunda sektör seçimi. `GET /sectors` sayfasız listedir (`id`, `name`); filtre ve formlar sektörün `id`'sini gönderir | Herkes |
+| FR-MKT-03 | Varlıklar aranır ve süzülür | 4 Piyasalar | Arama kutusu (sembol veya ad, yazmayı bıraktıktan kısa süre sonra istek, öneri) + piyasa ve sektör filtresi birlikte uygulanır: `market` piyasa **kodu**, `sector` sektör **id**'sidir. Arama büyük-küçük harf ve ı/i ayırmaz, bunu backend yapar. Sayfalı liste sembole göre sıralı gelir: sembol, ad, piyasa kodu, güncel fiyat; fiyat periyodik yenilenir (FR-MOB-10). Satıra dokununca 5 Varlık detayı. Boşta: "Aramanıza uyan varlık yok" ve "Filtreleri temizle". Yönetim ekranı (16) aynı endpoint'i `includeInactive=true` ile çağırır, `active` = false olanlar "Pasif" rozetiyle görünür (B19) | Herkes |
+| FR-MKT-04 | Varlık detayı görülür | 5 Varlık detayı | Sembol, ad, piyasa (para birimi etiketiyle, S10), sektör, güncel fiyat, piyasa açık/kapalı rozeti. Fiyat periyodik yenilenir. Butonlar: Al, Sat (`ORDER_CREATE`), İzleme listesine ekle (`WATCHLIST_MANAGE`), Alarm kur (`ALERT_MANAGE`). Varlık cevabında sadece `marketCode` vardır; para birimi, saatler ve `open` `GET /markets` listesinden bu kodla bulunur, kod listede yoksa (pasif piyasa) rozet ve saatler gösterilmez (öneri). Pasif varlık da 200 döner, "Pasif" rozetiyle görünür (öneri). 404'te "Varlık bulunamadı" ve geri | Herkes (butonlar kendi koduyla) |
+| FR-MKT-05 | Fiyat geçmişi görülür | 5 Varlık detayı | `fl_chart` çizgi grafiği, eskiden yeniye. Aralık seçici: son 60, 240, 1.000 kayıt (öneri); `limit` 1–1.000, verilmezse 100. Etiketler "Son 60 kayıt" gibidir, saat yazmaz: dakikada bir kayıt, ayrıca her piyasa olayında bir kayıt yazılır ve canlı sunucu uyurken kayıt yazılmaz. Zaman ekseni bu yüzden kayıt sırasından değil `recordedAt`'ten çizilir. Grafikte dokunulan noktanın fiyatı ve zamanı görünür. Kayıt yoksa "Henüz fiyat geçmişi yok" | Herkes |
+| FR-MKT-07 | Pasif piyasanın varlıklarına emir verilemez | 6 Emir ver, 7 Emirlerim | 422 mesajı emir ekranında; emir `REJECTED` olarak ret nedeniyle Emirlerim'de görünür (S4). Pasif piyasa ve varlıkları normal kullanıcının listesinde yer almaz (backend süzer). Piyasa pasifleşince bekleyen emirler reddedilmez: Emirlerim'de "Bekliyor" olarak kalır ve iptal edilebilir | `ORDER_CREATE` |
+| FR-MKT-10 | Yönetici varlık ekler | 16 Yönetim → Varlıklar | "Varlık ekle": piyasa, sektör, sembol, ad, başlangıç fiyatı. İstek alanları `marketId`, `sectorId`, `symbol`, `name`, `initialPrice`. Validasyon: sembol 1–20 karakter, sadece A–Z ve rakam (küçük harf kabul edilir, büyük harfe backend çevirir; alan yazarken büyük harf gösterir, öneri), ad 1–100 karakter, fiyat en az 0,0001 ve en fazla 10 tam, 4 ondalık hane. 409 sembol alanının altında, 404 mesajı. Başarıda "Varlık eklendi" ve liste yenilenir | `INSTRUMENT_CREATE` |
+| FR-MKT-11 | Varlığın adı, sektörü ve aktifliği düzenlenir | 16 Yönetim → Varlıklar | "Düzenle": ad (1–100 karakter), sektör, aktif anahtarı. İstekte `name`, `sectorId` ve `active` üçü de zorunludur, değişmeyen alan da gönderilir. Fiyat, sembol ve piyasa formda yoktur (fiyatı simülatör ve piyasa olayı değiştirir). Pasifleştirmede onay ("Bu varlığa emir verilemez"). Yönetim listesinde pasif varlıklar "Pasif" rozetiyle görünür | `INSTRUMENT_UPDATE` |
+| FR-MKT-12 | Geçmişi olmayan varlık silinir, olan silinemez | 16 Yönetim → Varlıklar | "Sil", onay diyaloğu. Emri, pozisyonu, alarmı veya izleme kaydı olan varlıkta 422: backend mesajı ve diyalogda "Pasifleştir" önerisi | `INSTRUMENT_DELETE` |
 | FR-MKT-13 | Yetkisi olmayan bu işlemleri yapamaz | 16, Menü | Menü'de "Piyasa yönetimi" ekran 16'nın kodlarından hiçbiri yoksa görünmez, route korunur. "Varlıklar" sekmesi `INSTRUMENT_*` kodlarından biri varsa görünür; ekle, düzenle ve sil butonları kendi koduyla. Geliştirici modunda 403 mesajı (FR-MOB-13) | — |
 
 Mobilde karşılığı yok: FR-MKT-06, FR-MKT-08, FR-MKT-09 (piyasa ve sektör ekleme, düzenleme, silme web arayüzünde ve Swagger'da, M26. Sadece `MARKET_MANAGE` olan kullanıcı ekran 16'da "Piyasa ve sektör düzenleme web arayüzündedir" bilgisini görür, 06 bölüm 7).
 
-**Yönetim listesindeki pasif varlıklar:** FR-MKT-03 pasif varlıkları listelemez (öneri). Yönetim ekranının pasif varlığı gösterip yeniden aktifleştirebilmesi için backend'den istendi: `PLAN.md` B19 (`GET /instruments?includeInactive=true`, sadece `INSTRUMENT_UPDATE` veya `INSTRUMENT_DELETE` olana etkili). Web'e işlendi (B19 → FR-MKT-03): her varlıkta `active` döner; `includeInactive=true` pasifleri de getirir, yetkisi olmayanda parametre yok sayılır (403 değil). Ekran 4 parametreyi göndermez, ekran 16'daki Varlıklar sekmesi gönderir.
+**Yönetim listesindeki pasif varlıklar:** FR-MKT-03 pasif varlıkları ve pasif piyasanın varlıklarını listelemez. Yönetim ekranının pasif varlığı gösterip yeniden aktifleştirebilmesi için backend'den istendi: `PLAN.md` B19 (`GET /instruments?includeInactive=true`, sadece `INSTRUMENT_UPDATE` veya `INSTRUMENT_DELETE` olana etkili). Web'e işlendi (B19 → FR-MKT-03): her varlıkta `active` döner; `includeInactive=true` pasifleri de getirir, yetkisi olmayanda parametre yok sayılır (403 değil). Pasif piyasanın varlığı da bu listede gelir ama kendi `active` değeri true olabilir; "Pasif" rozeti varlığın kendi `active`'ine göredir. Ekran 4 parametreyi göndermez, ekran 16'daki Varlıklar sekmesi gönderir.
 
 ## Fiyat simülatörü ve piyasa saatleri (SIM)
 
@@ -136,10 +136,10 @@ Piyasa saatleri, piyasa olayları ve simülatörün yönetimi. Ekranlar: 4 Piyas
 
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
-| FR-SIM-01 | Piyasanın açık olup olmadığı saate göre hesaplanır | 4, 5, 6 | "Açık" (yeşil) / "Kapalı" (gri) rozeti backend'in `open` alanından gelir. Mobil saati, hafta sonunu ve saat dilimini hesaplamaz (M27). Kapalı piyasada emir ekranı kuyruk uyarısı gösterir (FR-TRD-10). İşlem saatleri bilgi olarak "10:00–18:00", gün boyu açık piyasa için "Gün boyu açık", hafta sonu kapalıysa "Hafta sonu kapalı" yazar | Herkes |
-| FR-SIM-08 | Yönetici piyasa olayı tetikler | 16 Yönetim → Piyasa olayı | Form: hedef türü (piyasa / sektör), hedef seçimi, yüzde. Validasyon: yüzde −50 ile +50 arasında ve 0'dan farklı. "Uygula" onay ister ("Bankacılık sektöründeki bütün varlıkların fiyatı %−5 değişecek"). Başarıda "Piyasa olayı uygulandı" | `MARKET_EVENT_TRIGGER` |
-| FR-SIM-09 | Simülatör durdurulur ve başlatılır | 16 Yönetim → Piyasa olayı | Simülatörün durumuna göre tek buton: "Durdur" veya "Başlat". Başarıda durum yeniden okunur | `MARKET_EVENT_TRIGGER` |
-| FR-SIM-10 | Simülatörün durumu görülür | 16 Yönetim → Piyasa olayı | "Simülatör çalışıyor (5 sn'de bir)" / "Simülatör durduruldu" satırı, `running` ve `intervalSeconds`'tan. Sekme açılınca ve işlemden sonra okunur | `MARKET_EVENT_TRIGGER` |
+| FR-SIM-01 | Piyasanın açık olup olmadığı saate göre hesaplanır | 4, 5, 6 | "Açık" (yeşil) / "Kapalı" (gri) rozeti backend'in `open` alanından gelir. Mobil saati, hafta sonunu ve saat dilimini hesaplamaz (M27). Kapalı piyasada emir ekranı kuyruk uyarısı gösterir (FR-TRD-10). İşlem saatleri bilgi olarak "10:00–18:00" (`openTime` / `closeTime`, `10:00:00` biçiminde gelir), ikisi eşitse "Gün boyu açık", hafta sonu kapalıysa "Hafta sonu kapalı" yazar | Herkes |
+| FR-SIM-08 | Yönetici piyasa olayı tetikler | 16 Yönetim → Piyasa olayı | Form: hedef türü (piyasa / sektör), hedef seçimi, yüzde. İstek alanları `targetType` (`MARKET` / `SECTOR`), `targetId` (piyasa veya sektör `id`'si), `percent`. Validasyon: yüzde −50 ile +50 arasında, 0'dan farklı, en fazla 2 ondalık. "Uygula" onay ister ("Bankacılık sektöründeki bütün varlıkların fiyatı %−5 değişecek"). Başarıda cevaptaki `affectedInstruments` ile "Piyasa olayı uygulandı, 2 varlığın fiyatı değişti"; 0 hata değildir: "Hedefte aktif varlık yok, fiyat değişmedi" (öneri) | `MARKET_EVENT_TRIGGER` |
+| FR-SIM-09 | Simülatör durdurulur ve başlatılır | 16 Yönetim → Piyasa olayı | Simülatörün durumuna göre tek buton: "Durdur" veya "Başlat". İki istek de yeni durumu döner, satır bu cevapla güncellenir. Sunucu yeniden başlayınca simülatör yine çalışır durumda olur | `MARKET_EVENT_TRIGGER` |
+| FR-SIM-10 | Simülatörün durumu görülür | 16 Yönetim → Piyasa olayı | "Simülatör çalışıyor (5 sn'de bir)" / "Simülatör durduruldu" satırı, `running` ve `intervalSeconds`'tan. Sekme açılınca okunur, işlemden sonra işlemin cevabı kullanılır | `MARKET_EVENT_TRIGGER` |
 | FR-SIM-11 | Yetkisi olmayan bu işlemleri yapamaz | 16, Menü | "Piyasa olayı" sekmesi `MARKET_EVENT_TRIGGER` yoksa görünmez. Geliştirici modunda 403 mesajı (FR-MOB-13) | — |
 
 Mobilde karşılığı yok: FR-SIM-02, FR-SIM-03, FR-SIM-04, FR-SIM-05, FR-SIM-06, FR-SIM-07 (simülatörün iç kuralları, fiyat geçmişi yazımı ve test profili; mobilde sadece sonuçları görünür: değişen fiyat ve fiyat grafiği MKT tablosundadır).
@@ -148,7 +148,15 @@ Mobilde karşılığı yok: FR-SIM-02, FR-SIM-03, FR-SIM-04, FR-SIM-05, FR-SIM-0
 
 Kişisel veya lig portföyünden piyasa emriyle alım-satım, bekleyen emir kuyruğu ve blokaj (web K10, S4, S5). Ekranlar: 6 Emir ver, 7 Emirlerim / işlem geçmişi, 5 Varlık detayı ve 8 Portföy (Al / Sat butonları). Akış ve durum diyagramı [03](03-technical-architecture.md) bölüm 6'da. Mobil komisyon, tutar ve blokaj hesaplamaz; emir ekranındaki tek yaklaşık değer "≈ adet × son fiyat (komisyon hariç)"dır (M24).
 
-**Emir ver ekranı (6):** Varlık (sembol, ad, güncel fiyat, piyasa açık/kapalı rozeti), yön seçici (Alım / Satım), portföy seçici, adet alanı, "≈ adet × son fiyat (komisyon hariç)", alımda kullanılabilir nakit veya satışta kullanılabilir adet (portföy cevabından, FR-PRT-05), "Emri gönder". Piyasa kapalıysa üstte uyarı: "Piyasa kapalı. Emriniz bekleyen emir olarak kuyruğa alınır ve piyasa açılınca sırayla gerçekleşir. Bekleyen emir tutarı veya adedi bloke edilir." Emir tipi seçimi yoktur.
+**Emir ver ekranı (6):** Varlık (sembol, ad, güncel fiyat, piyasa açık/kapalı rozeti), yön seçici (Alım / Satım), portföy seçici, adet alanı, "≈ adet × son fiyat (komisyon hariç)", alımda kullanılabilir nakit veya satışta kullanılabilir adet (portföy cevabından, FR-PRT-05), "Emri gönder". Piyasa kapalıysa üstte uyarı: "Piyasa kapalı. Emriniz bekleyen emir olarak kuyruğa alınır ve piyasa açılınca sırayla gerçekleşir. Şimdiki fiyattan değil, açılış fiyatından gerçekleşir. Bekleyen emir tutarı veya adedi bloke edilir." Emir tipi seçimi yoktur.
+
+**Emir isteği ve cevabı (web Faz 6):**
+
+- **İstek:** `POST /orders` gövdesi `portfolioId`, `instrumentId`, `side`, `type`, `quantity`. `side` ve `type` metindir (`"BUY"`, `"MARKET"`). `quantity` Dart'ta `int`'tir ve tam sayı yazılır: `10` olur, `10.0` ve `1.5` 400 alır.
+- **200 iki anlama gelir:** `FILLED` (gerçekleşti) veya `PENDING` (kuyrukta). Ekran HTTP koduna değil `status` alanına bakar.
+- **422 (`1004`):** Ret nedeni `exception.message`'dadır, olduğu gibi gösterilir.
+- **409 (`1003`):** Backend'in "tekrar deneyin" mesajı gösterilir. Emir kendiliğinden yeniden gönderilmez, kullanıcı isterse yeniden gönderir.
+- **Duruma göre dolan alanlar** (diğer durumlarda null): `price`, `commission`, `executedAt` sadece `FILLED`'da; `rejectReason` sadece `REJECTED`'da; `reservedAmount` sadece bekleyen alımda; `reservedQuantity` sadece bekleyen satışta.
 
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
@@ -161,7 +169,7 @@ Kişisel veya lig portföyünden piyasa emriyle alım-satım, bekleyen emir kuyr
 | FR-TRD-07 | Elde olandan fazla satış reddedilir | 6 Emir ver | Form validasyonu: satımda adet kullanılabilir adetten büyükse alan hatası "En fazla N adet satabilirsiniz", istek gitmez (M24). Pozisyon yoksa Sat butonu yine görünür, kullanılabilir adet 0 yazar. Backend'in 422'si de mesajla gösterilir | `ORDER_CREATE` |
 | FR-TRD-08 | Miktar en az 1 tam sayı | 6 Emir ver | Adet alanı sadece rakam kabul eder (sayısal klavye, ondalık yok). Boş veya 0 ise "Adet en az 1 olmalı", istek gitmez. 400 alan altında | `ORDER_CREATE` |
 | FR-TRD-09 | Sadece piyasa emri | 6 Emir ver | Emir tipi seçimi yoktur, istekte `type` her zaman `MARKET` | `ORDER_CREATE` |
-| FR-TRD-10 | Kapalı piyasada emir kuyruğa alınır | 6, 7 | Kapalı piyasa uyarısı (yukarıda). 200 ve `PENDING` → "Emriniz kuyruğa alındı. Piyasa açılınca gerçekleşecek." Emirlerim'de "Bekliyor" rozeti ve bloke tutar veya adet. Kapalıyken de 422 dönebilir (son fiyatla denetim), mesaj gösterilir | `ORDER_CREATE` |
+| FR-TRD-10 | Kapalı piyasada emir kuyruğa alınır | 6, 7 | Kapalı piyasa uyarısı (yukarıda). 200 ve `PENDING` → "Emriniz kuyruğa alındı. Piyasa açılınca açılış fiyatından gerçekleşecek." Emirlerim'de "Bekliyor" rozeti ve bloke tutar veya adet. Kapalıyken de 422 dönebilir (son fiyatla denetim), mesaj gösterilir | `ORDER_CREATE` |
 | FR-TRD-11 | Pasif varlık için emir reddedilir | 6 Emir ver | 422 mesajı, emir `REJECTED`. Pasif varlık listelerde olmadığı için bu durum nadirdir | `ORDER_CREATE` |
 | FR-TRD-12 | Olmayan varlık veya portföyle emir reddedilir | 6 Emir ver | 404'te "Varlık veya portföy bulunamadı" ve portföy listesi yenilenir | `ORDER_CREATE` |
 | FR-TRD-13 | Bitmiş ligin portföyüyle emir reddedilir | 6 Emir ver | Portföy seçicide sadece emir verilebilir portföyler: kişisel portföy ya da `leagueStatus` = `ACTIVE` ve `leftAt` boş (FR-PRT-02). Ekran açıkken lig biterse backend 422 döner, mesaj gösterilir | `ORDER_CREATE` |
@@ -173,8 +181,9 @@ Kişisel veya lig portföyünden piyasa emriyle alım-satım, bekleyen emir kuyr
 | FR-TRD-23 | Bekleyen olmayan emir iptal edilemez | 7 Emirlerim | "İptal et" sadece `PENDING` emirde görünür. Ekran açıkken emir gerçekleşmişse backend 422 döner: mesaj gösterilir, liste yenilenir | `ORDER_CANCEL` |
 | FR-TRD-25 | Bekleyen alım tutarı nakitte bloke edilir | 6, 7, 8 | Bloke tutar backend'den: Emirlerim'de emrin `reservedAmount`'ı, Portföy'de `reservedCash` ve azalan `availableCash`. Emir ekranındaki kullanılabilir nakit bu blokajdan sonraki değerdir | `ORDER_CREATE` |
 | FR-TRD-26 | Bekleyen satış adedi bloke edilir | 6, 7, 8 | Emirlerim'de bloke adet, Portföy'de pozisyonun `reservedQuantity` ve `availableQuantity` değerleri. Satım formunun üst sınırı `availableQuantity`'dir (FR-TRD-07) | `ORDER_CREATE` |
+| FR-TRD-29 | Tutarı 0,00'a yuvarlanan alım reddedilir | 6 Emir ver, 7 Emirlerim | Çok düşük fiyatlı varlıkta az adetli alım. Form denetlemez, kararı backend verir (M24): 422 mesajı ("İşlem tutarı en az 0,01 TL olmalı") ekranda, emir `REJECTED` olarak ret nedeniyle Emirlerim'de. Satışta bu kural yoktur | `ORDER_CREATE` |
 
-Mobilde karşılığı yok: FR-TRD-16, FR-TRD-19, FR-TRD-20, FR-TRD-21, FR-TRD-24, FR-TRD-27, FR-TRD-28 (başkasının portföyü mobilde hiç seçilemez; eşzamanlılık, kuyruğun işlenmesi, lig bitişinde iptal, blokajın çözülmesi ve transaction backend'dedir. Sonuçları Emirlerim'deki duruma, portföy değerlerine ve bildirimlere (NTF) yansır; 409 gelirse genel mesaj gösterilir.)
+Mobilde karşılığı yok: FR-TRD-16, FR-TRD-19, FR-TRD-20, FR-TRD-21, FR-TRD-24, FR-TRD-27, FR-TRD-28 (başkasının portföyü mobilde hiç seçilemez; eşzamanlılık, kuyruğun işlenmesi, lig bitişinde iptal, blokajın çözülmesi ve transaction backend'dedir. Sonuçları Emirlerim'deki duruma, portföy değerlerine ve bildirimlere (NTF) yansır; 409'da backend'in "tekrar deneyin" mesajı gösterilir.) Emirlerim'de görünen sonuçlar: bekleyen emir açılışta yeniden denetlendiği için `REJECTED` olabilir, pasifleştirilen piyasanın emri "Bekliyor"da kalır, sonuçlanan emirde bloke tutar gösterilmez (`reservedAmount` null gelir).
 
 ## Portföy ve işlem geçmişi (PRT)
 
@@ -183,7 +192,7 @@ Kişisel portföy ve her lig için ayrı portföy, hesaplanmış değerleriyle (
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
 | FR-PRT-01 | Her kullanıcının kişisel portföyü var | 8 Portföy | Portföy seçicide ilk sırada "Kişisel portföy". Yeni kullanıcı başlangıç nakdini (100.000 ₺, S12) ve "Henüz pozisyonunuz yok, Piyasalar'dan alım yapabilirsiniz" boş durumunu görür | `PORTFOLIO_READ` |
-| FR-PRT-02 | Portföyler listelenir | 8, 6, 7 | Portföy seçici: kişisel portföy + lig portföyleri lig adıyla, lig durumu etiketiyle. `leftAt` doluysa "Ayrıldınız" etiketi. Emir verilemeyen portföylerde (lig başlamadı, bitti, ayrıldınız) Portföy ekranında Al / Sat butonları gizlenir ve "Bu portföyle emir verilemez" bilgisi yazar. Seçilen portföy oturum boyunca hatırlanır (öneri) | `PORTFOLIO_READ` |
+| FR-PRT-02 | Portföyler listelenir | 8, 6, 7 | `GET /portfolios` sayfasız listedir, isteğe bağlı `?leagueId=` tek ligin portföyünü döner. Portföy seçici: kişisel portföy + lig portföyleri lig adıyla, lig durumu etiketiyle. `leftAt` doluysa "Ayrıldınız" etiketi. Emir verilemeyen portföylerde (lig başlamadı, bitti, ayrıldınız) Portföy ekranında Al / Sat butonları gizlenir ve "Bu portföyle emir verilemez" bilgisi yazar. Seçilen portföy oturum boyunca hatırlanır (öneri) | `PORTFOLIO_READ` |
 | FR-PRT-03 | Portföy detayı görülür | 8 Portföy | Üstte özet kartı: toplam varlık, nakit, bloke nakit, kullanılabilir nakit, hisse değeri, başlangıç bakiyesi, kâr/zarar. Altta pozisyon listesi: sembol, adet (bloke varsa "N bloke"), ortalama maliyet, güncel fiyat, piyasa değeri, kâr/zarar ve yüzdesi. Pozisyona dokununca 5 Varlık detayı. Tablette özet ve liste yan yana (05) | `PORTFOLIO_READ` |
 | FR-PRT-04 | Değerler güncel fiyatla hesaplanır | 8 Portföy | Bütün değerler cevaptan gösterilir, mobil formül uygulamaz. Portföy periyodik yenilenir (FR-MOB-10), kâr/zarar renkli (ortak kurallar) | `PORTFOLIO_READ` |
 | FR-PRT-05 | Bloke tutarlar ayrıca gösterilir | 8, 6 | "Nakit", "Bloke" ve "Kullanılabilir" ayrı satırlarda. Bloke 0 ise satır gizlenmez, 0 yazar (öneri). Emir ekranı `availableCash` ve `availableQuantity`'yi kullanır | `PORTFOLIO_READ` |
@@ -394,7 +403,7 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
   - `USER_READ` / `ROLE_MANAGE`: "Kullanıcılar" / "Roller" kısayolları.
   - Herkes: son 3 duyuru, piyasaların açık/kapalı durumu.
 - **İşlemler:** Duyuruya dokununca tam metin; "Tümünü gör" (öneri). Kartlardan ilgili ekrana geçiş. Aşağı çekince bütün bölümler yenilenir.
-- **API:** `GET /portfolios`, `GET /leagues?scope=mine` veya `scope=all`, `GET /admin/reports`, `GET /announcements?size=3`, `GET /markets` (her biri yetkisi varsa).
+- **API:** `GET /portfolios` ve kişisel portföy için `GET /portfolios/{id}` (kâr/zarar ve kullanılabilir nakit sadece detayda), `GET /leagues?scope=mine` veya `scope=all`, `GET /admin/reports`, `GET /announcements?size=3`, `GET /markets` (her biri yetkisi varsa).
 - **Durumlar:** Her bölüm kendi Loading / Error'unu gösterir, biri hata verince diğerleri çalışır (öneri). Duyuru yoksa "Henüz duyuru yok".
 - **Gereksinimler:** FR-ANN-01, FR-PRT-02, FR-PRT-03, FR-LGE-10, FR-RPT-01, FR-MKT-01, FR-MOB-09, FR-MOB-11, NFR-MOB-01, NFR-MOB-02. Ayrıntılı düzen 05'te (Faz 6).
 
@@ -404,7 +413,7 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 - **Kim görür:** Giriş yapmış herkes.
 - **Görünen:** Arama kutusu, piyasa çipleri (Tümü, BIST, NASDAQ, CRYPTO, FX; her biri açık/kapalı noktasıyla), sektör filtresi, sayfalı varlık listesi (sembol, ad, piyasa kodu, güncel fiyat). Seçili piyasanın işlem saatleri ve "Açık"/"Kapalı" rozeti.
 - **İşlemler:** Arama (yazmayı bırakınca), filtreleme, varlığa dokunma → 5. Satırda hızlı Al (`ORDER_CREATE`, öneri: sadece detayda olabilir).
-- **API:** `GET /markets`, `GET /sectors`, `GET /instruments?market=&sector=&q=&page=&size=20`.
+- **API:** `GET /markets`, `GET /sectors`, `GET /instruments?market=<kod>&sector=<id>&q=&page=0&size=20`.
 - **Yenileme:** Fiyatlar ayardaki aralıkla (3/5 sn), ekran açıkken (FR-MOB-10). Sonsuz kaydırma (FR-MOB-14).
 - **Boş:** "Aramanıza uyan varlık yok" + "Filtreleri temizle".
 - **Tablet:** Liste solda, seçilen varlığın detayı sağda.
@@ -416,7 +425,7 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 - **Kim görür:** Giriş yapmış herkes; butonlar kendi koduyla.
 - **Görünen:** Sembol, ad, piyasa (para birimi etiketi), sektör, güncel fiyat (büyük), piyasa açık/kapalı rozeti ve saatleri, fiyat grafiği (aralık seçici 60 / 240 / 1.000 kayıt), kullanıcının bu varlıktaki pozisyonu varsa adedi (öneri, portföyden).
 - **İşlemler:** Al, Sat (`ORDER_CREATE` → 6), İzleme listesine ekle (`WATCHLIST_MANAGE`, liste seçim alt sayfası), Alarm kur (`ALERT_MANAGE`, alarm formu).
-- **API:** `GET /instruments/{id}`, `GET /instruments/{id}/prices?limit=`, `POST /watchlists/{id}/items`, `POST /watchlists`, `POST /alerts`.
+- **API:** `GET /instruments/{id}`, `GET /markets` (para birimi, saatler, `open`), `GET /instruments/{id}/prices?limit=`, `POST /watchlists/{id}/items`, `POST /watchlists`, `POST /alerts`.
 - **Yenileme:** Fiyat ve grafik ekran açıkken periyodik (FR-MOB-10).
 - **Hata:** 404 "Varlık bulunamadı" ve geri. Grafik boşsa "Henüz fiyat geçmişi yok".
 - **Gereksinimler:** FR-MKT-04, FR-MKT-05, FR-SIM-01, FR-WCH-01, FR-WCH-05, FR-ALR-01, FR-TRD-17, FR-MOB-10, NFR-MOB-01.
@@ -425,28 +434,28 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 
 - **Amaç:** Seçilen varlık için alım veya satım emri vermek.
 - **Kim görür:** `ORDER_CREATE` (route korumalı).
-- **Görünen:** Varlık özeti (sembol, güncel fiyat, açık/kapalı rozeti), piyasa kapalıysa kuyruk uyarısı, yön seçici (Alım / Satım), portföy seçici (sadece emir verilebilir portföyler), adet alanı, "≈ adet × son fiyat (komisyon hariç)", alımda kullanılabilir nakit, satımda kullanılabilir adet ("Tümünü sat", öneri), piyasanın komisyon oranı (bilgi, öneri), "Emri gönder".
-- **İşlemler ve sonuçlar:** `FILLED` → "Emir gerçekleşti" (adet, fiyat, komisyon cevaptan). `PENDING` → "Emriniz kuyruğa alındı". 422 → ret nedeni ve "Emirlerim'de gör". 400 alan altında. 404 "Varlık veya portföy bulunamadı". 409 "İşlem çakıştı, tekrar deneyin". Başarıdan sonra portföy ve emir listesi yenilenir.
+- **Görünen:** Varlık özeti (sembol, güncel fiyat, açık/kapalı rozeti), piyasa kapalıysa kuyruk uyarısı (emir açılış fiyatından gerçekleşir), yön seçici (Alım / Satım), portföy seçici (sadece emir verilebilir portföyler), adet alanı, "≈ adet × son fiyat (komisyon hariç)", alımda kullanılabilir nakit, satımda kullanılabilir adet ("Tümünü sat", öneri), piyasanın komisyon oranı (bilgi, öneri), "Emri gönder".
+- **İşlemler ve sonuçlar:** 200'de `status`'a bakılır: `FILLED` → "Emir gerçekleşti" (adet, fiyat, komisyon cevaptan). `PENDING` → "Emriniz kuyruğa alındı". 422 → ret nedeni ve "Emirlerim'de gör". 400 alan altında. 404 "Varlık veya portföy bulunamadı". 409 backend'in "tekrar deneyin" mesajı, emir kendiliğinden yeniden gönderilmez. Başarıdan sonra portföy ve emir listesi yenilenir.
 - **Validasyon:** Adet tam sayı ve ≥ 1; satımda ≤ kullanılabilir adet. Alımda bakiye kontrolü yok (M24).
-- **API:** `GET /portfolios`, `GET /portfolios/{id}`, `GET /instruments/{id}`, `POST /orders`.
-- **Gereksinimler:** FR-TRD-01, FR-TRD-02, FR-TRD-03, FR-TRD-05, FR-TRD-07, FR-TRD-08, FR-TRD-09, FR-TRD-10, FR-TRD-11, FR-TRD-12, FR-TRD-13, FR-TRD-14, FR-TRD-15, FR-TRD-17, FR-TRD-25, FR-TRD-26, FR-MKT-07, FR-SIM-01, FR-PRT-02, FR-PRT-05, FR-LGE-18, FR-LGE-25, FR-MOB-08, FR-MOB-13.
+- **API:** `GET /portfolios`, `GET /portfolios/{id}`, `GET /instruments/{id}`, `GET /markets` (`open`, `commissionRate`), `POST /orders` (gövde TRD bölümünde).
+- **Gereksinimler:** FR-TRD-01, FR-TRD-02, FR-TRD-03, FR-TRD-05, FR-TRD-07, FR-TRD-08, FR-TRD-09, FR-TRD-10, FR-TRD-11, FR-TRD-12, FR-TRD-13, FR-TRD-14, FR-TRD-15, FR-TRD-17, FR-TRD-25, FR-TRD-26, FR-TRD-29, FR-MKT-07, FR-SIM-01, FR-PRT-02, FR-PRT-05, FR-LGE-18, FR-LGE-25, FR-MOB-08, FR-MOB-13.
 
 ### 7. Emirlerim / işlem geçmişi
 
 - **Amaç:** Bir portföyün emirlerini (dört durum) ve gerçekleşen işlemlerini görmek, bekleyen emri iptal etmek.
 - **Kim görür:** `PORTFOLIO_READ`. İptal butonu `ORDER_CANCEL`.
 - **Görünen:** Portföy seçici; iki sekme: "Emirler" ve "İşlemler". Emirler: varlık, yön, adet, durum rozeti, verilme zamanı; gerçekleşende fiyat, komisyon, gerçekleşme zamanı; reddedilende ret nedeni; bekleyende bloke tutar veya adet ve "İptal et". Durum filtresi (öneri). İşlemler: varlık, yön, adet, fiyat, komisyon, zaman.
-- **İşlemler:** İptal et (onay diyaloğu) → "İptal edildi", portföy yenilenir. 422 (artık bekleyen değil) → mesaj ve liste yenilenir.
-- **API:** `GET /orders?portfolioId=&page=`, `POST /orders/{id}/cancel`, `GET /portfolios/{id}/trades?page=`.
+- **İşlemler:** İptal et (onay diyaloğu) → "İptal edildi", portföy yenilenir. 422 (artık bekleyen değil) veya 409 (aynı anda değişti) → mesaj ve liste yenilenir.
+- **API:** `GET /portfolios`, `GET /orders?portfolioId=&page=&size=20` (`portfolioId` zorunlu), `POST /orders/{id}/cancel`, `GET /portfolios/{id}/trades?page=&size=20`.
 - **Yenileme:** Açılınca ve aşağı çekince; periyodik değil (öneri). Sonsuz kaydırma.
 - **Boş:** "Bu portföyde henüz emir yok" / "Henüz gerçekleşen işlem yok".
-- **Gereksinimler:** FR-TRD-01, FR-TRD-10, FR-TRD-18, FR-TRD-22, FR-TRD-23, FR-TRD-25, FR-TRD-26, FR-MKT-07, FR-PRT-07, FR-PRT-08, FR-MOB-14, INV-07.
+- **Gereksinimler:** FR-TRD-01, FR-TRD-10, FR-TRD-18, FR-TRD-22, FR-TRD-23, FR-TRD-25, FR-TRD-26, FR-TRD-29, FR-MKT-07, FR-PRT-07, FR-PRT-08, FR-MOB-14, INV-07.
 
 ### 8. Portföy
 
 - **Amaç:** Kişisel veya lig portföyünün değerini, nakit ayrımını ve pozisyonlarını izlemek.
 - **Kim görür:** `PORTFOLIO_READ` (alt menü sekmesi).
-- **Görünen:** Portföy seçici (kişisel + lig portföyleri, lig durumu ve "Ayrıldınız" etiketleri). Özet kartı: toplam varlık, kâr/zarar (tutar ve yüzde, renkli), başlangıç bakiyesi, nakit, bloke nakit, kullanılabilir nakit, hisse değeri. Pozisyon listesi: sembol, adet ve bloke adet, ortalama maliyet, güncel fiyat, piyasa değeri, kâr/zarar. Emir verilemeyen portföyde "Bu portföyle emir verilemez".
+- **Görünen:** Portföy seçici (kişisel + lig portföyleri, lig durumu ve "Ayrıldınız" etiketleri). Özet kartı: toplam varlık, kâr/zarar (tutar, renkli; yüzde sadece pozisyonlarda gelir), başlangıç bakiyesi, nakit, bloke nakit, kullanılabilir nakit, hisse değeri. Pozisyon listesi: sembol, adet ve bloke adet, ortalama maliyet, güncel fiyat, piyasa değeri, kâr/zarar. Emir verilemeyen portföyde "Bu portföyle emir verilemez".
 - **İşlemler:** Pozisyona dokununca 5; pozisyonda Al / Sat (`ORDER_CREATE`, emir verilebilir portföyde); "İşlem geçmişi" → 7.
 - **API:** `GET /portfolios`, `GET /portfolios/{id}`.
 - **Yenileme:** Ekran açıkken periyodik (FR-MOB-10).
@@ -533,10 +542,10 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 - **Kim görür:** Kodlardan biri: `MARKET_MANAGE`, `INSTRUMENT_*`, `MARKET_EVENT_TRIGGER`, `ANNOUNCEMENT_*` (M26). Her sekme kendi koduyla.
 - **Görünen ve işlemler:**
   - **Varlıklar** (`INSTRUMENT_*`): piyasa ve sektör filtreli liste (`includeInactive=true`, pasifler "Pasif" rozetiyle, B19); Ekle (piyasa, sektör, sembol, ad, başlangıç fiyatı), Düzenle (ad, sektör, aktif), Sil (422'de "Pasifleştir" önerisi).
-  - **Piyasa olayı** (`MARKET_EVENT_TRIGGER`): simülatör durumu ("çalışıyor, 5 sn'de bir" / "durduruldu") ve Durdur / Başlat; olay formu (hedef türü piyasa/sektör, hedef, yüzde −50…+50, ≠ 0, onay).
+  - **Piyasa olayı** (`MARKET_EVENT_TRIGGER`): simülatör durumu ("çalışıyor, 5 sn'de bir" / "durduruldu") ve Durdur / Başlat; olay formu (hedef türü piyasa/sektör, hedef, yüzde −50…+50, ≠ 0, en fazla 2 ondalık, onay).
   - **Duyurular** (`ANNOUNCEMENT_*`): liste, Yeni (başlık 3–100, metin 1–2.000), Düzenle, Sil.
   - Sadece `MARKET_MANAGE` varsa: "Piyasa ve sektör düzenleme web arayüzündedir".
-- **API:** `GET /instruments?includeInactive=true` (B19), `GET /markets`, `GET /sectors`, `POST/PUT/DELETE /admin/instruments`, `GET /admin/simulator`, `POST /admin/simulator/pause|resume`, `POST /admin/market-events`, `GET/POST/PUT/DELETE /announcements`.
+- **API:** `GET /instruments?includeInactive=true` (B19), `GET /markets`, `GET /sectors`, `POST /admin/instruments`, `PUT/DELETE /admin/instruments/{id}`, `GET /admin/simulator`, `POST /admin/simulator/pause|resume`, `POST /admin/market-events`, `GET/POST/PUT/DELETE /announcements`.
 - **Gereksinimler:** FR-MKT-02, FR-MKT-10, FR-MKT-11, FR-MKT-12, FR-MKT-13, FR-SIM-08, FR-SIM-09, FR-SIM-10, FR-SIM-11, FR-ANN-01, FR-ANN-02, FR-ANN-03, FR-ANN-04, FR-ANN-05, FR-MOB-13.
 
 ### 17. İzleme listesi

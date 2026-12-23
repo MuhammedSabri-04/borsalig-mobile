@@ -103,11 +103,15 @@ Sütunlar: `| Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web 
 
 ### Emir (TRD)
 
+Web tarafı hazır (web Faz 6): `OrderServiceImpl#buy` ve `#sell` (P-7.3), `#cancel` (P-7.4), `#processPendingOrder` (bekleyen emrin açılışta işlenmesi, P-7.5).
+
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|
 | FR-TRD-01 Yetersiz bakiyeyle alım reddedilir *(örnek)* | modules/trading.md | prompts/06-trading.md (P-6.2) | borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3) | lib/screens/trading/order_screen.dart | OrderServiceImpl#buy | test/screens/order_screen_test.dart | OrderServiceTest |
 
 ### Portföy ve işlem geçmişi (PRT)
+
+Web tarafı hazır (web Faz 6): `PortfolioServiceImpl#get` (P-7.2).
 
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|
