@@ -37,7 +37,7 @@ Ayrıntı web reposunda (`borsalig-web/AGENTS.md`, `BorsaLig.md` §5, web `docs/
 | Konu | Özet |
 |---|---|
 | Katmanlar | controller → service → repository. Controller ve service için `I` ön ekli arayüz + `impl/` (mobil M1 bunun karşılığı). Repository Spring Data arayüzü |
-| Cevap | `RootEntity`: `{ "result": true, "data": … }` (NFR-API-01). Liste cevabı `data = { content, page, size, totalElements, totalPages }` (NFR-API-04); `page` 0'dan başlar, `size` varsayılan 20, en fazla 100. `GET /markets` ve `GET /sectors` sayfasızdır, `data` doğrudan listedir |
+| Cevap | `RootEntity`: `{ "result": true, "data": … }` (NFR-API-01). Liste cevabı `data = { content, page, size, totalElements, totalPages }` (NFR-API-04); `page` 0'dan başlar, `size` varsayılan 20, en fazla 100. `GET /markets`, `GET /sectors`, `GET /portfolios` ve `GET /leagues/{id}/ranking` sayfasızdır, `data` doğrudan listedir |
 | Hata | `ApiError`: `{ "status", "exception": { "hostName", "path", "createTime", "code", "message" } }`, 401 ve 403 dahil (NFR-API-02). `code` `MessageType` kodudur. 400'de `message` iki tipte gelebilir: alan hatasında `[{field, message}]` listesi (NFR-API-05; aynı alandaki hatalar tek satırda ", " ile birleşik), okunamayan JSON'da düz metin ("İstek gövdesi okunamadı"). `ApiClient` ikisini de çözer |
 | Sayılar | `BigDecimal`, JSON'da sayı. Para 2, fiyat 4 hane (NFR-API-07) |
 | Zaman | `Clock` bean'i, İstanbul saati, ofsetsiz ISO-8601 (NFR-API-08). Testte saat ayarlanabilir (NFR-TST-02) |
@@ -159,6 +159,7 @@ stateDiagram-v2
 - `FILLED`, `REJECTED` ve `CANCELLED` son durumlardır, iptal edilemez (FR-TRD-23).
 - Bekleyen emir verildiği fiyattan değil, açılıştaki fiyattan gerçekleşir; kurallar o fiyatla yeniden denetlenir (FR-TRD-20, 21).
 - Pasifleştirilen piyasanın bekleyen emirleri reddedilmez, `PENDING` kalır; piyasa yeniden aktif olup açılınca işlenir, kullanıcı o zamana kadar iptal edebilir (FR-MKT-07, FR-TRD-20).
+- Süresi dolan ligin bekleyen emri kuyrukta reddedilmez; lig bitince `CANCELLED` olur ve ret nedeni taşımaz (FR-TRD-21, 24).
 - `POST /orders` 200 cevabı hem `FILLED` hem `PENDING` içindir, ekran `status`'a bakar.
 
 **Blokajın etkisi:**
@@ -191,13 +192,14 @@ WebSocket yoktur. Fiyatlar ekran açıkken periyodik istekle yenilenir.
 | 4 Piyasalar | Görünen sayfadaki varlıkların fiyatları | Ayar: 3 veya 5 sn (M4) |
 | 5 Varlık detayı | Güncel fiyat ve grafik | Ayar: 3 veya 5 sn |
 | 8 Portföy | Portföy değerleri (güncel fiyatla, FR-PRT-04) | Ayar: 3 veya 5 sn |
-| 11 Lig detayı | Sıralama (FR-LGE-13) | Ayar: 3 veya 5 sn (öneri) |
+| 11 Lig detayı | Sadece `ACTIVE` ligde: sıralama (FR-LGE-13) ve onunla birlikte lig detayı (`status` için, öneri) | Ayar: 3 veya 5 sn (öneri) |
 | Bildirim rozeti (AppBar) | `GET /notifications/unread-count` | 30 sn ve uygulama öne gelince (öneri) |
 
 - Timer provider'ın içindedir ve `ref.onDispose` ile iptal edilir. Ekran kapanınca (provider `autoDispose`) istek durur (AGENTS "Ekran kuralları").
 - Uygulama arka plandayken yenileme durur, öne gelince bir kez yenilenir (öneri).
 - Yenileme hatası veriyi silmez: son veri ekranda kalır, hata küçük bir uyarı olarak gösterilir. İlk yüklemedeki hata `ErrorView` olur (öneri).
 - Emirlerim ekranı periyodik yenilenmez; açılınca ve aşağı çekerek yenilenir (öneri).
+- Lig bitince (`status` = `FINISHED`) ekran 11'in periyodik yenilemesi durur, sıralama 10 sn sonra bir kez daha okunur (süre öneri). Bitiş görevi 5 saniyede bir çalışır, sıralama o ana kadar hâlâ değişebilir (FR-LGE-16).
 
 ## 8. Ortamlar
 

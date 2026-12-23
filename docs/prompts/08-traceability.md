@@ -103,7 +103,7 @@ Sütunlar: `| Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web 
 
 ### Emir (TRD)
 
-Web tarafı hazır (web Faz 6): `OrderServiceImpl#buy` ve `#sell` (P-7.3), `#cancel` (P-7.4), `#processPendingOrder` (bekleyen emrin açılışta işlenmesi, P-7.5).
+Web tarafı hazır (web Faz 6): `OrderServiceImpl#buy` ve `#sell` (P-7.3), `#cancel` (P-7.4), `#processPendingOrder` (bekleyen emrin açılışta işlenmesi, P-7.5) · web Faz 7: `#cancelPendingOrders` (lig bitince veya üye ayrılınca bekleyen emirlerin iptali, P-8.1).
 
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|
@@ -117,6 +117,11 @@ Web tarafı hazır (web Faz 6): `PortfolioServiceImpl#get` (P-7.2).
 |---|---|---|---|---|---|---|---|
 
 ### Ligler (LGE)
+
+Web tarafı hazır (web Faz 7, borsalig-web: docs/prompts/08-ligler.md):
+
+- **Kod:** `LeagueServiceImpl#create`, `#list`, `#get`, `#update`, `#delete` (P-8.2) · `#join`, `#removeMember`, `#leave` (P-8.3) · `#ranking` (P-8.4) · `#finish` ve `LeagueFinishServiceImpl#finishDue` (P-8.5) · `OrderServiceImpl#cancelPendingOrders` (P-8.1).
+- **Test:** `LeagueServiceImplTest` (P-8.6) · `LeagueControllerTest`, `LeagueRankingTest`, `LeagueFinishTest`, `LeagueConcurrencyTest`, `LeagueAuthorizationTest` (P-8.7).
 
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|

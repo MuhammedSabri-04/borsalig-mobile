@@ -292,10 +292,10 @@ Yatırım ligleri.
 | `name` | varchar(50) | hayır | | | 3–50 karakter (FR-LGE-02) |
 | `owner_id` | bigint | hayır | | FK → `users` | Kuran kullanıcı (FR-LGE-01) |
 | `starting_balance` | numeric(19,2) | hayır | | `CHECK (starting_balance > 0)` | Oluşturulduktan sonra değişmez (FR-LGE-07, INV-04). Aralık validasyonda (FR-LGE-02) |
-| `start_at` | timestamp | hayır | | | |
-| `end_at` | timestamp | hayır | | `CHECK (end_at > start_at)` | FR-LGE-02 |
+| `start_at` | timestamp | hayır | | | Gelecekte ve en geç 1 yıl içinde (FR-LGE-02, servis kuralı) |
+| `end_at` | timestamp | hayır | | `CHECK (end_at > start_at)` | Başlangıçtan en fazla 1 yıl sonra (FR-LGE-02, bu sınır servis kuralı) |
 | `status` | varchar(20) | hayır | `'PENDING'` | `CHECK (status IN ('PENDING','ACTIVE','FINISHED'))` | Bitişin işlenip işlenmediğini tutar. Uygulama sadece `PENDING` (oluşturma) ve `FINISHED` (bitiş görevi, FR-LGE-15) yazar, `ACTIVE` yazılmaz. API'deki durum saatten hesaplanır (FR-LGE-25). Bitiş görevi `FINISHED` ligi tekrar işlemez (FR-LGE-17) |
-| `invite_code` | varchar(8) | hayır | | UNIQUE | 8 karakter, harf ve rakam (FR-LGE-01) |
+| `invite_code` | varchar(8) | hayır | | UNIQUE | 8 karakter, büyük harf ve rakam; karışan 0, O, 1, I ve L yok (FR-LGE-01). Üye çıkarılınca yenilenir (FR-LGE-09) |
 | `winner_id` | bigint | evet | | FK → `users`, `CHECK (winner_id IS NULL OR status = 'FINISHED')` | Bitişte sıralamanın 1.'si (FR-LGE-15) |
 
 ### 10. league_markets
@@ -517,7 +517,7 @@ Bu değerler tabloda tutulmaz, backend her istekte hesaplar. Mobil bunları hesa
 | `marketValue`, pozisyon `profitLoss` ve `profitLossPercent`, `holdingsValue`, `totalValue`, portföy `profitLoss` | Portföy, Dashboard | FR-PRT-04 |
 | Piyasanın şu an açık olup olmadığı (`open`) | Piyasalar, emir ekranı | FR-MKT-01, FR-SIM-01 |
 | API'deki lig durumu (`status`, `leagueStatus`) | Ligler, portföy listesi | FR-LGE-25 |
-| Ligin üye sayısı | Ligler | FR-LGE-10 |
+| Ligin üye sayısı (`left_at`'i boş üyeler, ayrılanlar sayılmaz) | Ligler, lig detayı | FR-LGE-10, 11 |
 | Sıralama (`rank`, `totalValue`, `profitLoss`); biten ligde `final_value`'dan | Lig detayı | FR-LGE-12, 16 |
 | Emrin fiyatı, komisyonu ve gerçekleşme zamanı (`trades`'den) | Emirlerim | FR-TRD-18 |
 | Okunmamış bildirim sayısı | Rozet | FR-NTF-04 |
@@ -598,7 +598,10 @@ Her varlığın başlangıç fiyatı `price_history`'ye ilk kayıt olarak da yaz
 - Emrin gerçekleşmesi: nakit, blokaj, pozisyon, emir durumu ve işlem kaydı tek transaction'da (FR-TRD-28).
 - Bekleyen emrin verilmesi, iptali ve reddi: emir ile blokaj birlikte (FR-TRD-10, 21, 22).
 - Lig bitişi: durum, kazanan, `final_value`'lar, bekleyen emirlerin iptali ve bildirimler birlikte (FR-LGE-15, FR-TRD-24).
-- Lige katılma: üyelik ve lig portföyü birlikte (FR-LGE-03). Lig silme, üye çıkarma, ayrılma: bölüm 5'teki CASCADE'ler tek `DELETE` ile.
+- Lige katılma: üyelik ve lig portföyü birlikte (FR-LGE-03).
+- Lig silme: lig kaydı silinir; üyelikleri, lig portföylerini ve izinli piyasa kayıtlarını bölüm 5'teki CASCADE'ler siler (FR-LGE-21).
+- Üye çıkarma ve başlamamış ligden ayrılma: lig portföyü ve üyelik ayrı ayrı ama aynı transaction'da silinir (FR-LGE-09, 22). Üye çıkarmada davet kodu da aynı transaction'da yenilenir.
+- Süren ligden ayrılma: hiçbir kayıt silinmez; `left_at` dolar ve bekleyen emirler birlikte iptal edilir (FR-LGE-23).
 
 **Optimistic locking:** `portfolios`, `holdings`, `orders` tablolarındaki `version` (`@Version`). Aynı portföye eşzamanlı emirlerde biri 409 alır (FR-TRD-19). Kullanıcının iptali ile kuyruğun işlenmesi aynı emre denk gelirse biri kazanır.
 

@@ -173,7 +173,7 @@ flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender
 - Paket sürümleri yeni (Riverpod 3, go_router 18, flutter_secure_storage 11). Eski örneklerden kopyalama. Emin değilsen `$env:LOCALAPPDATA\Pub\Cache\hosted\pub.dev\` altındaki paket kaynağına bak, tahmin etme.
 - Ücretsiz sunucu (Render) 15 dk istek gelmezse uyur, açılışı yaklaşık 2 dk sürer (M20). dio zaman aşımı buna göre ayarlanır, ilk açılışta anlamlı bir yükleme mesajı gösterilir.
 - Backend para alanları `BigDecimal` (para 2 hane, fiyat 4 hane, NFR-API-07). Mobilde sadece gösterim için `double`'a çevrilir, hesap yapılmaz.
-- Backend zamanları İstanbul saatiyle ve ofsetsiz gelir (`2026-12-21T10:00:00`, NFR-API-08). `DateTime.parse` bunları cihazın yerel saati sayar; emülatör çoğu zaman UTC'dedir. Zaman dönüştürülmeden gösterilir, cihaz saatiyle karşılaştırılmaz ("5 dk önce" yok, `expiresAt` kontrolü yok), M27.
+- Backend zamanları İstanbul saatiyle ve ofsetsiz gelir (`2026-12-21T10:00:00`, NFR-API-08). `DateTime.parse` bunları cihazın yerel saati sayar; emülatör çoğu zaman UTC'dedir. Zaman dönüştürülmeden gösterilir, cihaz saatiyle karşılaştırılmaz ("5 dk önce" yok, `expiresAt` kontrolü yok), M27. Gönderilen zaman da ofsetsizdir: UTC `DateTime`'ın `toIso8601String()` çıktısı `Z` ile biter ve 400 alır (FR-LGE-02).
 
 ## Çalışma şekli
 

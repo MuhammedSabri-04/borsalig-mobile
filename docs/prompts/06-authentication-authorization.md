@@ -366,12 +366,12 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | 9 Ligler | Lig oluştur | `LEAGUE_CREATE` | — | FR-LGE-01 |
 | 9 Ligler | Koduyla katıl | `LEAGUE_JOIN` | — | FR-LGE-03…06 |
 | 9 Ligler | "Liglerim" sekmesi | `LEAGUE_JOIN` | Kod yoksa sadece "Tüm ligler" (`scope=all`) | FR-LGE-10, M8 |
-| 10 Lig oluştur / düzenle | Kaydet | `LEAGUE_CREATE` | Düzenlemede: kullanıcı OWNER ve lig `PENDING`. `startingBalance` düzenlemede kilitli | FR-LGE-01, 02, 07, 08 |
-| 11 Lig detayı | Düzenle | `LEAGUE_CREATE` | OWNER ve `PENDING` | FR-LGE-07, 08 |
-| 11 Lig detayı | Üye çıkar | `LEAGUE_CREATE` | OWNER, `PENDING`, kendi satırında yok | FR-LGE-09 |
-| 11 Lig detayı | Ligi sil | `LEAGUE_CREATE` | OWNER ve `PENDING`. Onay diyaloğu | FR-LGE-21 |
-| 11 Lig detayı | Ligden ayrıl | `LEAGUE_JOIN` | Üye, OWNER değil, `leftAt` boş, lig `PENDING` veya `ACTIVE`. `ACTIVE`'de onay diyaloğu "Sıralamadan çıkarsınız, tekrar katılamazsınız" | FR-LGE-22…24 |
-| 11 Lig detayı | Davet kodu, kopyala | `LEAGUE_READ` | `inviteCode` doluysa (backend sadece üyeye gönderir) | FR-LGE-11 |
+| 10 Lig oluştur / düzenle | Kaydet | `LEAGUE_CREATE` | Düzenlemede: `myRole` = `OWNER` ve `status` = `PENDING`. `startingBalance` düzenlemede kilitli | FR-LGE-01, 02, 07, 08 |
+| 11 Lig detayı | Düzenle | `LEAGUE_CREATE` | `myRole` = `OWNER` ve `status` = `PENDING` | FR-LGE-07, 08 |
+| 11 Lig detayı | Üye çıkar | `LEAGUE_CREATE` | `myRole` = `OWNER`, `status` = `PENDING`, kendi satırında yok | FR-LGE-09 |
+| 11 Lig detayı | Ligi sil | `LEAGUE_CREATE` | `myRole` = `OWNER` ve `status` = `PENDING`. Onay diyaloğu | FR-LGE-21 |
+| 11 Lig detayı | Ligden ayrıl | `LEAGUE_JOIN` | `myRole` = `MEMBER`, `leftAt` boş, `status` = `PENDING` veya `ACTIVE`. `myRole` ayrılan üyede de `MEMBER` kalır, bu yüzden `leftAt`'e de bakılır. `ACTIVE`'de onay diyaloğu "Sıralamadan çıkarsınız, tekrar katılamazsınız" | FR-LGE-22…24 |
+| 11 Lig detayı | Davet kodu, kopyala | `LEAGUE_READ` | `inviteCode` doluysa (backend sadece ayrılmamış üyeye gönderir, diğerlerine null) | FR-LGE-11 |
 | 12 Bildirimler | Okundu yap, Tümünü okundu yap | Herkes | Kendi bildirimi | FR-NTF-02, 03 |
 | 13 Profil | Adı kaydet | Herkes | — | FR-AUTH-13 |
 | 13 Profil | Şifre değiştir | Herkes | — | FR-AUTH-14 |
@@ -428,10 +428,11 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | Üye çıkarma | OWNER (kendini değil) | `PENDING` | OWNER değilse 403, kendini çıkarırsa veya lig başladıysa 422 | FR-LGE-09 |
 | Ligi silme | OWNER | `PENDING` | OWNER değilse 403, başladıysa 422 | FR-LGE-21 |
 | Ligden ayrılma | MEMBER | `PENDING` (üyelik silinir) veya `ACTIVE` (`leftAt` dolar) | OWNER ise veya lig bittiyse 422, üye değilse 404 | FR-LGE-22…24 |
-| Davet kodunu görme | Üyeler | Her durum | Üye olmayana alan boş döner | FR-LGE-11 |
+| Davet kodunu görme | Ligden ayrılmamış üyeler | Her durum | Üye olmayana ve ayrılana null döner | FR-LGE-11 |
 | Sıralamayı görme | `LEAGUE_READ` olan herkes | Her durum | — | FR-LGE-12 |
 
 - OWNER işlemleri `LEAGUE_CREATE`, ayrılma `LEAGUE_JOIN` kodu da ister. Kod kontrolü (403) lig içi rol kontrolünden bağımsızdır.
+- Üye çıkarılınca davet kodu yenilenir, eski kod 404 verir: çıkarılan üye onunla geri giremez (FR-LGE-09). Mobil bütün lig detayını yeniden okur.
 - Lig durumu API'de saate göre hesaplanır (FR-LGE-25). Mobil durumu cevaptaki `status` / `leagueStatus` alanından okur, `startAt` / `endAt`'ı cihaz saatiyle karşılaştırmaz (M27).
 - İzleyici, Admin ve Piyasa Yöneticisi `LEAGUE_JOIN` olmadığı için lige katılamaz, ligleri sadece görür (M8).
 
@@ -492,7 +493,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | `POST /orders/{id}/cancel` | `ORDER_CANCEL` | Emir sahipliği, `PENDING` değilse 422 | FR-TRD-22, 23 |
 | `GET /portfolios` (`?leagueId=`) | `PORTFOLIO_READ` | Sadece kendi portföyleri | FR-PRT-02 |
 | `GET /portfolios/{id}`, `GET /portfolios/{id}/trades` | `PORTFOLIO_READ` | Sahiplik | FR-PRT-03…07 |
-| `GET /leagues`, `GET /leagues/{id}`, `GET /leagues/{id}/ranking` | `LEAGUE_READ` | `inviteCode` sadece üyeye | FR-LGE-10…14, 16 |
+| `GET /leagues`, `GET /leagues/{id}`, `GET /leagues/{id}/ranking` | `LEAGUE_READ` | `inviteCode` sadece ayrılmamış üyeye, diğerlerine null | FR-LGE-10…14, 16 |
 | `POST /leagues` | `LEAGUE_CREATE` | — | FR-LGE-01, 02 |
 | `PUT /leagues/{id}` | `LEAGUE_CREATE` | OWNER, `PENDING` | FR-LGE-07, 08 |
 | `DELETE /leagues/{id}` | `LEAGUE_CREATE` | OWNER, `PENDING` | FR-LGE-21 |
@@ -560,7 +561,8 @@ Test adı gereksinim numarasıyla başlar (AGENTS PDD kuralı 4). Mobil testlerd
 | FR-ROLE-04 403 sonrası `/users/me` yenilenir ve menü güncellenir | Provider + widget | Yeni `permissions[]` ile Portföy sekmesi kaybolur |
 | FR-ROLE-01 Dört rol dört farklı menü görür | Widget | Bölüm 6'daki dört rol tablosu |
 | FR-LGE-11 Davet kodu sadece doluysa (üyeye) görünür | Widget | `inviteCode` boşken alan yok |
-| FR-LGE-24 OWNER'a "Ligden ayrıl" butonu gösterilmez | Widget | OWNER: yok; MEMBER ve `ACTIVE`: var |
+| FR-LGE-23 Ligden ayrılmış üyeye "Ligden ayrıl" butonu gösterilmez | Widget | `myRole` = `MEMBER`, `leftAt` dolu ve `ACTIVE`: yok (`myRole` ayrılan üyede de `MEMBER` kalır) |
+| FR-LGE-24 OWNER'a "Ligden ayrıl" butonu gösterilmez | Widget | OWNER: yok; MEMBER, `leftAt` boş ve `ACTIVE`: var |
 | FR-USR-06 Admin kendi satırında rol değiştir, pasifleştir ve sil butonlarını görmez | Widget | Kendi satırında yok, diğerlerinde var |
 
 **Backend (web, `requirements.md` numaralarıyla):**
