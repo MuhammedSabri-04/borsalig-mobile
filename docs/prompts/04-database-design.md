@@ -439,6 +439,8 @@ Silme kararı her zaman serviste verilir (422 ile reddedilir). Veritabanı kural
 
 **Ana fikir:** Gerçek işlem geçmişi (`trades`) hiçbir yoldan silinemez (`trades.order_id` RESTRICT). İşlemi olmayan emirler (`REJECTED`, `CANCELLED`) portföyle birlikte silinir (`orders.portfolio_id` CASCADE). Başlamamış ligde işlem olamayacağı için (FR-TRD-14) lig silme, üye çıkarma ve ligden ayrılma sorunsuz çalışır. İşlemi olan bir portföyü silmeye kalkan hatalı bir kod ise veritabanından hata alır.
 
+**İstisna, kullanıcı silme:** Reddedilmiş veya iptal edilmiş emir de geçmiş sayılır (FR-USR-07), ama işlemi olmadığı için veritabanı bu silmeyi durdurmaz: kullanıcı, portföyü ve emirleri birlikte silinirdi. Bunu sadece servisteki emir kontrolü engeller (422, borsalig-web: `UserAdminServiceImpl#delete`).
+
 | FK | Hedef | ON DELETE | Neden (FR) |
 |---|---|---|---|
 | `users.role_id` | `roles` | RESTRICT | Roller silinmez (S9) |

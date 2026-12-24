@@ -37,7 +37,7 @@ Ayrıntı web reposunda (`borsalig-web/AGENTS.md`, `BorsaLig.md` §5, web `docs/
 | Konu | Özet |
 |---|---|
 | Katmanlar | controller → service → repository. Controller ve service için `I` ön ekli arayüz + `impl/` (mobil M1 bunun karşılığı). Repository Spring Data arayüzü |
-| Cevap | `RootEntity`: `{ "result": true, "data": … }` (NFR-API-01). Liste cevabı `data = { content, page, size, totalElements, totalPages }` (NFR-API-04); `page` 0'dan başlar, `size` varsayılan 20, en fazla 100. `GET /markets`, `GET /sectors`, `GET /portfolios` ve `GET /leagues/{id}/ranking` sayfasızdır, `data` doğrudan listedir |
+| Cevap | `RootEntity`: `{ "result": true, "data": … }` (NFR-API-01). Liste cevabı `data = { content, page, size, totalElements, totalPages }` (NFR-API-04); `page` 0'dan başlar, `size` varsayılan 20, en fazla 100. `GET /markets`, `GET /sectors`, `GET /instruments/{id}/prices`, `GET /portfolios`, `GET /leagues/{id}/ranking`, `GET /watchlists`, `GET /admin/roles` ve `GET /admin/permissions` sayfasızdır, `data` doğrudan listedir |
 | Hata | `ApiError`: `{ "status", "exception": { "hostName", "path", "createTime", "code", "message" } }`, 401 ve 403 dahil (NFR-API-02). `code` `MessageType` kodudur. 400'de `message` iki tipte gelebilir: alan hatasında `[{field, message}]` listesi (NFR-API-05; aynı alandaki hatalar tek satırda ", " ile birleşik), okunamayan JSON'da düz metin ("İstek gövdesi okunamadı"). `ApiClient` ikisini de çözer |
 | Sayılar | `BigDecimal`, JSON'da sayı. Para 2, fiyat 4 hane (NFR-API-07) |
 | Zaman | `Clock` bean'i, İstanbul saati, ofsetsiz ISO-8601 (NFR-API-08). Testte saat ayarlanabilir (NFR-TST-02) |

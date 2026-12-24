@@ -205,7 +205,7 @@ sequenceDiagram
 
 | Durum | Ne zaman ("Ortak kabul kuralları") | Mobil ne yapar |
 |---|---|---|
-| 200 | Başarılı, `RootEntity` (NFR-API-01) | `data` modele çevrilir. `POST /auth/logout` ve `PUT /users/me/password` cevabında `data` null'dır, modele çevrilmez. Yazma işleminden sonra ilgili liste yenilenir |
+| 200 | Başarılı, `RootEntity` (NFR-API-01) | `data` modele çevrilir. `POST /auth/logout`, `PUT /users/me/password`, `DELETE /admin/instruments/{id}`, `DELETE /leagues/{id}`, `DELETE /leagues/{id}/members/{userId}`, `POST /leagues/{id}/leave`, `PUT /notifications/read-all`, `DELETE /watchlists/{id}`, `DELETE /watchlists/{id}/items/{instrumentId}`, `DELETE /alerts/{id}`, `DELETE /announcements/{id}` ve `DELETE /admin/users/{id}` cevabında `data` null'dır, modele çevrilmez. Yazma işleminden sonra ilgili liste yenilenir |
 | 400 | Validasyon: eksik alan, yanlış tip, aralık dışı değer; okunamayan JSON | `exception.message` iki tipte gelebilir, `ApiClient` ikisini de çözer. **Liste** `[{field, message}]` (alan hatası): formda ilgili alanların altında gösterilir (NFR-API-05); aynı alanda birden fazla hata tek satırda ", " ile birleşik gelir. Alan eşleşmezse veya form yoksa mesaj SnackBar'da. **Düz metin** (ör. "İstek gövdesi okunamadı"): SnackBar'da |
 | 401 | `exception.code` üç değerden biri (web Faz 4, 22 Ara): `1005` token yok, geçersiz, oynanmış, süresi dolmuş veya kullanıcı silinmiş (FR-AUTH-08…11) · `1007` hesap pasif, login'de ve eldeki token'la atılan istekte (FR-AUTH-07, 11) · `1008` e-posta veya şifre hatalı, sadece login (FR-AUTH-06) | Davranış HTTP 401'e göredir, kod sadece SnackBar metnini seçer. Login ve register cevabında: form hatası (backend mesajı), oturum zaten yok (M27). Diğer bütün isteklerde: token silinir, provider'lar temizlenir, Login'e gidilir. SnackBar: `1007`'de backend mesajı ("Hesabınız pasif"), `1005`'te ve kod okunamazsa mobilin kendi metni "Oturumunuz sona erdi, tekrar giriş yapın" (karar 7, 22 Ara'da güncellendi: backend'in `1005` mesajı "Kimlik doğrulaması gerekli" kullanıcıya nedeni anlatmıyor) |
 | 403 | Gerekli yetki kodu yok **ya da kayıt başkasına ait** | `ApiError` mesajı SnackBar'da (ör. "Bu işlem için yetkiniz yok"). Oturum kapanmaz. `/users/me` yenilenir, menü ve butonlar yeni yetki listesine göre güncellenir (M27, FR-ROLE-04). Ekranın kendi yetkisi kalktıysa router kullanıcıyı Dashboard'a çıkarır (bölüm 6) |
@@ -380,7 +380,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | 14 Kullanıcılar | Kullanıcı ekle | `USER_CREATE` | — | FR-USR-03 |
 | 14 Kullanıcılar | Rol değiştir | `USER_UPDATE` | Kendi satırında yok | FR-USR-04, 06 |
 | 14 Kullanıcılar | Pasifleştir / aktifleştir | `USER_UPDATE` | Kendi satırında yok | FR-USR-05, 06 |
-| 14 Kullanıcılar | Sil | `USER_DELETE` | Kendi satırında yok. Onay diyaloğu. 422'de mesaj ve "Pasifleştir" önerisi | FR-USR-07 |
+| 14 Kullanıcılar | Sil | `USER_DELETE` | Kendi satırında yok. Onay diyaloğu. 422'de backend mesajı olduğu gibi (neden geçmiş, son aktif Admin veya kendi hesabı olabilir) | FR-USR-07 |
 | 15 Roller | Yetki listesini kaydet | `ROLE_MANAGE` | Admin rolünde `ROLE_MANAGE` kutusu kilitli (öneri). Kendi rolü değiştiyse `/users/me` yenilenir | FR-ROLE-03…05 |
 | 16 Piyasa yönetimi | Varlık ekle | `INSTRUMENT_CREATE` | — | FR-MKT-10 |
 | 16 Piyasa yönetimi | Varlık düzenle | `INSTRUMENT_UPDATE` | — | FR-MKT-11 |
@@ -446,6 +446,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | Admin bir kullanıcıyı pasifleştirir veya siler | O kullanıcının elindeki token hemen geçersiz, sıradaki istek 401; yeniden giriş de 401 (FR-AUTH-11, FR-AUTH-07). Pasifleştirmede 401 mesajı "hesabınız pasif" (FR-AUTH-07 ile aynı), silinmede genel 401 mesajı | 401 yolu: token silinir, Login açılır, SnackBar'da pasifleştirmede (`1007`) backend'in mesajı, silinmede (`1005`) mobilin "Oturumunuz sona erdi, tekrar giriş yapın" metni görünür; böylece kullanıcı neden çıkış yapıldığını görür (karar 7) |
 | Admin rolünden `ROLE_MANAGE` çıkarılmaya çalışılır | 422 (FR-ROLE-05) | Kutu kilitli (öneri); yine de istek giderse 422 mesajı |
 | Admin kendini pasifleştirmeye veya rolünü değiştirmeye çalışır | 422 (FR-USR-06) | Kendi satırında buton yok; istek giderse 422 mesajı |
+| Sistemdeki son aktif Admin pasifleştirilmeye, silinmeye veya rolü değiştirilmeye çalışılır (ör. `USER_UPDATE` verilmiş başka bir rol tarafından) | 422 "Sistemde en az bir aktif Admin kalmalı" (FR-USR-06, S16) | Mesaj olduğu gibi gösterilir |
 
 - **`/users/me` yenileme anları:** açılış (otomatik giriş), uygulama öne gelince (`AppLifecycleState.resumed`), her 403'ten sonra, ekran 15'te kendi rolü kaydedilince, ekran 13'te ad değişince (M27).
 - Yenileme periyodik değildir (Timer yok). Yetki değişikliğini demoda göstermek için: Admin Yatırımcı rolünden `ORDER_CREATE`'i çıkarır → Yatırımcı "Al"a bastığında (buton henüz görünür) 403 alır → menü ve Al butonu kaybolur → kod geri eklenir → Yatırımcı uygulamayı arka plana alıp öne getirince butonlar geri gelir (FR-ROLE-04, INV-08).
@@ -477,8 +478,8 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | `PUT /users/me/password` | Herkes | Eski şifre yanlışsa 422 | FR-AUTH-14 |
 | `GET /admin/users`, `GET /admin/users/{id}` | `USER_READ` | — | FR-USR-01, 02 |
 | `POST /admin/users` | `USER_CREATE` | — | FR-USR-03 |
-| `PUT /admin/users/{id}/role`, `PUT /admin/users/{id}/active` | `USER_UPDATE` | Kendi id'si 422 | FR-USR-04…06 |
-| `DELETE /admin/users/{id}` | `USER_DELETE` | Kendi id'si ve geçmişi olan 422 | FR-USR-07 |
+| `PUT /admin/users/{id}/role`, `PUT /admin/users/{id}/active` | `USER_UPDATE` | Kendi id'si ve son aktif Admin 422 | FR-USR-04…06 |
+| `DELETE /admin/users/{id}` | `USER_DELETE` | Kendi id'si, son aktif Admin ve geçmişi olan 422 | FR-USR-06, 07 |
 | `GET /admin/roles`, `GET /admin/permissions` | `ROLE_MANAGE` | — | FR-ROLE-01, 02 |
 | `PUT /admin/roles/{id}/permissions` | `ROLE_MANAGE` | Admin'den `ROLE_MANAGE` çıkarma 422 | FR-ROLE-03, 05 |
 | `GET /markets`, `/sectors`, `/instruments`, `/instruments/{id}`, `/instruments/{id}/prices` | Herkes | Pasif piyasayı sadece `MARKET_MANAGE` olan görür; `includeInactive=true` sadece `INSTRUMENT_UPDATE` veya `INSTRUMENT_DELETE` olana etkili, diğerlerinde yok sayılır | FR-MKT-01…05 |
@@ -513,7 +514,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | `GET /admin/reports` | `REPORT_READ` | — | FR-RPT-01…03 |
 | `/api/test/**` (lig bitirme, fiyat, saat, bekleyen emirler) | Herkes (öneri) | Sadece `test` ve `ci` profilinde var, canlıda 404 | NFR-SEC-04, FR-LGE-19, NFR-TST-01…03 |
 
-`/admin/users`, `/admin/roles` ve `/admin/permissions` web Faz 8'de yazılır (22 Ara kararı); adresleri ve yetki kodları tablodaki gibidir.
+`/admin/users`, `/admin/roles` ve `/admin/permissions` web Faz 8'de yazıldı (24 Ara, web `40510e8`, `f56603a`); adresleri ve yetki kodları tablodaki gibidir. Böylece tablodaki bütün `/api/v1` adresleri canlıdadır.
 
 Bütün yollar `/api/v1` altındadır (test endpoint'leri hariç). Kontrol sırası (öneri): token (401) → yetki kodu (403) → kayıt var mı (404) → sahiplik veya OWNER (403) → validasyon (400) → iş kuralı (422). Birden fazla sorunlu istekte hangi kodun döneceği tanımlı değildir, testler tek sorunlu istekle yazılır.
 
@@ -576,12 +577,14 @@ Test adı gereksinim numarasıyla başlar (AGENTS PDD kuralı 4). Mobil testlerd
 | NFR-SEC-04 | Canlı profilde `/api/test/**` 404 | 5 |
 | NFR-API-02 | 401 ve 403 cevabı `ApiError` formatında | 4 |
 | FR-USR-08, FR-ROLE-06 | Yönetim endpoint'leri Admin dışı rollerle 403 | 8 |
-| FR-ROLE-04, FR-USR-04 | Yetki ve rol değişikliği aynı token'la bir sonraki istekte geçerli | 4 (mekanizma, test controller'ı ile), 8 (yönetim endpoint'leriyle) |
-| NFR-SEC-08 | Yatırımcı rolüne `REPORT_READ` verilince `GET /admin/reports` 200, geri alınınca 403 (adreste rol kuralı yok) | 4 (mekanizma, test controller'ı ile), 8 (`GET /admin/reports` ile) |
+| FR-ROLE-04, FR-USR-04 | Yetki ve rol değişikliği aynı token'la bir sonraki istekte geçerli | 4 (mekanizma), 8 (gerçek yönetim adresleriyle, `AuthorizationTest`) |
+| NFR-SEC-08 | Yatırımcı rolüne `REPORT_READ` verilince `GET /admin/reports` 200, geri alınınca 403 (adreste rol kuralı yok) | 4 (mekanizma), 8 (`GET /admin/reports` ile, `AuthorizationTest`) |
 | FR-AUTH-15, NFR-SEC-03 | Tokensız `POST /auth/logout` 401 | 4 |
-| FR-ROLE-05, FR-USR-06 | Admin'in kendini kilitleyen işlemleri 422 | 8 |
+| FR-ROLE-05, FR-USR-06 | Admin'in kendini kilitleyen işlemleri ve son aktif Admin'i kaldıran işlemler 422 | 8 |
 | FR-MKT-13, FR-SIM-11, FR-TRD-17, FR-PRT-08, FR-LGE-20, FR-WCH-08, FR-ALR-09, FR-ANN-05, FR-RPT-04 | Her modülün "yetkisi olmayan kullanıcı" testi | 5–8 |
 | INV-07 | İki Yatırımcı ile bütün sahiplik endpoint'leri 403, A'nın verisi değişmez | 6–8, AI ajanı |
-| INV-08 | İzleyici, Admin ve Piyasa Yöneticisi ile `POST /orders` 403; yetki kaldırılıp geri eklenince 403 → 200 | 4 (mekanizma, test controller'ı ile), 6, AI ajanı |
+| INV-08 | İzleyici, Admin ve Piyasa Yöneticisi ile `POST /orders` 403; yetki kaldırılıp geri eklenince 403 → 200 | 4 (mekanizma), 6, 8 (gerçek yönetim adresleriyle, `AuthorizationTest`), AI ajanı |
+
+Web Faz 4–8 testleri yazıldı ve yeşil (24 Ara). AI ajanı henüz yazılmadı.
 
 Elle yapılan senaryolar (emülatörde 4 rolle giriş, yetki değişikliği demosu, geliştirici modu) `docs/test-plan.md`'ye Faz 7'de yazılır.

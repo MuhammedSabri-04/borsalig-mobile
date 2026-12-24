@@ -83,10 +83,20 @@ Sütunlar: `| Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web 
 
 ### Kullanıcı yönetimi (USR)
 
+Web tarafı hazır (web Faz 8, borsalig-web: docs/prompts/10-duyuru-yonetim-rapor.md):
+
+- **Kod:** `UserAdminServiceImpl#list`, `#get`, `#create`, `#changeRole`, `#setActive`, `#delete` (P-10.2).
+- **Test:** `UserAdminServiceImplTest`, `AdminDtoValidationTest` (P-10.5) · `UserAdminControllerTest`, `AuthorizationTest`, `AdminAuthorizationTest` (P-10.6).
+
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|
 
 ### Rol ve yetki (ROLE)
+
+Web tarafı hazır (web Faz 8, borsalig-web: docs/prompts/10-duyuru-yonetim-rapor.md):
+
+- **Kod:** `RoleServiceImpl#listRoles`, `#listPermissions`, `#updatePermissions` (P-10.3).
+- **Test:** `RoleServiceImplTest`, `AdminDtoValidationTest` (P-10.5) · `RoleControllerTest`, `AuthorizationTest`, `AdminAuthorizationTest` (P-10.6).
 
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|
@@ -128,25 +138,50 @@ Web tarafı hazır (web Faz 7, borsalig-web: docs/prompts/08-ligler.md):
 
 ### İzleme listesi (WCH)
 
+Web tarafı hazır (web Faz 8, borsalig-web: docs/prompts/09-izleme-alarm-bildirim.md):
+
+- **Kod:** `WatchlistServiceImpl#list`, `#create`, `#rename`, `#delete`, `#addItem`, `#removeItem` (P-9.1).
+- **Test:** `WatchlistServiceImplTest`, `WatchlistAlertDtoValidationTest` (P-9.5) · `WatchlistControllerTest`, `WatchlistAlertAuthorizationTest` (P-9.6).
+
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|
 
 ### Fiyat alarmı (ALR)
+
+Web tarafı hazır (web Faz 8, borsalig-web: docs/prompts/09-izleme-alarm-bildirim.md):
+
+- **Kod:** `PriceAlertServiceImpl#create`, `#list`, `#delete` (P-9.3) · `#checkAlerts` (P-9.4).
+- **Test:** `PriceAlertServiceImplTest`, `PriceServiceImplTest`, `WatchlistAlertDtoValidationTest` (P-9.5) · `PriceAlertControllerTest`, `PriceAlertTest`, `WatchlistAlertAuthorizationTest` (P-9.6).
 
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|
 
 ### Bildirim (NTF)
 
+Web tarafı hazır (web Faz 8, borsalig-web: docs/prompts/09-izleme-alarm-bildirim.md):
+
+- **Kod:** `NotificationServiceImpl#list`, `#markRead`, `#markAllRead`, `#unreadCount` ve `OrderServiceImpl#processPendingOrder` (P-9.2).
+- **Test:** `NotificationServiceImplTest`, `OrderServiceImplTest` (P-9.5) · `NotificationControllerTest`, `OrderQueueTest`, `WatchlistAlertAuthorizationTest` (P-9.6).
+
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|
 
 ### Duyuru (ANN)
 
+Web tarafı hazır (web Faz 8, borsalig-web: docs/prompts/10-duyuru-yonetim-rapor.md):
+
+- **Kod:** `AnnouncementServiceImpl#list`, `#create`, `#update`, `#delete` (P-10.1).
+- **Test:** `AnnouncementServiceImplTest`, `AdminDtoValidationTest` (P-10.5) · `AnnouncementControllerTest`, `AdminAuthorizationTest` (P-10.6).
+
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|
 
 ### Raporlar (RPT)
+
+Web tarafı hazır (web Faz 8, borsalig-web: docs/prompts/10-duyuru-yonetim-rapor.md):
+
+- **Kod:** `ReportServiceImpl#get` (P-10.4).
+- **Test:** `ReportServiceImplTest` (P-10.5) · `ReportControllerTest`, `AdminAuthorizationTest` (P-10.6).
 
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|

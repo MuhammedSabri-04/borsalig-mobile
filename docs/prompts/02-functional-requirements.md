@@ -83,13 +83,13 @@ Admin'in kullanıcıları listelemesi, oluşturması, rolünü ve aktifliğini d
 
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
-| FR-USR-01 | Kullanıcılar listelenir | 14 Kullanıcılar | Sayfalı liste: görünen ad, e-posta, rol etiketi, pasifse "Pasif" rozeti. Üstte arama kutusu (e-posta ve ad, yazmayı bıraktıktan kısa süre sonra istek, öneri) ve rol filtresi. Boşta: "Aramanıza uyan kullanıcı yok" | `USER_READ` |
+| FR-USR-01 | Kullanıcılar listelenir | 14 Kullanıcılar | Sayfalı liste: görünen ad, e-posta, rol etiketi, pasifse "Pasif" rozeti. Üstte arama kutusu (e-posta ve ad, yazmayı bıraktıktan kısa süre sonra istek, öneri) ve rol filtresi. Liste yeniden eskiye gelir. Filtre isteğe rol koduyla gider (`role=VIEWER`), seçim yoksa gönderilmez; bilinmeyen rol 400. Boşta: "Aramanıza uyan kullanıcı yok" | `USER_READ` |
 | FR-USR-02 | Kullanıcı detayı görülür | 14 Kullanıcılar | Satıra dokununca detay: e-posta, ad, rol, durum, kayıt zamanı ve yetkiye göre işlem butonları. Telefonda ayrı sayfa, tablette liste ve detay yan yana (05). 404'te "Kullanıcı bulunamadı" ve liste yenilenir | `USER_READ` |
-| FR-USR-03 | Herhangi bir rolle kullanıcı oluşturulur | 14 Kullanıcılar | "Kullanıcı ekle": e-posta, şifre, görünen ad ve rol seçimi (4 rol). Validasyon FR-AUTH-04 ile aynı: e-posta biçimi ve en fazla 254 karakter (gönderilmeden önce trim edilir, şifre edilmez), şifre en az 8 karakter ve en fazla 72 bayt (`utf8.encode`, "Şifre çok uzun (en fazla 72 bayt)"), görünen ad 1–50 karakter. 409 e-posta alanının altında. Başarıda "Kullanıcı oluşturuldu" ve liste yenilenir | `USER_CREATE` |
-| FR-USR-04 | Kullanıcının rolü değişir | 14 Kullanıcılar | Detayda "Rolü değiştir": 4 rolden seçim, onay. Başarıda yeni rol görünür. Etkilenen kullanıcının menüsü bir sonraki 403'te veya uygulama öne gelince değişir (FR-MOB-06) | `USER_UPDATE`, kendi satırında yok |
+| FR-USR-03 | Herhangi bir rolle kullanıcı oluşturulur | 14 Kullanıcılar | "Kullanıcı ekle": e-posta, şifre, görünen ad ve rol seçimi (4 rol). Validasyon FR-AUTH-04 ile aynı: e-posta biçimi ve en fazla 254 karakter (gönderilmeden önce trim edilir, şifre edilmez), şifre en az 8 karakter ve en fazla 72 bayt (`utf8.encode`, "Şifre çok uzun (en fazla 72 bayt)"), görünen ad 1–50 karakter. Rol istekte metin olarak gider (`"VIEWER"`), olmayan rol 404 "Rol bulunamadı". 409 e-posta alanının altında. Başarıda "Kullanıcı oluşturuldu" ve liste yenilenir | `USER_CREATE` |
+| FR-USR-04 | Kullanıcının rolü değişir | 14 Kullanıcılar | Detayda "Rolü değiştir": 4 rolden seçim, onay. Rol metin olarak gider (`{"role": "VIEWER"}`), olmayan rol 404 "Rol bulunamadı". Başarıda yeni rol görünür. Etkilenen kullanıcının menüsü bir sonraki 403'te veya uygulama öne gelince değişir (FR-MOB-06) | `USER_UPDATE`, kendi satırında yok |
 | FR-USR-05 | Kullanıcı pasifleşir veya aktifleşir | 14 Kullanıcılar | Detayda "Pasifleştir" / "Aktifleştir" anahtarı, pasifleştirmede onay ("Kullanıcı oturumdan çıkarılır, giriş yapamaz"). Başarıda durum rozeti değişir | `USER_UPDATE`, kendi satırında yok |
-| FR-USR-06 | Admin kendini pasifleştiremez, rolünü değiştiremez | 14 Kullanıcılar | Kendi satırında rol değiştirme, pasifleştirme ve silme butonları gösterilmez. İstek yine giderse 422 mesajı | `USER_UPDATE` |
-| FR-USR-07 | Geçmişi olmayan silinir, olan silinemez | 14 Kullanıcılar | Detayda "Sil", onay diyaloğu ("Bu işlem geri alınamaz"). Başarıda liste yenilenir. 422'de backend mesajı ve diyalogda "Pasifleştir" önerisi (S8) | `USER_DELETE`, kendi satırında yok |
+| FR-USR-06 | Admin kendini pasifleştiremez, rolünü değiştiremez; son aktif Admin korunur | 14 Kullanıcılar | Kendi satırında rol değiştirme, pasifleştirme ve silme butonları gösterilmez. İstek yine giderse 422 "Kendi hesabınızda bu işlemi yapamazsınız". Sistemdeki son aktif Admin'i kimse pasifleştiremez, silemez, rolünü değiştiremez: 422 "Sistemde en az bir aktif Admin kalmalı" (S16), mesaj olduğu gibi gösterilir | `USER_UPDATE`, `USER_DELETE` |
+| FR-USR-07 | Geçmişi olmayan silinir, olan silinemez | 14 Kullanıcılar | Detayda "Sil", onay diyaloğu ("Bu işlem geri alınamaz"). Başarıda liste yenilenir. Reddedilmiş veya iptal edilmiş emir de geçmiş sayılır. 422'nin nedeni geçmiş, son aktif Admin veya kendi hesabı olabilir ve kodu hepsinde `1004`'tür. Bu yüzden backend mesajı olduğu gibi gösterilir, ayrıca "Pasifleştir" önerilmez: geçmiş mesajı bunu zaten söyler (S8), düğmesi detaydadır | `USER_DELETE`, kendi satırında yok |
 | FR-USR-08 | Yetkisi olmayan bu işlemleri yapamaz | 14, Menü | Menü'de "Kullanıcılar" `USER_READ` yoksa görünmez, route korunur (06 bölüm 6). Butonlar kendi koduyla gizlenir. Geliştirici modunda istek gider ve 403 mesajı görünür (FR-MOB-13) | — |
 
 Mobilde karşılığı yok: —
@@ -102,7 +102,7 @@ Admin'in 4 sabit rolün yetki listesini düzenlemesi. Ekran: 15 Rol ve yetki yö
 |---|---|---|---|---|
 | FR-ROLE-01 | Roller ve yetki kodları listelenir | 15 Roller | 4 rol Türkçe adıyla ve yetki sayısıyla. Rol eklenmez ve silinmez, buton yoktur (S9) | `ROLE_MANAGE` |
 | FR-ROLE-02 | Yetki kodları açıklamalarıyla listelenir | 15 Roller | Rol seçilince 22 kod onay kutusu olarak, her birinde Türkçe açıklama ve altında kod (`ORDER_CREATE`). Kodlar konuya göre gruplanır (Kullanıcı, Piyasa, Emir ve portföy, Lig, Diğer; öneri) | `ROLE_MANAGE` |
-| FR-ROLE-03 | Rolün yetki listesi güncellenir | 15 Roller | Kutular değiştirilince "Kaydet" etkinleşir. Kaydette seçili kodların tamamı gönderilir. Başarıda "Yetkiler güncellendi". Kaydetmeden çıkılırsa "Değişiklikler kaybolacak" uyarısı (öneri). Kendi rolü değiştiyse `/users/me` hemen yenilenir | `ROLE_MANAGE` |
+| FR-ROLE-03 | Rolün yetki listesi güncellenir | 15 Roller | Kutular değiştirilince "Kaydet" etkinleşir. Kaydette seçili kodların tamamı gönderilir (`{"permissions": [...]}`): gönderilmeyen kod rolden çıkar. Boş liste geçerlidir (Admin rolü hariç, FR-ROLE-05), bilinmeyen kod 400 (`field`: `permissions`). Roller ekran her açıldığında yeniden okunur, eski liste başka bir Admin'in değişikliğini silmesin (öneri). Başarıda "Yetkiler güncellendi" ve cevaptaki güncel rol gösterilir. Kaydetmeden çıkılırsa "Değişiklikler kaybolacak" uyarısı (öneri). Kendi rolü değiştiyse `/users/me` hemen yenilenir | `ROLE_MANAGE` |
 | FR-ROLE-04 | Değişiklik açık oturumlarda sıradaki istekte geçerli | Her ekran | Etkilenen kullanıcının sıradaki yetkisiz isteği 403 alır, `/users/me` yenilenir, menü ve butonlar güncellenir. Uygulama öne gelince de yenilenir (FR-MOB-05, 06). Demo akışı 06 bölüm 9'da | — |
 | FR-ROLE-05 | Admin rolünden `ROLE_MANAGE` çıkarılamaz | 15 Roller | Admin rolünde `ROLE_MANAGE` kutusu işaretli ve kilitli, yanında "Admin bu yetkiyi kaybedemez" (öneri). İstek yine giderse 422 mesajı | `ROLE_MANAGE` |
 | FR-ROLE-06 | Yetkisi olmayan bu işlemleri yapamaz | 15, Menü | Menü'de "Roller ve yetkiler" `ROLE_MANAGE` yoksa görünmez, route korunur. Geliştirici modunda 403 mesajı (FR-MOB-13) | — |
@@ -239,10 +239,10 @@ Kullanıcının takip ettiği varlıkları adlandırılmış listelerde toplamas
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
 | FR-WCH-01 | İzleme listesi oluşturulur | 17, 5 | "Yeni liste" diyaloğu: ad (1–50 karakter, boşluk atılır). 409 alan altında ("Bu adla bir listeniz var"). Başarıda yeni liste seçili olur | `WATCHLIST_MANAGE` |
-| FR-WCH-02 | Listeler varlıklarıyla görülür | 17 İzleme listesi | Üstte liste seçici (sekme veya açılır liste), altta seçili listenin varlıkları: sembol, ad, güncel fiyat. Varlığa dokununca 5 Varlık detayı. Ekran açılınca ve aşağı çekince yenilenir. Boşta: hiç liste yoksa "Henüz izleme listeniz yok" ve "Liste oluştur"; liste boşsa "Bu listede varlık yok, Piyasalar'dan ekleyebilirsiniz" | `WATCHLIST_MANAGE` |
+| FR-WCH-02 | Listeler varlıklarıyla görülür | 17 İzleme listesi | Üstte liste seçici (sekme veya açılır liste), altta seçili listenin varlıkları sembole göre sıralı: sembol, ad, güncel fiyat, `active` false ise "Pasif" rozeti. Liste cevabı sayfasızdır. Varlığa dokununca 5 Varlık detayı. Ekran açılınca ve aşağı çekince yenilenir. Boşta: hiç liste yoksa "Henüz izleme listeniz yok" ve "Liste oluştur"; liste boşsa "Bu listede varlık yok, Piyasalar'dan ekleyebilirsiniz" | `WATCHLIST_MANAGE` |
 | FR-WCH-03 | Listenin adı değişir | 17 İzleme listesi | Liste menüsünde "Yeniden adlandır", FR-WCH-01 ile aynı diyalog ve kurallar | `WATCHLIST_MANAGE` |
 | FR-WCH-04 | Liste silinir | 17 İzleme listesi | Liste menüsünde "Sil", onay diyaloğu ("Liste ve içindeki varlıklar listeden kalkar, varlıklar etkilenmez") | `WATCHLIST_MANAGE` |
-| FR-WCH-05 | Listeye varlık eklenir | 5 Varlık detayı | "İzleme listesine ekle" → alt sayfada listeler ve "Yeni liste". Seçince "THYAO, Favoriler listesine eklendi". 409 mesajı ("Bu varlık listede zaten var") | `WATCHLIST_MANAGE` |
+| FR-WCH-05 | Listeye varlık eklenir | 5 Varlık detayı | "İzleme listesine ekle" → alt sayfada listeler ve "Yeni liste". Seçince "THYAO, Favoriler listesine eklendi"; cevap listenin son hâlidir. Pasif varlık da eklenebilir (S15). 409 mesajı ("Bu varlık listede zaten var") | `WATCHLIST_MANAGE` |
 | FR-WCH-06 | Listeden varlık çıkarılır | 17 İzleme listesi | Satırı kaydırınca veya satır menüsünde "Listeden çıkar"; onay yok, SnackBar'da "Geri al" (öneri: geri al, varlığı yeniden ekler) | `WATCHLIST_MANAGE` |
 | FR-WCH-08 | Yetkisi olmayan izleme listesi kullanamaz | Menü, 5 | Menü'de "İzleme listesi" ve varlık detayındaki buton `WATCHLIST_MANAGE` yoksa görünmez, route korunur. Geliştirici modunda 403 mesajı (FR-MOB-13) | — |
 
@@ -254,14 +254,15 @@ Bir varlık için hedef fiyat; fiyat hedefe ulaşınca bir kez bildirim. Düzenl
 
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
-| FR-ALR-01 | Fiyat alarmı kurulur | 5 → alarm formu | "Alarm kur" alt sayfası: varlık ve güncel fiyatı (bilgi), koşul (Fiyat üstüne çıkınca / altına inince), hedef fiyat. Validasyon: hedef > 0, en fazla 4 ondalık. Başarıda "Alarm kuruldu" | `ALERT_MANAGE` |
+| FR-ALR-01 | Fiyat alarmı kurulur | 5 → alarm formu | "Alarm kur" alt sayfası: varlık ve güncel fiyatı (bilgi), koşul (Fiyat üstüne çıkınca / altına inince), hedef fiyat. Validasyon: hedef en az 0,0001, en fazla 10 tam ve 4 ondalık hane. Varlığın `active` değeri false ise "Alarm kur" gösterilmez (öneri). Varlık veya piyasası pasifse 422 "Bu varlık pasif, alarm kurulamaz" (S15); pasif piyasanın varlığında `active` true olabildiği için bu mesaj her durumda gösterilir. Başarıda "Alarm kuruldu" | `ALERT_MANAGE` |
 | FR-ALR-03 | Tetiklenen alarm bildirim oluşturur ve pasifleşir | 18, 12 | Tetiklenen alarm listede "Tetiklendi" rozeti ve tetiklenme zamanıyla, soluk görünür. Bildirim Bildirimler'de ve rozette (FR-NTF-05) | `ALERT_MANAGE` |
 | FR-ALR-04 | Alarm bir kez tetiklenir | 18 Fiyat alarmları | Tetiklenmiş alarmda "Yeniden etkinleştir" ve "Düzenle" yoktur (M25); kullanıcı silip yenisini kurar | `ALERT_MANAGE` |
+| FR-ALR-05 | Kurulduğu anda koşulu sağlanan alarm ilk fiyat denetiminde tetiklenir | 5 → alarm formu | Alarm hemen değil, fiyatın sonraki değişiminde tetiklenir. Formda kısa not (öneri): "Alarm, fiyat bir sonraki değiştiğinde denetlenir". Piyasa kapalıysa (`open` false) ek olarak "Piyasa kapalı, alarm genelde açılışı bekler". Mobil koşulun o anda sağlanıp sağlanmadığını hesaplamaz | `ALERT_MANAGE` |
 | FR-ALR-06 | Alarmlar listelenir | 18 Fiyat alarmları | Sayfalı, yeniden eskiye: sembol, koşul etiketi, hedef fiyat, durum (Aktif / Tetiklendi), kurulma ve tetiklenme zamanı. Satıra dokununca 5 Varlık detayı. Üstte "Yeni alarm" varlık seçimiyle açılır (Piyasalar'a gider, öneri). Boşta: "Henüz alarmınız yok. Varlık detayından alarm kurabilirsiniz" | `ALERT_MANAGE` |
-| FR-ALR-07 | Alarm silinir | 18 Fiyat alarmları | Satır menüsünde "Sil", onay diyaloğu. Başarıda liste yenilenir | `ALERT_MANAGE` |
+| FR-ALR-07 | Alarm silinir | 18 Fiyat alarmları | Satır menüsünde "Sil", onay diyaloğu. Başarıda liste yenilenir. Tetiklenmiş alarm da silinir, bildirimi kalır | `ALERT_MANAGE` |
 | FR-ALR-09 | Yetkisi olmayan alarm kullanamaz | Menü, 5 | Menü'de "Fiyat alarmları" ve varlık detayındaki buton `ALERT_MANAGE` yoksa görünmez, route korunur. Geliştirici modunda 403 mesajı (FR-MOB-13) | — |
 
-Mobilde karşılığı yok: FR-ALR-02, FR-ALR-05, FR-ALR-08 (alarm denetimi fiyat değişiminde backend'de yapılır; başkasının alarmı mobilde seçilemez).
+Mobilde karşılığı yok: FR-ALR-02, FR-ALR-08 (alarm denetimi fiyat değişiminde backend'de yapılır, fiyat hedefe eşitse de tetiklenir; başkasının alarmı mobilde seçilemez).
 
 ## Bildirim (NTF)
 
@@ -270,11 +271,11 @@ Uygulama içi bildirimler, push yok. Ekranlar: 12 Bildirimler, AppBar'daki zil v
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
 | FR-NTF-01 | Bildirimler listelenir | 12 Bildirimler | Sayfalı, yeniden eskiye: tür simgesi, başlık, metin, zaman. Okunmamışlar kalın ve solda nokta. Boşta: "Bildiriminiz yok" | Herkes |
-| FR-NTF-02 | Bir bildirim okundu yapılır | 12 Bildirimler | Bildirime dokununca okundu yapılır ve türüne göre ilgili ekrana gidilir: fiyat alarmı → 18 Alarmlar, lig bitti → 9 Ligler, emir → 7 Emirlerim (öneri; bildirimde hedef kaydın id'si yok). Rozet yenilenir | Herkes |
+| FR-NTF-02 | Bir bildirim okundu yapılır | 12 Bildirimler | Bildirime dokununca okundu yapılır ve türüne göre ilgili ekrana gidilir: fiyat alarmı → 18 Alarmlar, lig bitti → 9 Ligler, emir → 7 Emirlerim (öneri; bildirimde hedef kaydın id'si yok). Cevap bildirimin son hâlidir; okunmuş bildirimde istek yine 200 döner. Rozet yenilenir | Herkes |
 | FR-NTF-03 | Bütün bildirimler okundu yapılır | 12 Bildirimler | AppBar'da "Tümünü okundu yap" (okunmamış varsa görünür). Başarıda liste ve rozet yenilenir | Herkes |
 | FR-NTF-04 | Okunmamış sayısı görülür | Bütün ekranlar | Zil ikonunda rozet: 0 ise gizli, 99'dan fazlaysa "99+". Yenileme FR-MOB-11 | Herkes |
-| FR-NTF-05 | Lig bitişi ve fiyat alarmı bildirim oluşturur | 12 Bildirimler | `LEAGUE_FINISHED` (kupa simgesi) ve `PRICE_ALERT` (zil simgesi) türleri Türkçe etiketiyle; başlık ve metin backend'den. Lig bildirimi ligden ayrılmamış her üyeye gelir, ayrılana gelmez; başlığı "Lig bitti", metni `<lig adı> ligi bitti. Kazanan: <görünen ad>`. Kayıt web Faz 7'den beri oluşuyor, okuma adresleri web Faz 8'de | Herkes |
-| FR-NTF-06 | Bekleyen emir gerçekleşince veya reddedilince bildirim | 12 Bildirimler | `ORDER_FILLED` (onay simgesi, yeşil) ve `ORDER_REJECTED` (uyarı simgesi, kırmızı). Hemen gerçekleşen emir bildirim üretmez, sonucu emir ekranında görünür | Herkes |
+| FR-NTF-05 | Lig bitişi ve fiyat alarmı bildirim oluşturur | 12 Bildirimler | `LEAGUE_FINISHED` (kupa simgesi) ve `PRICE_ALERT` (zil simgesi) türleri Türkçe etiketiyle. Başlık ve metin backend'den hazır gelir, mobil yeniden kurmaz. Örnek alarm: "Fiyat alarmı: BTC" / "BTC 2.500,00 TL hedefinize ulaştı. Şu anki fiyat: 2.501,20 TL". Lig bildirimi ligden ayrılmamış her üyeye gelir, ayrılana gelmez; başlığı "Lig bitti", metni `<lig adı> ligi bitti. Kazanan: <görünen ad>` | Herkes |
+| FR-NTF-06 | Bekleyen emir gerçekleşince veya reddedilince bildirim | 12 Bildirimler | `ORDER_FILLED` (onay simgesi, yeşil) ve `ORDER_REJECTED` (uyarı simgesi, kırmızı). Metin backend'den hazır gelir: "Emriniz gerçekleşti" / "THYAO: 10 adet alış, 100,50 TL fiyattan" · "Emriniz reddedildi" / "THYAO: 10 adet alış. <ret nedeni>". Hemen gerçekleşen veya hemen reddedilen emir bildirim üretmez, sonucu emir ekranında görünür. Lig bitince iptal edilen emir de ayrı bildirim üretmez | Herkes |
 
 Mobilde karşılığı yok: —
 
@@ -284,8 +285,8 @@ Admin ve Piyasa Yöneticisinin yayınladığı, herkesin gördüğü duyurular. 
 
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
-| FR-ANN-01 | Duyurular görülür | 3 Dashboard | Son 3 duyuru (`size=3`): başlık, metnin ilk iki satırı, yazar, yayın zamanı; düzenlendiyse "düzenlendi". Dokununca tam metin (alt sayfa). "Tümünü gör" sayfalı listeye gider (öneri). Boşta: "Henüz duyuru yok" | Herkes |
-| FR-ANN-02 | Duyuru yayınlanır | 16 → Duyurular | "Yeni duyuru" formu: başlık (3–100), metin (1–2.000, kalan karakter sayacı). Başarıda "Duyuru yayınlandı" ve liste yenilenir | `ANNOUNCEMENT_CREATE` |
+| FR-ANN-01 | Duyurular görülür | 3 Dashboard | Son 3 duyuru (`size=3`): başlık, metnin ilk iki satırı, yazar, yayın zamanı; düzenlendiyse "düzenlendi" (`updatedAt` null ise yazılmaz). Dokununca tam metin (alt sayfa), satır sonları korunur. "Tümünü gör" sayfalı listeye gider (öneri). Boşta: "Henüz duyuru yok" | Herkes |
+| FR-ANN-02 | Duyuru yayınlanır | 16 → Duyurular | "Yeni duyuru" formu: başlık (3–100, tek satır; satır sonu 400 alır), metin (1–2.000, çok satırlı, kalan karakter sayacı). Uzunluk ve sayaç `trim().length` ile hesaplanır (öneri): Flutter'ın `maxLength`'i emojileri tek karakter sayar, backend çoğunu iki veya daha fazla sayar. Başarıda "Duyuru yayınlandı" ve liste yenilenir | `ANNOUNCEMENT_CREATE` |
 | FR-ANN-03 | Duyuru düzenlenir | 16 → Duyurular | Satırda "Düzenle", aynı form dolu açılır. Yetkisi olan herkes düzenler, sadece yazar değil | `ANNOUNCEMENT_UPDATE` |
 | FR-ANN-04 | Duyuru silinir | 16 → Duyurular | Satırda "Sil", onay diyaloğu. 404'te (başkası silmiş) mesaj ve liste yenilenir | `ANNOUNCEMENT_DELETE` |
 | FR-ANN-05 | Yetkisi olmayan duyuru yönetemez | 16 | "Duyurular" sekmesi `ANNOUNCEMENT_*` kodlarından biri varsa görünür, butonlar kendi koduyla. Geliştirici modunda 403 mesajı (FR-MOB-13) | — |
@@ -298,7 +299,7 @@ Yöneticiler için özet istatistikler (M10). Ekran: 20 İstatistikler ve raporl
 
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
-| FR-RPT-01 | Özet rapor görülür | 20 Raporlar | Dört sayı kartı: kullanıcı sayısı, aktif lig sayısı, bugünkü işlem sayısı, bugünkü hacim (para biçimi). Çubuk grafik: bugün en çok işlem gören 5 varlık. Pasta grafik: bugünkü hacmin piyasalara dağılımı. Bugün işlem yoksa grafiklerin yerine "Bugün henüz işlem yok". Aşağı çekince yenilenir. Telefonda kartlar 2×2, tablette 4 yan yana (05) | `REPORT_READ` |
+| FR-RPT-01 | Özet rapor görülür | 20 Raporlar | Dört sayı kartı: "Aktif kullanıcı" (`userCount` sadece aktif hesaplardır), aktif lig sayısı, bugünkü işlem sayısı, bugünkü hacim (para biçimi). Çubuk grafik: bugün en çok işlem gören en fazla 5 varlık. Pasta grafik: bugünkü hacmin piyasalara dağılımı, bugün işlemi olmayan piyasa yer almaz. Bugün işlem yoksa (iki liste boş, hacim 0) grafiklerin yerine "Bugün henüz işlem yok". Aşağı çekince yenilenir. Telefonda kartlar 2×2, tablette 4 yan yana (05) | `REPORT_READ` |
 | FR-RPT-04 | Yetkisi olmayan raporu göremez | Menü | Menü'de "Raporlar" `REPORT_READ` yoksa görünmez, route korunur. Geliştirici modunda 403 mesajı (FR-MOB-13) | — |
 
 Mobilde karşılığı yok: FR-RPT-02, FR-RPT-03 (değerlerin hesaplama kuralları backend'dedir; mobil gelen değerleri gösterir, yeniden hesaplamaz).
@@ -424,11 +425,11 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 - **Amaç:** Bir varlığın fiyatını, grafiğini ve işlem kısayollarını göstermek.
 - **Kim görür:** Giriş yapmış herkes; butonlar kendi koduyla.
 - **Görünen:** Sembol, ad, piyasa (para birimi etiketi), sektör, güncel fiyat (büyük), piyasa açık/kapalı rozeti ve saatleri, fiyat grafiği (aralık seçici 60 / 240 / 1.000 kayıt), kullanıcının bu varlıktaki pozisyonu varsa adedi (öneri, portföyden).
-- **İşlemler:** Al, Sat (`ORDER_CREATE` → 6), İzleme listesine ekle (`WATCHLIST_MANAGE`, liste seçim alt sayfası), Alarm kur (`ALERT_MANAGE`, alarm formu).
-- **API:** `GET /instruments/{id}`, `GET /markets` (para birimi, saatler, `open`), `GET /instruments/{id}/prices?limit=`, `POST /watchlists/{id}/items`, `POST /watchlists`, `POST /alerts`.
+- **İşlemler:** Al, Sat (`ORDER_CREATE` → 6), İzleme listesine ekle (`WATCHLIST_MANAGE`, liste seçim alt sayfası), Alarm kur (`ALERT_MANAGE`, alarm formu; pasif varlıkta gösterilmez, öneri).
+- **API:** `GET /instruments/{id}`, `GET /markets` (para birimi, saatler, `open`), `GET /instruments/{id}/prices?limit=`, `GET /watchlists` (liste seçimi), `POST /watchlists/{id}/items`, `POST /watchlists`, `POST /alerts`.
 - **Yenileme:** Fiyat ve grafik ekran açıkken periyodik (FR-MOB-10).
 - **Hata:** 404 "Varlık bulunamadı" ve geri. Grafik boşsa "Henüz fiyat geçmişi yok".
-- **Gereksinimler:** FR-MKT-04, FR-MKT-05, FR-SIM-01, FR-WCH-01, FR-WCH-05, FR-ALR-01, FR-TRD-17, FR-MOB-10, NFR-MOB-01.
+- **Gereksinimler:** FR-MKT-04, FR-MKT-05, FR-SIM-01, FR-WCH-01, FR-WCH-05, FR-ALR-01, FR-ALR-05, FR-TRD-17, FR-MOB-10, NFR-MOB-01.
 
 ### 6. Emir ver
 
@@ -521,7 +522,7 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 - **Amaç:** Admin'in kullanıcıları listelemesi, eklemesi, rolünü ve aktifliğini değiştirmesi, silmesi.
 - **Kim görür:** `USER_READ`; ekle `USER_CREATE`, rol/aktiflik `USER_UPDATE`, sil `USER_DELETE`. Kendi satırında değiştirme ve silme yok.
 - **Görünen:** Arama kutusu, rol filtresi, sayfalı liste (ad, e-posta, rol, "Pasif" rozeti), FAB "Kullanıcı ekle". Detay: e-posta, ad, rol, durum, kayıt zamanı, işlem butonları.
-- **İşlemler:** Kullanıcı ekle formu (e-posta, şifre, ad, rol). Rolü değiştir (4 rolden seçim, onay). Pasifleştir / aktifleştir (onay). Sil (onay; 422'de "Pasifleştir" önerisi).
+- **İşlemler:** Kullanıcı ekle formu (e-posta, şifre, ad, rol). Rolü değiştir (4 rolden seçim, onay). Pasifleştir / aktifleştir (onay). Sil (onay; 422'de backend mesajı olduğu gibi).
 - **API:** `GET /admin/users?q=&role=&page=`, `GET /admin/users/{id}`, `POST /admin/users`, `PUT /admin/users/{id}/role`, `PUT /admin/users/{id}/active`, `DELETE /admin/users/{id}`.
 - **Boş:** "Aramanıza uyan kullanıcı yok".
 - **Tablet:** Liste solda, detay sağda.
@@ -531,8 +532,8 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 
 - **Amaç:** 4 sabit rolün yetki listesini düzenlemek (merkezi rol-yetki yönetimi).
 - **Kim görür:** `ROLE_MANAGE`.
-- **Görünen:** Rol listesi (Türkçe ad, yetki sayısı). Rol seçilince 22 yetki kodu, konuya göre gruplu onay kutuları (açıklama + kod). Admin rolünde `ROLE_MANAGE` kilitli. "Kaydet" (değişiklik varsa etkin).
-- **İşlemler:** Kaydet → "Yetkiler güncellendi"; kendi rolü değiştiyse menü hemen güncellenir. Kaydetmeden çıkışta uyarı (öneri). 422 (Admin'den `ROLE_MANAGE`) mesaj.
+- **Görünen:** Rol listesi (Türkçe ad, yetki sayısı). Rol seçilince 22 yetki kodu, konuya göre gruplu onay kutuları (açıklama + kod). Admin rolünde `ROLE_MANAGE` kilitli. "Kaydet" (değişiklik varsa etkin). Roller ekran açılınca yeniden okunur (öneri).
+- **İşlemler:** Kaydet → tam liste gider, "Yetkiler güncellendi"; kendi rolü değiştiyse menü hemen güncellenir. Kaydetmeden çıkışta uyarı (öneri). 422 (Admin'den `ROLE_MANAGE`) mesaj.
 - **API:** `GET /admin/roles`, `GET /admin/permissions`, `PUT /admin/roles/{id}/permissions`.
 - **Demo:** Yatırımcı rolünden `ORDER_CREATE` kaldırılır → Yatırımcı'nın emri 403 → menüsü güncellenir → kod geri eklenir (06 bölüm 9).
 - **Gereksinimler:** FR-ROLE-01, FR-ROLE-02, FR-ROLE-03, FR-ROLE-04, FR-ROLE-05, FR-ROLE-06, FR-MOB-06, INV-08.
@@ -553,9 +554,9 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 
 - **Amaç:** Takip edilen varlıkları adlandırılmış listelerde görmek.
 - **Kim görür:** `WATCHLIST_MANAGE`.
-- **Görünen:** Liste seçici, seçili listenin varlıkları (sembol, ad, güncel fiyat), "Yeni liste", liste menüsü (Yeniden adlandır, Sil).
+- **Görünen:** Liste seçici, seçili listenin varlıkları (sembol sırasıyla: sembol, ad, güncel fiyat, pasifse "Pasif" rozeti), "Yeni liste", liste menüsü (Yeniden adlandır, Sil).
 - **İşlemler:** Varlığa dokununca 5. Kaydırarak "Listeden çıkar" ve "Geri al" (öneri). Liste oluştur, adlandır, sil (onay).
-- **API:** `GET /watchlists`, `POST /watchlists`, `PUT /watchlists/{id}`, `DELETE /watchlists/{id}`, `DELETE /watchlists/{id}/items/{instrumentId}`.
+- **API:** `GET /watchlists`, `POST /watchlists`, `PUT /watchlists/{id}`, `DELETE /watchlists/{id}`, `DELETE /watchlists/{id}/items/{instrumentId}`, `POST /watchlists/{id}/items` ("Geri al").
 - **Boş:** "Henüz izleme listeniz yok" + "Liste oluştur"; boş listede "Bu listede varlık yok, Piyasalar'dan ekleyebilirsiniz".
 - **Gereksinimler:** FR-WCH-01, FR-WCH-02, FR-WCH-03, FR-WCH-04, FR-WCH-06, FR-WCH-08, INV-07.
 
@@ -581,7 +582,7 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 
 - **Amaç:** Yöneticiler için günlük özet.
 - **Kim görür:** `REPORT_READ`.
-- **Görünen:** Dört sayı kartı (kullanıcı sayısı, aktif lig, bugünkü işlem, bugünkü hacim), en çok işlem gören 5 varlık çubuk grafiği, piyasaya göre hacim pasta grafiği (M10). Telefonda kartlar 2×2, tablette 4 yan yana.
+- **Görünen:** Dört sayı kartı (aktif kullanıcı, aktif lig, bugünkü işlem, bugünkü hacim), en çok işlem gören en fazla 5 varlık çubuk grafiği, piyasaya göre hacim pasta grafiği (M10). Telefonda kartlar 2×2, tablette 4 yan yana.
 - **İşlemler:** Aşağı çekince yenilenir.
 - **API:** `GET /admin/reports`.
 - **Boş:** Bugün işlem yoksa grafiklerin yerine "Bugün henüz işlem yok".
