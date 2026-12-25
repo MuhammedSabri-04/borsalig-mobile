@@ -56,6 +56,10 @@ Bilinmeyen bir değer gelirse kod olduğu gibi gösterilir, uygulama çökmez (N
 
 **Onay diyaloğu:** Silme, iptal ve ligden ayrılma gibi geri alınamayan işlemler önce onay ister (06 bölüm 7).
 
+**Alt ekranlar (M30):** Form ve liste olan alt adımlar (Koduyla katıl, Alarm kur, Takip listesine ekle, Kullanıcı ekle, Varlık ekle, Duyuru yaz, Şifre değiştir) diyalog veya alt sayfa değil, geri tuşlu ayrı sayfadır. Liste `PLAN.md` "Alt ekranlar" tablosundadır.
+
+**Arayüz adı (M32):** Ekran 17 ve WCH satırlarındaki "İzleme listesi" kullanıcıya "Takip ettiklerim", "İzleme listesine ekle" butonu "Takip listesine ekle" olarak görünür.
+
 ## Kayıt, giriş ve kendi hesabı (AUTH)
 
 Kayıt, giriş, oturum ve kullanıcının kendi profili. Ekranlar: 1 Login, 2 Register, 13 Profil, açılış ekranı. Akışlar ve token kuralları [06](06-authentication-authorization.md) bölüm 2–3'te.
@@ -207,12 +211,12 @@ Arkadaşlar arası yatırım ligi: kurma, davet koduyla katılma, sıralama, bit
 
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
-| FR-LGE-01 | Yatırımcı lig kurar | 9 → 10 | Ligler'de "Lig oluştur" (FAB). Başarıda "Lig oluşturuldu" ve yeni ligin detayı (11) açılır; davet kodu kopyalanabilir hâlde üstte görünür (8 karakter; karışan 0, O, 1, I ve L kodda yoktur) | `LEAGUE_CREATE` |
+| FR-LGE-01 | Yatırımcı lig kurar | 9 → 10 | Ligler'in altında "Lig oluştur" butonu. Başarıda "Lig oluşturuldu" ve yeni ligin detayı (11) açılır; davet kodu kopyalanabilir hâlde üstte görünür (8 karakter; karışan 0, O, 1, I ve L kodda yoktur) | `LEAGUE_CREATE` |
 | FR-LGE-02 | Lig alanları doğrulanır | 10 Lig oluştur | Form: ad, başlangıç bakiyesi, başlangıç ve bitiş zamanı (tarih + saat seçici), izinli piyasalar (piyasa listesinden çoklu seçim, istekte kodlarıyla: `marketCodes`). Validasyon: ad 3–50 karakter, bakiye 1.000–10.000.000 ve en fazla 2 ondalık, bitiş başlangıçtan sonra ve en fazla 1 yıl sonra (1 yıl denetimi öneri: iki form alanı karşılaştırılır, cihaz saati gerekmez), en az bir piyasa. "Başlangıç gelecekte ve en geç 1 yıl içinde olmalı" kuralını mobil cihaz saatiyle denetlemez, backend'in 400'ü `startAt` veya `endAt` alanının altında gösterilir (M27). Seçilen zaman İstanbul saati olarak ofsetsiz gönderilir: `2026-12-25T10:00:00` (NFR-API-08). `Z` veya `+03:00` içeren zaman 400 alır; Dart'ta UTC `DateTime`'ın `toIso8601String()` çıktısı `Z` ile biter, kullanılmaz. Bilinmeyen piyasa 404, pasif piyasa 422 alır, mesaj gösterilir | `LEAGUE_CREATE` |
-| FR-LGE-03 | Davet koduyla lige katılınır | 9 Ligler | "Koduyla katıl" diyaloğu: davet kodu alanı. Baştaki ve sondaki boşluk atılır; küçük harfli kod da kabul edilir, dönüşümü backend yapar. Kod 8 karakterdir ama alana uzunluk sınırı konmaz, yoksa boşlukla yapıştırılan kod kesilir (öneri). Başarıda "Lige katıldınız", ligin detayı açılır, portföy listesi yenilenir (yeni lig portföyü) | `LEAGUE_JOIN` |
-| FR-LGE-04 | Geçersiz kodla katılım reddedilir | 9 Ligler | 404'te diyalogda "Bu davet koduyla bir lig bulunamadı" (backend mesajı) | `LEAGUE_JOIN` |
-| FR-LGE-05 | Başlamış veya bitmiş lige katılım reddedilir | 9 Ligler | 422 mesajı diyalogda | `LEAGUE_JOIN` |
-| FR-LGE-06 | Bir lige iki kez katılınmaz | 9 Ligler | 409 mesajı diyalogda ("Zaten bu ligin üyesisiniz") | `LEAGUE_JOIN` |
+| FR-LGE-03 | Davet koduyla lige katılınır | 9 Ligler | "Koduyla katıl" sayfası: davet kodu alanı. Baştaki ve sondaki boşluk atılır; küçük harfli kod da kabul edilir, dönüşümü backend yapar. Kod 8 karakterdir ama alana uzunluk sınırı konmaz, yoksa boşlukla yapıştırılan kod kesilir (öneri). Başarıda "Lige katıldınız", ligin detayı açılır, portföy listesi yenilenir (yeni lig portföyü) | `LEAGUE_JOIN` |
+| FR-LGE-04 | Geçersiz kodla katılım reddedilir | 9 Ligler | 404'te alanın altında "Bu davet koduyla bir lig bulunamadı" (backend mesajı) | `LEAGUE_JOIN` |
+| FR-LGE-05 | Başlamış veya bitmiş lige katılım reddedilir | 9 Ligler | 422 mesajı alanın altında | `LEAGUE_JOIN` |
+| FR-LGE-06 | Bir lige iki kez katılınmaz | 9 Ligler | 409 mesajı alanın altında ("Zaten bu ligin üyesisiniz") | `LEAGUE_JOIN` |
 | FR-LGE-07 | OWNER başlamadan ayarları düzenler | 11 → 10 | Detayda "Düzenle" → aynı form dolu açılır; başlangıç bakiyesi kilitli ve yanında "Değiştirilemez" yazar, istekte gönderilmez (öneri). Diğer alanların hepsi zorunludur, değişmeyen de gönderilir. Ligde olup sonradan pasifleşen piyasa formda "Pasif" etiketiyle seçili görünür ve kalabilir; yeni bir pasif piyasa eklenemez (422). Pasif piyasa Yatırımcı'ya `GET /markets`'te gelmediği için seçim listesi lig detayındaki `markets` ile birleştirilir. Başarıda "Lig güncellendi" ve detay yenilenir | `LEAGUE_CREATE`, OWNER, `PENDING` |
 | FR-LGE-08 | OWNER olmayan ve başlamış lig düzenlenemez | 11 Lig detayı | "Düzenle" sadece OWNER'a ve `PENDING` ligde görünür. Ekran açıkken lig başladıysa 422 mesajı, detay yenilenir | `LEAGUE_CREATE`, OWNER |
 | FR-LGE-09 | OWNER başlamadan üye çıkarır | 11 Lig detayı | Üye listesinde her üyenin yanında "Çıkar" (kendi satırında yok), onay diyaloğu ("X ligden çıkarılır, portföyü silinir"). Backend davet kodunu yeniler, eski kod 404 verir. Bu yüzden başarıda sadece üye listesi değil, bütün lig detayı yeniden okunur; yoksa ekranda eski kod kalır | `LEAGUE_CREATE`, OWNER, `PENDING` |
@@ -226,7 +230,7 @@ Arkadaşlar arası yatırım ligi: kurma, davet koduyla katılma, sıralama, bit
 | FR-LGE-20 | Yetkisi olmayan lig kuramaz ve katılamaz | 9 Ligler | "Lig oluştur" `LEAGUE_CREATE`, "Koduyla katıl" ve "Liglerim" `LEAGUE_JOIN` yoksa görünmez; İzleyici, Admin ve Piyasa Yöneticisi ligleri sadece görür (M8). Geliştirici modunda 403 mesajı (FR-MOB-13) | — |
 | FR-LGE-21 | OWNER başlamamış ligi siler | 11 Lig detayı | "Ligi sil" (menüde, kırmızı), onay diyaloğu ("Lig, bütün üyelikler ve lig portföyleri silinir. Bu işlem geri alınamaz"). Başarıda Ligler'e dönülür, listeler ve portföy listesi yenilenir | `LEAGUE_CREATE`, OWNER, `PENDING` |
 | FR-LGE-22 | Üye başlamamış ligden ayrılır | 11 Lig detayı | "Ligden ayrıl", onay diyaloğu ("Üyeliğiniz ve bu ligdeki portföyünüz silinir"). Başarıda Ligler'e dönülür, lig "Liglerim"den kalkar, portföy listesi yenilenir | `LEAGUE_JOIN`, üye, OWNER değil |
-| FR-LGE-23 | Üye süren ligden ayrılır | 11 Lig detayı | `ACTIVE` ligde onay diyaloğu: "Sıralamadan çıkarsınız, bekleyen emirleriniz iptal edilir ve tekrar katılamazsınız. Portföyünüz silinmez, okuyabilirsiniz." Başarıda lig, portföy ve emir listesi yenilenir: lig "Liglerim"de "Ayrıldınız" etiketiyle kalır, portföyü emir verilemez olarak görünür (FR-PRT-02), bekleyen emirleri "İptal edildi" olur. Yeniden katılmak isterse 422 alır (409 değil), mesaj katılma diyaloğunda | `LEAGUE_JOIN`, üye, OWNER değil, `leftAt` boş |
+| FR-LGE-23 | Üye süren ligden ayrılır | 11 Lig detayı | `ACTIVE` ligde onay diyaloğu: "Sıralamadan çıkarsınız, bekleyen emirleriniz iptal edilir ve tekrar katılamazsınız. Portföyünüz silinmez, okuyabilirsiniz." Başarıda lig, portföy ve emir listesi yenilenir: lig "Liglerim"de "Ayrıldınız" etiketiyle kalır, portföyü emir verilemez olarak görünür (FR-PRT-02), bekleyen emirleri "İptal edildi" olur. Yeniden katılmak isterse 422 alır (409 değil), mesaj katılma sayfasında | `LEAGUE_JOIN`, üye, OWNER değil, `leftAt` boş |
 | FR-LGE-24 | OWNER ve biten ligin üyesi ayrılamaz | 11 Lig detayı | "Ligden ayrıl" OWNER'a ve `FINISHED` ligde gösterilmez. OWNER'a `PENDING` ligde "Ligden ayrılmak için ligi silmelisiniz" bilgisi (öneri). İstek yine giderse 422 mesajı | `LEAGUE_JOIN` |
 | FR-LGE-25 | API'deki lig durumu saate göre | 8, 9, 11, 6 | Bütün ekranlarda durum etiketi (Başlamadı / Devam ediyor / Bitti) `status` veya `leagueStatus`'tan gelir; mobil durum hesaplamaz. Liste ve detay yenilendikçe etiket kendiliğinden değişir | `LEAGUE_READ` |
 
@@ -242,7 +246,7 @@ Kullanıcının takip ettiği varlıkları adlandırılmış listelerde toplamas
 | FR-WCH-02 | Listeler varlıklarıyla görülür | 17 İzleme listesi | Üstte liste seçici (sekme veya açılır liste), altta seçili listenin varlıkları sembole göre sıralı: sembol, ad, güncel fiyat, `active` false ise "Pasif" rozeti. Liste cevabı sayfasızdır. Varlığa dokununca 5 Varlık detayı. Ekran açılınca ve aşağı çekince yenilenir. Boşta: hiç liste yoksa "Henüz izleme listeniz yok" ve "Liste oluştur"; liste boşsa "Bu listede varlık yok, Piyasalar'dan ekleyebilirsiniz" | `WATCHLIST_MANAGE` |
 | FR-WCH-03 | Listenin adı değişir | 17 İzleme listesi | Liste menüsünde "Yeniden adlandır", FR-WCH-01 ile aynı diyalog ve kurallar | `WATCHLIST_MANAGE` |
 | FR-WCH-04 | Liste silinir | 17 İzleme listesi | Liste menüsünde "Sil", onay diyaloğu ("Liste ve içindeki varlıklar listeden kalkar, varlıklar etkilenmez") | `WATCHLIST_MANAGE` |
-| FR-WCH-05 | Listeye varlık eklenir | 5 Varlık detayı | "İzleme listesine ekle" → alt sayfada listeler ve "Yeni liste". Seçince "THYAO, Favoriler listesine eklendi"; cevap listenin son hâlidir. Pasif varlık da eklenebilir (S15). 409 mesajı ("Bu varlık listede zaten var") | `WATCHLIST_MANAGE` |
+| FR-WCH-05 | Listeye varlık eklenir | 5 Varlık detayı | "İzleme listesine ekle" → ayrı sayfada listeler ve "Yeni liste". Seçince "THYAO, Favoriler listesine eklendi"; cevap listenin son hâlidir. Pasif varlık da eklenebilir (S15). 409 mesajı ("Bu varlık listede zaten var") | `WATCHLIST_MANAGE` |
 | FR-WCH-06 | Listeden varlık çıkarılır | 17 İzleme listesi | Satırı kaydırınca veya satır menüsünde "Listeden çıkar"; onay yok, SnackBar'da "Geri al" (öneri: geri al, varlığı yeniden ekler) | `WATCHLIST_MANAGE` |
 | FR-WCH-08 | Yetkisi olmayan izleme listesi kullanamaz | Menü, 5 | Menü'de "İzleme listesi" ve varlık detayındaki buton `WATCHLIST_MANAGE` yoksa görünmez, route korunur. Geliştirici modunda 403 mesajı (FR-MOB-13) | — |
 
@@ -254,7 +258,7 @@ Bir varlık için hedef fiyat; fiyat hedefe ulaşınca bir kez bildirim. Düzenl
 
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
-| FR-ALR-01 | Fiyat alarmı kurulur | 5 → alarm formu | "Alarm kur" alt sayfası: varlık ve güncel fiyatı (bilgi), koşul (Fiyat üstüne çıkınca / altına inince), hedef fiyat. Validasyon: hedef en az 0,0001, en fazla 10 tam ve 4 ondalık hane. Varlığın `active` değeri false ise "Alarm kur" gösterilmez (öneri). Varlık veya piyasası pasifse 422 "Bu varlık pasif, alarm kurulamaz" (S15); pasif piyasanın varlığında `active` true olabildiği için bu mesaj her durumda gösterilir. Başarıda "Alarm kuruldu" | `ALERT_MANAGE` |
+| FR-ALR-01 | Fiyat alarmı kurulur | 5 → alarm formu | "Alarm kur" sayfası: varlık ve güncel fiyatı (bilgi), koşul (Fiyat üstüne çıkınca / altına inince), hedef fiyat. Validasyon: hedef en az 0,0001, en fazla 10 tam ve 4 ondalık hane. Varlığın `active` değeri false ise "Alarm kur" gösterilmez (öneri). Varlık veya piyasası pasifse 422 "Bu varlık pasif, alarm kurulamaz" (S15); pasif piyasanın varlığında `active` true olabildiği için bu mesaj her durumda gösterilir. Başarıda "Alarm kuruldu" | `ALERT_MANAGE` |
 | FR-ALR-03 | Tetiklenen alarm bildirim oluşturur ve pasifleşir | 18, 12 | Tetiklenen alarm listede "Tetiklendi" rozeti ve tetiklenme zamanıyla, soluk görünür. Bildirim Bildirimler'de ve rozette (FR-NTF-05) | `ALERT_MANAGE` |
 | FR-ALR-04 | Alarm bir kez tetiklenir | 18 Fiyat alarmları | Tetiklenmiş alarmda "Yeniden etkinleştir" ve "Düzenle" yoktur (M25); kullanıcı silip yenisini kurar | `ALERT_MANAGE` |
 | FR-ALR-05 | Kurulduğu anda koşulu sağlanan alarm ilk fiyat denetiminde tetiklenir | 5 → alarm formu | Alarm hemen değil, fiyatın sonraki değişiminde tetiklenir. Formda kısa not (öneri): "Alarm, fiyat bir sonraki değiştiğinde denetlenir". Piyasa kapalıysa (`open` false) ek olarak "Piyasa kapalı, alarm genelde açılışı bekler". Mobil koşulun o anda sağlanıp sağlanmadığını hesaplamaz | `ALERT_MANAGE` |
@@ -272,7 +276,7 @@ Uygulama içi bildirimler, push yok. Ekranlar: 12 Bildirimler, AppBar'daki zil v
 |---|---|---|---|---|
 | FR-NTF-01 | Bildirimler listelenir | 12 Bildirimler | Sayfalı, yeniden eskiye: tür simgesi, başlık, metin, zaman. Okunmamışlar kalın ve solda nokta. Boşta: "Bildiriminiz yok" | Herkes |
 | FR-NTF-02 | Bir bildirim okundu yapılır | 12 Bildirimler | Bildirime dokununca okundu yapılır ve türüne göre ilgili ekrana gidilir: fiyat alarmı → 18 Alarmlar, lig bitti → 9 Ligler, emir → 7 Emirlerim (öneri; bildirimde hedef kaydın id'si yok). Cevap bildirimin son hâlidir; okunmuş bildirimde istek yine 200 döner. Rozet yenilenir | Herkes |
-| FR-NTF-03 | Bütün bildirimler okundu yapılır | 12 Bildirimler | AppBar'da "Tümünü okundu yap" (okunmamış varsa görünür). Başarıda liste ve rozet yenilenir | Herkes |
+| FR-NTF-03 | Bütün bildirimler okundu yapılır | 12 Bildirimler | Listenin üstünde "Tümünü okundu yap" (okunmamış varsa görünür). Başarıda liste ve rozet yenilenir | Herkes |
 | FR-NTF-04 | Okunmamış sayısı görülür | Bütün ekranlar | Zil ikonunda rozet: 0 ise gizli, 99'dan fazlaysa "99+". Yenileme FR-MOB-11 | Herkes |
 | FR-NTF-05 | Lig bitişi ve fiyat alarmı bildirim oluşturur | 12 Bildirimler | `LEAGUE_FINISHED` (kupa simgesi) ve `PRICE_ALERT` (zil simgesi) türleri Türkçe etiketiyle. Başlık ve metin backend'den hazır gelir, mobil yeniden kurmaz. Örnek alarm: "Fiyat alarmı: BTC" / "BTC 2.500,00 TL hedefinize ulaştı. Şu anki fiyat: 2.501,20 TL". Lig bildirimi ligden ayrılmamış her üyeye gelir, ayrılana gelmez; başlığı "Lig bitti", metni `<lig adı> ligi bitti. Kazanan: <görünen ad>` | Herkes |
 | FR-NTF-06 | Bekleyen emir gerçekleşince veya reddedilince bildirim | 12 Bildirimler | `ORDER_FILLED` (onay simgesi, yeşil) ve `ORDER_REJECTED` (uyarı simgesi, kırmızı). Metin backend'den hazır gelir: "Emriniz gerçekleşti" / "THYAO: 10 adet alış, 100,50 TL fiyattan" · "Emriniz reddedildi" / "THYAO: 10 adet alış. <ret nedeni>". Hemen gerçekleşen veya hemen reddedilen emir bildirim üretmez, sonucu emir ekranında görünür. Lig bitince iptal edilen emir de ayrı bildirim üretmez | Herkes |
@@ -285,7 +289,7 @@ Admin ve Piyasa Yöneticisinin yayınladığı, herkesin gördüğü duyurular. 
 
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
-| FR-ANN-01 | Duyurular görülür | 3 Dashboard | Son 3 duyuru (`size=3`): başlık, metnin ilk iki satırı, yazar, yayın zamanı; düzenlendiyse "düzenlendi" (`updatedAt` null ise yazılmaz). Dokununca tam metin (alt sayfa), satır sonları korunur. "Tümünü gör" sayfalı listeye gider (öneri). Boşta: "Henüz duyuru yok" | Herkes |
+| FR-ANN-01 | Duyurular görülür | 3 Dashboard | Son 3 duyuru (`size=3`): başlık, metnin ilk iki satırı, yazar, yayın zamanı; düzenlendiyse "düzenlendi" (`updatedAt` null ise yazılmaz). Dokununca tam metin (duyuru detayı sayfası), satır sonları korunur. "Tümünü gör" sayfalı Duyurular listesine gider. Boşta: "Henüz duyuru yok" | Herkes |
 | FR-ANN-02 | Duyuru yayınlanır | 16 → Duyurular | "Yeni duyuru" formu: başlık (3–100, tek satır; satır sonu 400 alır), metin (1–2.000, çok satırlı, kalan karakter sayacı). Uzunluk ve sayaç `trim().length` ile hesaplanır (öneri): Flutter'ın `maxLength`'i emojileri tek karakter sayar, backend çoğunu iki veya daha fazla sayar. Başarıda "Duyuru yayınlandı" ve liste yenilenir | `ANNOUNCEMENT_CREATE` |
 | FR-ANN-03 | Duyuru düzenlenir | 16 → Duyurular | Satırda "Düzenle", aynı form dolu açılır. Yetkisi olan herkes düzenler, sadece yazar değil | `ANNOUNCEMENT_UPDATE` |
 | FR-ANN-04 | Duyuru silinir | 16 → Duyurular | Satırda "Sil", onay diyaloğu. 404'te (başkası silmiş) mesaj ve liste yenilenir | `ANNOUNCEMENT_DELETE` |
@@ -326,6 +330,8 @@ Bu gereksinimler sadece mobildedir, web `requirements.md`'de karşılıkları yo
 | FR-MOB-12 | Ayarlar cihazda | 19 Ayarlar | Tema (açık / koyu / sistem) ve fiyat yenileme aralığı (3 / 5 sn) seçilir, `shared_preferences`'ta saklanır, uygulama yeniden açılınca korunur ve çıkışta silinmez. Ayarlar ekranında uygulama sürümü ve API adresi (bilgi) görünür (öneri) | M4 |
 | FR-MOB-13 | Geliştirici modu | 19 Ayarlar | Sadece debug derlemede Ayarlar'da "Geliştirici modu: gizli butonları göster" anahtarı vardır; release derlemede yoktur. Açıkken yetki kodu eksik butonlar ve menü öğeleri "geliştirici" işaretiyle görünür, route koruması yetki kodunu atlar; ek koşullar (OWNER, durum) uygulanmaya devam eder. Bu yolla gönderilen yetkisiz istek backend'den 403 alır ve mesajı görünür | M11, INV-08, 06 bölüm 7 |
 | FR-MOB-14 | Sayfalı listeler sonsuz kaydırmayla yüklenir | 7, 9, 12, 14, 18, 4, 3 (duyurular) | İlk sayfa 20 kayıt. Liste sonuna gelince sonraki sayfa istenir, yüklenirken altta gösterge; son sayfadan sonra istek atılmaz. Aşağı çekince ilk sayfadan yenilenir. Sonraki sayfa hatası listeyi silmez, altta "Tekrar dene" | NFR-API-04, B9 |
+| FR-MOB-15 | Fiyatın yönü son yenilemeye göre gösterilir | 4 | Yenilemede fiyatı bir öncekinden yüksek gelen varlığın fiyatı yeşil ve yukarı oklu, düşük gelenin kırmızı ve aşağı oklu olur; değişmeyen nötr kalır. İlk yüklemede ok yoktur. Sadece ekrandaki iki değer karşılaştırılır, yüzde hesaplanmaz ve günlük değişim gibi sunulmaz | FR-MOB-10, M33 |
+| FR-MOB-16 | Girişten ana sayfaya geçiş | 1, 2 → 3 | Giriş veya kayıt başarılı olunca kullanıcının çubuğu ekranı kaplar, "Hoş geldin, <görünen ad>" yazar, sonra ana sayfadaki sıra satırına oturur; devam eden ligi yoksa kişisel portföy bölümüne (öneri). Geçiş 2,5 saniyeyi aşmaz ve ana sayfanın istekleri geçiş sürerken başlar. İstek başarısızsa geçiş oynamaz, form hatası görünür. Cihazda animasyonlar kapalıysa doğrudan ana sayfa açılır | M33, FR-AUTH-01, FR-AUTH-05 |
 
 ### Fonksiyonel olmayan (NFR-MOB)
 
@@ -341,6 +347,7 @@ Bu gereksinimler sadece mobildedir, web `requirements.md`'de karşılıkları yo
 | NFR-MOB-08 | Statik analiz temiz | — | `flutter analyze` "No issues found" verir (`flutter_lints` kuralları); her görev sonunda çalıştırılır | CLAUDE.md "Oturum akışı" |
 | NFR-MOB-09 | Test adlarında gereksinim numarası | — | `test/` altındaki her test adı bir gereksinim numarasıyla başlar (`FR-…`, `NFR-…`, `FR-MOB-…`, `INV-…`); `AC` numarası kullanılmaz. Bütün testler `flutter test` ile geçer | M12, AGENTS PDD kuralı 4 |
 | NFR-MOB-10 | Kodun prompt'a izlenebilmesi | — | `lib/` ve `test/` altındaki her Dart dosyasının ilk satırı üreten prompt'u yazar: `// P-5.2 – Piyasalar ekranı`. Her ekran 08'de en az bir gereksinim satırında görünür | AGENTS PDD kuralı 3, 5 |
+| NFR-MOB-11 | Tek yükleme göstergesi | Bütün ekranlar | Buton, açılış ve aşağı çekince yenileme aynı göstergeyi (sırası değişen üç çubuk) kullanır; Flutter'ın yuvarlak göstergesi kullanılmaz. Yanında ne yapıldığı yazar ("Giriş yapılıyor", "Fiyatlar yenileniyor"). Listelerin ilk yüklemesinde gri iskelet satırlar görünür. Cihazda animasyonlar kapalıysa gösterge hareketsizdir, metin kalır | M33, NFR-MOB-02 |
 
 ## Invariant'lar
 
@@ -359,14 +366,14 @@ Invariant'lar (web `requirements.md` INV-01…08) her zaman doğru olması gerek
 
 ## Ekranlar ve gereksinimler
 
-Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda özetler: amaç, kim görür, ekranda ne var, hangi işlemler yapılır, hangi API'ler çağrılır, yenileme, boş ve hata durumları, gezinme ve ilgili gereksinim numaraları. 08 (izlenebilirlik) bu listeyi kullanır. Görsel düzen (renk, boşluk, kırılım noktaları) 05'tedir; davranışın kesin hâli yukarıdaki modül tablolarındadır.
+Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başına yeniden kurulabilecek ayrıntıda özetler: amaç, kim görür, ekranda ne var, hangi işlemler yapılır, hangi API'ler çağrılır, yenileme, boş ve hata durumları, gezinme ve ilgili gereksinim numaraları. 08 (izlenebilirlik) bu listeyi kullanır. Görsel düzen (renk, boşluk, kırılım noktaları) 05'tedir; davranışın kesin hâli yukarıdaki modül tablolarındadır.
 
-**Uygulama iskeleti:** Açılış ekranı → (girişsiz) Login / Register veya (girişli) ana kabuk. Ana kabukta alt menü (Ana sayfa, Piyasalar, Portföy, Ligler, Menü; yetki koduna göre, 06 bölüm 6), her ekranın AppBar'ında bildirim zili ve okunmamış rozeti (FR-MOB-11). Tablette (≥ 600 dp) alt menü yerine yan menü (NFR-MOB-01). Menü sayfası: İşlemler (Emirlerim, İzleme listesi, Fiyat alarmları), Yönetim (Kullanıcılar, Roller ve yetkiler, Piyasa yönetimi, Raporlar), Hesap (Profil, Ayarlar). Her veri ekranı Loading / Error / Empty durumlarını gösterir (NFR-MOB-02).
+**Uygulama iskeleti:** Açılış ekranı → (girişsiz) Login / Register veya (girişli) ana kabuk. Ana kabukta alt menü (Ana sayfa, Piyasalar, Portföy, Ligler, Menü; yetki koduna göre, 06 bölüm 6), her ekranın AppBar'ında bildirim zili ve okunmamış rozeti (FR-MOB-11); form sayfalarında zil yoktur. Ana sayfa, Piyasalar, Portföy ve Takip ettiklerim'de zilin yanında Fiyat alarmları kısayolu (`ALERT_MANAGE`), Piyasalar'da ayrıca Takip ettiklerim kısayolu (`WATCHLIST_MANAGE`) bulunur. Tablette (≥ 600 dp) alt menü yerine yan menü (NFR-MOB-01). Menü sayfası: İşlemler (Emirlerim, Takip ettiklerim, Fiyat alarmları), Yönetim (Kullanıcılar, Roller ve yetkiler, Piyasa yönetimi, Raporlar), Hesap (Profil, Ayarlar). Her veri ekranı Loading / Error / Empty durumlarını gösterir (NFR-MOB-02).
 
 ### Açılış ekranı (numarasız)
 
 - **Amaç:** Token'ı okuyup otomatik giriş yapmak, sunucu uyanırken kullanıcıyı bilgilendirmek.
-- **Görünen:** Uygulama adı ve logosu, yükleme göstergesi, "Sunucuya bağlanılıyor…"; 10 saniye sonra "Sunucu uyanıyor, bu 1–2 dakika sürebilir". Hata hâlinde "Sunucuya ulaşılamadı", "Tekrar dene" ve "Çıkış yap".
+- **Görünen:** Uygulama adı, sırası değişen lig çubukları, yükleme göstergesi (NFR-MOB-11), "Sunucuya bağlanılıyor…"; 10 saniye sonra "Sunucu uyanıyor, bu 1–2 dakika sürebilir". Hata hâlinde "Sunucuya ulaşılamadı", "Tekrar dene" ve "Çıkış yap".
 - **API:** `GET /users/me` (sadece token varsa, 150 sn zaman aşımı).
 - **Gezinme:** 200 → Dashboard; token yok veya 401 → Login.
 - **Gereksinimler:** FR-AUTH-12, FR-MOB-01, FR-MOB-02, FR-MOB-03, FR-MOB-04, NFR-MOB-03.
@@ -375,12 +382,12 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 
 - **Amaç:** Kayıtlı kullanıcının e-posta ve şifreyle girişi.
 - **Kim görür:** Girişsiz kullanıcı. Girişli kullanıcı bu route'a gelirse Dashboard'a yönlenir.
-- **Görünen:** Uygulama adı, e-posta alanı (e-posta klavyesi), şifre alanı (göster/gizle), "Giriş yap" butonu, "Hesabın yok mu? Kayıt ol" bağlantısı. Form altında hata alanı.
-- **İşlemler:** Giriş yap → başarıda token saklanır, kullanıcı ve yetkiler bellekte, Dashboard açılır. 401 (yanlış bilgi veya pasif hesap) formun altında backend mesajı; şifre temizlenir, e-posta kalır. 10 sn'de cevap gelmezse "Sunucu uyanıyor" metni. Ağ hatasında "Sunucuya ulaşılamadı" ve "Tekrar dene".
+- **Görünen:** Üstte sırası değişen lig çubukları (kullanıcınınki "Sen" etiketli, süs amaçlı) ve uygulama adı, altta e-posta alanı (e-posta klavyesi), şifre alanı (göster/gizle), "Giriş yap" butonu, "Hesabın yok mu? Kayıt ol" bağlantısı. Form altında hata alanı.
+- **İşlemler:** Giriş yap → istek sürerken alanlar kilitli, butonda yükleme göstergesi ve "Giriş yapılıyor". Başarıda token saklanır, kullanıcı ve yetkiler bellekte, geçiş animasyonuyla (FR-MOB-16) Dashboard açılır. 401 (yanlış bilgi veya pasif hesap) formun altında backend mesajı; şifre temizlenir, e-posta kalır. 10 sn'de cevap gelmezse "Sunucu uyanıyor" metni. Ağ hatasında "Sunucuya ulaşılamadı" ve "Tekrar dene".
 - **Validasyon:** E-posta boş olamaz ve biçimi geçerli olmalı, şifre boş olamaz.
 - **API:** `POST /auth/login`.
 - **Gezinme:** → Register, → Dashboard. Oturum düşünce (FR-MOB-04) buraya gelinir, SnackBar'da sebep görünür.
-- **Gereksinimler:** FR-AUTH-05, FR-AUTH-06, FR-AUTH-07, FR-AUTH-11, FR-MOB-01, FR-MOB-03, FR-MOB-04, FR-MOB-08, NFR-MOB-04.
+- **Gereksinimler:** FR-AUTH-05, FR-AUTH-06, FR-AUTH-07, FR-AUTH-11, FR-MOB-01, FR-MOB-03, FR-MOB-04, FR-MOB-08, FR-MOB-16, NFR-MOB-04, NFR-MOB-11.
 
 ### 2. Register
 
@@ -396,17 +403,19 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 ### 3. Dashboard (Ana sayfa)
 
 - **Amaç:** Giriş sonrası özet; kullanıcının rolüne (yetki koduna) göre farklı bölümler.
+- **Düzen (M31):** Üst çubuk ve alt menü sabit, içerik aşağı kayar. Yatırımcı'da sıra: lig sırası, kişisel portföy, takip ettikleri, diğer ligleri, piyasalar, duyurular. `REPORT_READ` olanda en üstte bugünkü işlem ve hacim, altında yönetim kısayolları.
 - **Kim görür:** Giriş yapmış herkes. Bölümler koda göre:
   - `PORTFOLIO_READ`: kişisel portföy özeti kartı (toplam varlık, kâr/zarar renkli, kullanılabilir nakit) ve "Portföye git".
-  - `LEAGUE_READ`: liglerim özeti (devam eden en fazla 3 ligde kullanıcının sırası, sayı öneri; `LEAGUE_JOIN` yoksa son ligler) ve "Liglere git".
+  - `LEAGUE_READ`: devam eden en fazla 3 ligde kullanıcının sırası (sayı öneri; `LEAGUE_JOIN` yoksa son ligler). Listedeki ilk lig (öneri) en üstte, kullanıcının satırı ve sıralamadaki bir üst, bir alt komşusuyla; diğerleri "Diğer liglerin" bölümünde ad ve sırayla, "Liglere git" bağlantısıyla.
+  - `WATCHLIST_MANAGE`: takip ettikleri, ilk listenin (öneri) en fazla 4 varlığı (sembol, ad, güncel fiyat) ve "Listeyi aç" (→ 17). Liste yoksa veya boşsa "Takip listesi oluştur" bağlantısı.
   - `REPORT_READ`: bugünkü işlem sayısı ve hacim mini kartı, "Raporlara git".
   - Ekran 16'nın kodlarından biri: "Piyasa yönetimi" kısayolu.
   - `USER_READ` / `ROLE_MANAGE`: "Kullanıcılar" / "Roller" kısayolları.
   - Herkes: son 3 duyuru, piyasaların açık/kapalı durumu.
-- **İşlemler:** Duyuruya dokununca tam metin; "Tümünü gör" (öneri). Kartlardan ilgili ekrana geçiş. Aşağı çekince bütün bölümler yenilenir.
-- **API:** `GET /portfolios` ve kişisel portföy için `GET /portfolios/{id}` (kâr/zarar ve kullanılabilir nakit sadece detayda), `GET /leagues?scope=mine` veya `scope=all`, devam eden en fazla 3 lig için `GET /leagues/{id}/ranking` (sıra lig listesinde gelmez), `GET /admin/reports`, `GET /announcements?size=3`, `GET /markets` (her biri yetkisi varsa).
+- **İşlemler:** Duyuruya dokununca duyuru detayı; "Tümünü gör" → Duyurular (sayfalı, yeniden eskiye). Bölümlerden ilgili ekrana geçiş. Aşağı çekince bütün bölümler yenilenir.
+- **API:** `GET /portfolios` ve kişisel portföy için `GET /portfolios/{id}` (kâr/zarar ve kullanılabilir nakit sadece detayda), `GET /leagues?scope=mine` veya `scope=all`, devam eden en fazla 3 lig için `GET /leagues/{id}/ranking` (sıra lig listesinde gelmez), `GET /admin/reports`, `GET /watchlists`, `GET /announcements?size=3`, `GET /markets` (her biri yetkisi varsa). Duyurular listesinde `GET /announcements?page=`; duyuru detayı listedeki kayıttan açılır, ayrı istek yoktur.
 - **Durumlar:** Her bölüm kendi Loading / Error'unu gösterir, biri hata verince diğerleri çalışır (öneri). Duyuru yoksa "Henüz duyuru yok".
-- **Gereksinimler:** FR-ANN-01, FR-PRT-02, FR-PRT-03, FR-LGE-10, FR-LGE-12, FR-RPT-01, FR-MKT-01, FR-MOB-09, FR-MOB-11, NFR-MOB-01, NFR-MOB-02. Ayrıntılı düzen 05'te (Faz 6).
+- **Gereksinimler:** FR-ANN-01, FR-PRT-02, FR-PRT-03, FR-LGE-10, FR-LGE-12, FR-RPT-01, FR-MKT-01, FR-WCH-02, FR-MOB-09, FR-MOB-11, FR-MOB-16, NFR-MOB-01, NFR-MOB-02. Ayrıntılı düzen 05'te (Faz 6).
 
 ### 4. Piyasalar
 
@@ -415,17 +424,17 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 - **Görünen:** Arama kutusu, piyasa çipleri (Tümü, BIST, NASDAQ, CRYPTO, FX; her biri açık/kapalı noktasıyla), sektör filtresi, sayfalı varlık listesi (sembol, ad, piyasa kodu, güncel fiyat). Seçili piyasanın işlem saatleri ve "Açık"/"Kapalı" rozeti.
 - **İşlemler:** Arama (yazmayı bırakınca), filtreleme, varlığa dokunma → 5. Satırda hızlı Al (`ORDER_CREATE`, öneri: sadece detayda olabilir).
 - **API:** `GET /markets`, `GET /sectors`, `GET /instruments?market=<kod>&sector=<id>&q=&page=0&size=20`.
-- **Yenileme:** Fiyatlar ayardaki aralıkla (3/5 sn), ekran açıkken (FR-MOB-10). Sonsuz kaydırma (FR-MOB-14).
+- **Yenileme:** Fiyatlar ayardaki aralıkla (3/5 sn), ekran açıkken (FR-MOB-10); değişen fiyatın yönü okla (FR-MOB-15). Sonsuz kaydırma (FR-MOB-14).
 - **Boş:** "Aramanıza uyan varlık yok" + "Filtreleri temizle".
 - **Tablet:** Liste solda, seçilen varlığın detayı sağda.
-- **Gereksinimler:** FR-MKT-01, FR-MKT-02, FR-MKT-03, FR-SIM-01, FR-TRD-17, FR-MOB-10, FR-MOB-14, NFR-MOB-01.
+- **Gereksinimler:** FR-MKT-01, FR-MKT-02, FR-MKT-03, FR-SIM-01, FR-TRD-17, FR-MOB-10, FR-MOB-14, FR-MOB-15, NFR-MOB-01.
 
 ### 5. Varlık detayı
 
 - **Amaç:** Bir varlığın fiyatını, grafiğini ve işlem kısayollarını göstermek.
 - **Kim görür:** Giriş yapmış herkes; butonlar kendi koduyla.
 - **Görünen:** Sembol, ad, piyasa (para birimi etiketi), sektör, güncel fiyat (büyük), piyasa açık/kapalı rozeti ve saatleri, fiyat grafiği (aralık seçici 60 / 240 / 1.000 kayıt), kullanıcının bu varlıktaki pozisyonu varsa adedi (öneri, portföyden).
-- **İşlemler:** Al, Sat (`ORDER_CREATE` → 6), İzleme listesine ekle (`WATCHLIST_MANAGE`, liste seçim alt sayfası), Alarm kur (`ALERT_MANAGE`, alarm formu; pasif varlıkta gösterilmez, öneri).
+- **İşlemler:** Al, Sat (`ORDER_CREATE` → 6), İzleme listesine ekle (`WATCHLIST_MANAGE`, liste seçim sayfası; varlığın zaten bulunduğu liste seçilemez), Alarm kur (`ALERT_MANAGE`, alarm sayfası; pasif varlıkta gösterilmez, öneri).
 - **API:** `GET /instruments/{id}`, `GET /markets` (para birimi, saatler, `open`), `GET /instruments/{id}/prices?limit=`, `GET /watchlists` (liste seçimi), `POST /watchlists/{id}/items`, `POST /watchlists`, `POST /alerts`.
 - **Yenileme:** Fiyat ve grafik ekran açıkken periyodik (FR-MOB-10).
 - **Hata:** 404 "Varlık bulunamadı" ve geri. Grafik boşsa "Henüz fiyat geçmişi yok".
@@ -436,7 +445,7 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 - **Amaç:** Seçilen varlık için alım veya satım emri vermek.
 - **Kim görür:** `ORDER_CREATE` (route korumalı).
 - **Görünen:** Varlık özeti (sembol, güncel fiyat, açık/kapalı rozeti), piyasa kapalıysa kuyruk uyarısı (emir açılış fiyatından gerçekleşir), yön seçici (Alım / Satım), portföy seçici (sadece emir verilebilir portföyler), adet alanı, "≈ adet × son fiyat (komisyon hariç)", alımda kullanılabilir nakit, satımda kullanılabilir adet ("Tümünü sat", öneri), piyasanın komisyon oranı (bilgi, öneri), "Emri gönder".
-- **İşlemler ve sonuçlar:** 200'de `status`'a bakılır: `FILLED` → "Emir gerçekleşti" (adet, fiyat, komisyon cevaptan). `PENDING` → "Emriniz kuyruğa alındı". 422 → ret nedeni ve "Emirlerim'de gör". 400 alan altında. 404 backend'in mesajı ("Varlık bulunamadı" veya "Portföy bulunamadı"). 409 backend'in "tekrar deneyin" mesajı, emir kendiliğinden yeniden gönderilmez. Başarıdan sonra portföy ve emir listesi yenilenir.
+- **İşlemler ve sonuçlar:** 200'de `status`'a bakılır: `FILLED` → Emir sonucu sayfası: "Emir gerçekleşti" (adet, fiyat, komisyon, zaman cevaptan), "Portföye git" ve "Emirlerim". `PENDING` → "Emriniz kuyruğa alındı". 422 → ret nedeni ve "Emirlerim'de gör". 400 alan altında. 404 backend'in mesajı ("Varlık bulunamadı" veya "Portföy bulunamadı"). 409 backend'in "tekrar deneyin" mesajı, emir kendiliğinden yeniden gönderilmez. Başarıdan sonra portföy ve emir listesi yenilenir.
 - **Validasyon:** Adet tam sayı ve ≥ 1; satımda ≤ kullanılabilir adet. Alımda bakiye kontrolü yok (M24).
 - **API:** `GET /portfolios`, `GET /portfolios/{id}`, `GET /instruments/{id}`, `GET /markets` (`open`, `commissionRate`), `POST /orders` (gövde TRD bölümünde).
 - **Gereksinimler:** FR-TRD-01, FR-TRD-02, FR-TRD-03, FR-TRD-05, FR-TRD-07, FR-TRD-08, FR-TRD-09, FR-TRD-10, FR-TRD-11, FR-TRD-12, FR-TRD-13, FR-TRD-14, FR-TRD-15, FR-TRD-17, FR-TRD-25, FR-TRD-26, FR-TRD-29, FR-MKT-07, FR-SIM-01, FR-PRT-02, FR-PRT-05, FR-LGE-18, FR-LGE-25, FR-MOB-08, FR-MOB-13.
@@ -469,8 +478,8 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 
 - **Amaç:** Kullanıcının liglerini ve bütün ligleri listelemek, lig kurmak, koduyla katılmak.
 - **Kim görür:** `LEAGUE_READ`. "Liglerim" sekmesi, "Koduyla katıl" `LEAGUE_JOIN`; "Lig oluştur" `LEAGUE_CREATE`.
-- **Görünen:** Sekmeler "Liglerim" / "Tüm ligler". Lig kartı: ad, durum etiketi, başlangıç–bitiş, başlangıç bakiyesi, üye sayısı, "Ayrıldınız" etiketi. FAB "Lig oluştur", AppBar'da "Koduyla katıl".
-- **İşlemler:** Lige dokununca 11. Koduyla katıl diyaloğu → başarıda 11 açılır; 404, 409, 422 diyalogda.
+- **Görünen:** Sekmeler "Liglerim" / "Tüm ligler". Lig kartı: ad, durum etiketi, başlangıç–bitiş, başlangıç bakiyesi, üye sayısı, "Ayrıldınız" etiketi. Altta "Koduyla katıl" ve "Lig oluştur" butonları.
+- **İşlemler:** Lige dokununca 11. Koduyla katıl sayfası → başarıda 11 açılır; 404, 409, 422 mesajı kod alanının altında.
 - **API:** `GET /leagues?scope=mine|all&page=`, `POST /leagues/join`.
 - **Yenileme:** Açılınca, aşağı çekince ve lig işlemlerinden sonra. Sonsuz kaydırma.
 - **Boş:** Liglerim "Henüz bir lige üye değilsiniz. Lig kurun veya davet koduyla katılın"; Tüm ligler "Henüz lig yok".
@@ -502,7 +511,7 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 
 - **Amaç:** Uygulama içi bildirimleri okumak.
 - **Kim görür:** Giriş yapmış herkes; AppBar'daki zilden açılır.
-- **Görünen:** Sayfalı liste: tür simgesi ve rengi, başlık, metin, zaman; okunmamışlar kalın ve noktalı. AppBar'da "Tümünü okundu yap".
+- **Görünen:** Sayfalı liste: tür simgesi ve rengi, başlık, metin, zaman; okunmamışlar kalın ve noktalı. Satırlar backend'in tarihine göre gün başlıkları altında toplanır ("24.12.2026"; "Bugün", "Dün" yazılmaz, M27). Listenin üstünde okunmamış sayısı ve "Tümünü okundu yap".
 - **İşlemler:** Dokununca okundu yapılır ve türüne göre 18 / 9 / 7 açılır (öneri). Tümünü okundu yap. Rozet her işlemden sonra yenilenir.
 - **API:** `GET /notifications?page=`, `PUT /notifications/{id}/read`, `PUT /notifications/read-all`, `GET /notifications/unread-count`.
 - **Boş:** "Bildiriminiz yok".
@@ -512,7 +521,7 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 
 - **Amaç:** Kullanıcının kendi bilgilerini görmesi, adını ve şifresini değiştirmesi, çıkış.
 - **Kim görür:** Giriş yapmış herkes (Menü → Hesap).
-- **Görünen:** E-posta (salt okunur), rol (Türkçe etiket, salt okunur), görünen ad alanı ve "Kaydet"; "Şifre değiştir" bölümü (eski, yeni, yeni tekrar); "Çıkış yap".
+- **Görünen:** E-posta (salt okunur), rol (Türkçe etiket, salt okunur), görünen ad alanı ve "Kaydet"; "Şifre değiştir" satırı → ayrı sayfa (eski, yeni, yeni tekrar); "Çıkış yap".
 - **İşlemler:** Ad kaydet → `/users/me` yenilenir. Şifre değiştir → 422 eski şifre alanında, oturum açık kalır. Çıkış (onay) → token silinir, veriler temizlenir, Login.
 - **API:** `GET /users/me`, `PUT /users/me`, `PUT /users/me/password`, `POST /auth/logout`.
 - **Gereksinimler:** FR-AUTH-12, FR-AUTH-13, FR-AUTH-14, FR-AUTH-15, FR-MOB-06, FR-MOB-07.
@@ -521,7 +530,7 @@ Bu bölüm 20 ekranın her birini tek başına yeniden kurulabilecek ayrıntıda
 
 - **Amaç:** Admin'in kullanıcıları listelemesi, eklemesi, rolünü ve aktifliğini değiştirmesi, silmesi.
 - **Kim görür:** `USER_READ`; ekle `USER_CREATE`, rol/aktiflik `USER_UPDATE`, sil `USER_DELETE`. Kendi satırında değiştirme ve silme yok.
-- **Görünen:** Arama kutusu, rol filtresi, sayfalı liste (ad, e-posta, rol, "Pasif" rozeti), FAB "Kullanıcı ekle". Detay: e-posta, ad, rol, durum, kayıt zamanı, işlem butonları.
+- **Görünen:** Arama kutusu, rol filtresi, sayfalı liste (ad, e-posta, rol, "Pasif" rozeti), altta "Kullanıcı ekle" (ayrı sayfa). Detay: e-posta, ad, rol, durum, kayıt zamanı, işlem butonları.
 - **İşlemler:** Kullanıcı ekle formu (e-posta, şifre, ad, rol). Rolü değiştir (4 rolden seçim, onay). Pasifleştir / aktifleştir (onay). Sil (onay; 422'de backend mesajı olduğu gibi).
 - **API:** `GET /admin/users?q=&role=&page=`, `GET /admin/users/{id}`, `POST /admin/users`, `PUT /admin/users/{id}/role`, `PUT /admin/users/{id}/active`, `DELETE /admin/users/{id}`.
 - **Boş:** "Aramanıza uyan kullanıcı yok".

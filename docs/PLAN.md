@@ -8,7 +8,7 @@ tags: [borsalig, mobil, pdd, plan]
 > Ödev metni: `Mobil.txt` · Kod ve çalışma kuralları: [[AGENTS]] · Projenin bütün kararları: [BorsaLig.md (web reposu)](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md) · Web planı: [web PLAN.md](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/docs/PLAN.md)
 > Bu plan sadece **borsalig-mobile** (Flutter uygulaması + PDD dokümantasyonu). Backend ve web arayüzü `borsalig-web` reposunda.
 
-**Şu an:** Faz 1 (G1, 21 Ara). 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti
+**Şu an:** Faz 1 (G1, 21 Ara). 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34), 05'e Faz 2'de girer
 
 **İşaretler:** `- [ ]` yapılacak · `- [x]` bitti · #birlikte = birlikte, adım adım yapılır · 🔗 = web projesini etkiler
 
@@ -56,6 +56,12 @@ Kod, modül ve prompt dokümanı commit'lendikten sonra yazılır. Commit sıras
 | M26 | Yönetim ekranları | ✅ | 21 Ara. Ekran 16, `MARKET_MANAGE`, `INSTRUMENT_*`, `MARKET_EVENT_TRIGGER`, `ANNOUNCEMENT_*` kodlarından herhangi biri varsa açılır, her sekme kendi koduyla görünür. Piyasa ve sektör CRUD'u mobilde yok (web arayüzü ve Swagger). Ekran 14'te "Kullanıcı ekle" (`USER_CREATE`, FR-USR-03). |
 | M27 | Oturum ayrıntıları | ✅ | 21 Ara, 06'ya girer. Login ve register cevabındaki 401 oturum kapatmaz, form hatası olarak görünür. Ağ hatası veya zaman aşımında token silinmez, "Tekrar dene" gösterilir. `/users/me` uygulama öne gelince ve her 403'te yenilenir, menü buna göre güncellenir (B3). Zamanlar İstanbul saatiyle ve ofsetsiz gelir (NFR-API-08), dönüştürülmeden gösterilir. `expiresAt` cihaz saatiyle karşılaştırılmaz, 401'e güvenilir. |
 | M28 | Temel dokümanların yeri | ✅ `docs/prompts/` | 21 Ara, kullanıcı kararı. `01…08` temel dokümanları (`01-project-overview` … `08-traceability`) prompt dosyalarıyla aynı klasörde durur. Aynı numaralı iki dosya yan yana olur (ör. `04-database-design.md` ve `04-authentication.md`), bilerek böyle. Ad soneki ayırır: temel doküman konuyu, prompt dosyası modülü anlatır. `P-x.y` numarası sadece prompt dosyalarından gelir. |
+| M29 | Tasarım yönü | ✅ "Puan Durumu" | 24 Ara, kullanıcı kararı (üç yön arasından). Uygulama lig tablosu gibi açılır, kullanıcının sırası öne çıkar. Bütün ekranlar: [tasarım tuvali](https://claude.ai/artifact/ReQpQggME1qpWu5WB4ydyu). Renk, yazı ve boşluk kuralları `05-ui-ux-guidelines.md`'ye yazılır (Faz 2). |
+| M30 | Alt ekranlar | ✅ | 24 Ara. Numaralı 20 ekran ve numaraları değişmez. Sadece API'si hazır olan alt ekranlar eklenir ve bağlı oldukları ekranın numarasıyla anılır ("Alt ekranlar" tablosu). Form ve liste olanlar diyalog yerine ayrı sayfadır; onay diyalogları kalır. |
+| M31 | Ana sayfa düzeni | ✅ Kaydırmalı | 24 Ara. Üst çubuk ve alt menü sabit, içerik kayar. Yatırımcı'da sıra: lig sırası, kişisel portföy, takip ettikleri, diğer ligleri, piyasalar, duyurular. Takip bölümü için `GET /watchlists` çağrılır (`WATCHLIST_MANAGE`). |
+| M32 | "Takip ettiklerim" | ✅ | 24 Ara. Ekran 17'nin arayüzdeki adı "Takip ettiklerim"dir. Dokümanlarda, kodda ve gereksinimlerde adı "İzleme listesi" (WCH) kalır. |
+| M33 | Yükleme göstergesi ve giriş geçişi | ✅ | 24 Ara. Tek gösterge: sırası değişen üç çubuk (NFR-MOB-11). Giriş başarılı olunca kullanıcının çubuğu ekranı kaplar ve ana sayfadaki satırına oturur (FR-MOB-16). Flutter'ın kendi animasyonlarıyla yapılır, yeni paket yok. |
+| M34 | Hitap dili | ⏳ | Tasarımda "sen", 02'deki metinlerde ve backend mesajlarında "siz" var. Biri seçilince 02'deki metinler veya tasarım buna göre düzeltilir. |
 
 **Web'den gelen kararlar (G1, 21 Ara):** Mobil ekranlar şu web kararlarına göre yazılır, burada tekrar tartışılmaz: K9 (prompt şablonu), K10 (kapalı piyasada emir kuyruğa girer, dört emir durumu), S2 (para 2, fiyat 4 hane), S3 (lig başlamadan emir yok), S4 (reddedilen emir saklanır), S5 (blokaj, kullanılabilir nakit ve adet), S6 (lig bitince bekleyen emirler iptal), S7 (çıkışta token sadece cihazdan silinir), S8 (geçmişi olan kullanıcı silinmez, pasifleşir), S9 (roller sabit, sadece yetki listesi değişir), S10 (tek sanal para birimi), S11 (hafta sonu kapalı, CRYPTO açık), S12 (kişisel portföy 100.000), S13 (ligden ayrılma, OWNER başlamamış ligi siler). 24 Ara'da eklenenler (web Faz 8): S15 (pasif varlığa alarm kurulamaz, izleme listesine eklenebilir), S16 (son aktif Admin pasifleştirilemez, silinemez, rolü değiştirilemez), S17 (canlıda ilk Admin veritabanında sorguyla yapılır, diğer rollerin hesaplarını Admin `POST /admin/users` ile açar). Ayrıntı: web `docs/requirements.md` "Açık sorular" ve web `PLAN.md`.
 
@@ -90,6 +96,28 @@ Kod, modül ve prompt dokümanı commit'lendikten sonra yazılır. Commit sıras
 
 > [!note] Piyasa Yöneticisi
 > P1'de bu role özel ekran yok. Bu yüzden P2'de ilk yapılacak ekran 16 (Piyasa ve varlık yönetimi).
+
+### Alt ekranlar (M30)
+
+Yeni API gerektirmezler. Öncelikleri ve fazları bağlı oldukları ekranınkiyle aynıdır.
+
+| Bağlı ekran | Alt ekran | Erişim (yetki koduyla) |
+|---|---|---|
+| — | Açılış | Girişsiz |
+| 3 | Duyurular, duyuru detayı | Herkes |
+| 5 | Takip listesine ekle | `WATCHLIST_MANAGE` |
+| 5, 18 | Alarm kur | `ALERT_MANAGE` |
+| 6 | Emir sonucu | `ORDER_CREATE` |
+| 7 | İşlem geçmişi (sekme) | `PORTFOLIO_READ` |
+| 9 | Koduyla katıl | `LEAGUE_JOIN` |
+| 11 | Başlamamış lig, biten lig (ekran 11'in durumları) | `LEAGUE_READ` |
+| 13 | Şifre değiştir | Herkes |
+| 14 | Kullanıcı detayı | `USER_READ` |
+| 14 | Kullanıcı ekle | `USER_CREATE` |
+| 16 | Varlık ekle / düzenle | `INSTRUMENT_CREATE` / `INSTRUMENT_UPDATE` |
+| 16 | Duyuru yaz / düzenle | `ANNOUNCEMENT_CREATE` / `ANNOUNCEMENT_UPDATE` |
+
+Yükleniyor, boş ve hata durumları ayrı ekran değildir, ortak widget'lardır (NFR-MOB-02).
 
 ---
 
@@ -199,7 +227,7 @@ Web `docs/requirements.md` commit'lendi (21 Ara). Kod yok, sadece doküman. Dok�
 
 Faz 1'den buraya taşınanlar: 05 ve 07 (web `PLAN.md`, 21 Ara kararı). Prompt'ları `prompts/02-documentation.md`'nin sonuna eklenir (P-2.9 ve sonrası).
 
-- [ ] `05-ui-ux-guidelines.md`: renk, tipografi, ortak widget'lar, Loading/Error/Empty, responsive kuralları, 20 ekran ve navigasyon akışı (Mermaid), yetki koduna göre alt menü
+- [ ] `05-ui-ux-guidelines.md`: tasarım tuvalinden (M29) renk, tipografi, ortak widget'lar, Loading/Error/Empty, responsive kuralları, 20 ekran ve navigasyon akışı (Mermaid), yetki koduna göre alt menü
 - [ ] `07-api-specification.md`: Swagger'dan tek seferde; her ekranın endpoint'i, istek ve cevap örnekleri, `ApiError` kodları
 - [ ] Swagger üzerinden her ekranın endpoint'i var mı, alanlar 07 ile aynı mı (B1–B13, B17 kontrolü). Eksik varsa hemen web'e bildirilir (2 Ocak akşamına kadar düzeltilebilir).
 - [ ] Canlı adreste her rolden demo kullanıcısıyla giriş denendi (Swagger veya curl)

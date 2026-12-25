@@ -294,6 +294,21 @@ Her route'un bir **gereken kodu** vardır (veya "Giriş yapmış herkes" / "Giri
 | 19 | Ayarlar | Giriş yapmış herkes | — | 6 |
 | 20 | İstatistikler ve raporlar | `REPORT_READ` | Dashboard + SnackBar | 6 |
 
+**Alt ekranlar (M30)** de kendi route'uyla korunur; kod yoksa davranış yukarıdakiyle aynıdır:
+
+| Bağlı ekran | Alt ekran | Gereken kod |
+|---|---|---|
+| 3 | Duyurular, duyuru detayı | Giriş yapmış herkes |
+| 5 | Takip listesine ekle | `WATCHLIST_MANAGE` |
+| 5, 18 | Alarm kur | `ALERT_MANAGE` |
+| 6 | Emir sonucu | `ORDER_CREATE` |
+| 9 | Koduyla katıl | `LEAGUE_JOIN` |
+| 13 | Şifre değiştir | Giriş yapmış herkes |
+| 14 | Kullanıcı detayı | `USER_READ` |
+| 14 | Kullanıcı ekle | `USER_CREATE` |
+| 16 | Varlık ekle, varlık düzenle | `INSTRUMENT_CREATE`, `INSTRUMENT_UPDATE` |
+| 16 | Duyuru yaz, duyuru düzenle | `ANNOUNCEMENT_CREATE`, `ANNOUNCEMENT_UPDATE` |
+
 ### Route koruması (go_router `redirect`, karar 1)
 
 Router `AuthNotifier`'ı dinler ve her durum değişikliğinde (giriş, çıkış, `/users/me` yenilemesi) yönlendirmeyi yeniden değerlendirir. Kurallar sırayla uygulanır:
@@ -325,7 +340,7 @@ Alt menü (`NavigationBar`) en fazla 5 öğedir. Tablet genişliğinde yerine ya
 | Bölüm | Öğe | Gereken kod | Ekran |
 |---|---|---|---|
 | İşlemler | Emirlerim | `PORTFOLIO_READ` | 7 |
-| İşlemler | İzleme listesi | `WATCHLIST_MANAGE` | 17 |
+| İşlemler | Takip ettiklerim (izleme listesi, M32) | `WATCHLIST_MANAGE` | 17 |
 | İşlemler | Fiyat alarmları | `ALERT_MANAGE` | 18 |
 | Yönetim | Kullanıcılar | `USER_READ` | 14 |
 | Yönetim | Roller ve yetkiler | `ROLE_MANAGE` | 15 |
@@ -335,13 +350,14 @@ Alt menü (`NavigationBar`) en fazla 5 öğedir. Tablet genişliğinde yerine ya
 | Hesap | Ayarlar | Herkes | 19 |
 
 - Öğesi kalmayan bölümün başlığı da görünmez.
-- **Bildirimler:** AppBar'daki zil ikonunda, okunmamış sayısı rozetiyle (FR-NTF-04, B8). Her ekranda görünür. Giriş yapmış herkes.
+- **Bildirimler:** AppBar'daki zil ikonunda, okunmamış sayısı rozetiyle (FR-NTF-04, B8). Form sayfaları dışında her ekranda görünür. Giriş yapmış herkes.
+- **Kısayollar:** Zilin yanında Fiyat alarmları (Ana sayfa, Piyasalar, Portföy ve Takip ettiklerim'de, `ALERT_MANAGE`) ve Takip ettiklerim (Piyasalar'da, `WATCHLIST_MANAGE`). Kod yoksa simge çizilmez.
 
 **Başlangıç eşlemesiyle dört rolün görünümü:**
 
 | Rol | Alt menü | Menü → İşlemler | Menü → Yönetim |
 |---|---|---|---|
-| Yatırımcı | Ana sayfa, Piyasalar, Portföy, Ligler, Menü | Emirlerim, İzleme listesi, Fiyat alarmları | Yok |
+| Yatırımcı | Ana sayfa, Piyasalar, Portföy, Ligler, Menü | Emirlerim, Takip ettiklerim, Fiyat alarmları | Yok |
 | İzleyici | Ana sayfa, Piyasalar, Ligler, Menü | Yok | Yok |
 | Piyasa Yöneticisi | Ana sayfa, Piyasalar, Ligler, Menü | Yok | Piyasa yönetimi, Raporlar |
 | Admin | Ana sayfa, Piyasalar, Ligler, Menü | Yok | Kullanıcılar, Roller ve yetkiler, Piyasa yönetimi, Raporlar |
