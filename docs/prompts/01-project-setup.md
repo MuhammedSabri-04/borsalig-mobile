@@ -2,8 +2,10 @@
 
 > [!note] Şablon değişikliği (21 Ara)
 > Bu dosya 17 Ara'da eski şablonla `project-setup.md` adıyla yazıldı. 21 Ara'da (P-2.2) web K9 şablonuna çekildi ve `01-project-setup.md` olarak yeniden adlandırıldı (M21). Prompt metinleri ve kullanım kaydı korundu, sadece başlıklar değişti. Eski "Prompt 1" ve "Prompt 2" artık `P-1.1` ve `P-1.2`.
+>
+> 25 Ara'dan beri kod prompt'ları ayrı dosyalardadır (M36). Bu dosya kayıt olarak bu biçimde kalır.
 
-**Amaç:** Mobil projenin çalışma çerçevesini kurmak: ödev metnini (`Mobil.txt`) projenin kararlarıyla (`BorsaLig.md`) karşılaştırmak, eksik ve çelişkili yerleri kullanıcıya sormak, sonra planı (`docs/PLAN.md`) ve ajan kurallarını (`AGENTS.md`, `CLAUDE.md`) yazmak. Faz 3'te Flutter iskeletinin (core, services, router) prompt'ları bu dosyanın sonuna eklenir (`P-1.3` …).
+**Amaç:** Mobil projenin çalışma çerçevesini kurmak: ödev metnini (`Mobil.txt`) projenin kararlarıyla (`BorsaLig.md`) karşılaştırmak, eksik ve çelişkili yerleri kullanıcıya sormak, sonra planı (`docs/PLAN.md`) ve ajan kurallarını (`AGENTS.md`, `CLAUDE.md`) yazmak. Flutter iskeletinin (core, services, router) prompt'u Faz 3'te `P03_mobile-skeleton.md` olarak yazılır (M36).
 
 **Bağlam:** İlk prompt kümesi. Öncesinde sadece `flutter create` ile elle açılmış iskelet var (`8236bf4`).
 
@@ -127,8 +129,8 @@ itiraz etmiyorum yaz
 
 ## Kapsam dışı
 
-- Kod yazmak (Flutter iskeletinin prompt'ları Faz 3'te bu dosyaya eklenir).
-- PDD temel dokümanları (01–08): `02-documentation.md`.
+- Kod yazmak (Flutter iskeleti: `P03_mobile-skeleton.md`, Faz 3).
+- PDD temel dokümanları (01–10): `02-documentation.md`.
 
 ## Çıktılar
 

@@ -255,7 +255,7 @@ WebSocket yoktur. Fiyatlar ekran açıkken periyodik istekle yenilenir.
 | M20 | Canlı adres Render, uzun zaman aşımı | Bölüm 8 |
 | M24 | Emir ekranı komisyon hesaplamaz | Bölüm 1, 6 |
 | M27 | Login 401 istisnası, ağ hatasında token kalır, `/users/me` yenileme, zaman dönüştürülmez | Bölüm 4, 5, 06 |
-| M28 | Temel dokümanlar `docs/prompts/` altında | 01 bölüm 7 |
+| M35 | Temel dokümanlar `docs/` altında, prompt'lar `docs/prompts/` altında | 01 bölüm 7 |
 | Web K1 | React, Spring Boot'tan sunulur; tek JWT zinciri | Bölüm 1 |
 | Web K3, K4 | Render ve Neon | Bölüm 1, 8 |
 | Web K5 | Flyway | Bölüm 2, 04 |

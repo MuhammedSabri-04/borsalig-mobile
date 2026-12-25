@@ -14,10 +14,12 @@ Değerlendirmenin merkezi **PDD**'dir. Çalışan uygulama tek başına yetmez. 
 |---|---|
 | `docs/PLAN.md` | Fazlar, görevler, kararlar (M1…), Backend istekleri (B1…). **Sıradaki iş buradan seçilir.** |
 | `Mobil.txt` | Hocanın ödev metni. Şartların asıl kaynağı. |
-| `docs/prompts/01…08-*.md` | PDD temel dokümanları: genel bakış, gereksinimler, mimari, veritabanı, UI/UX, auth, API, izlenebilirlik |
+| `docs/01…10-*.md` | PDD temel dokümanları: genel bakış, gereksinimler, mimari, veritabanı, UI/UX, auth, kodlama standartları, yayın, API, izlenebilirlik (M35). 05, 07, 08 ve 09 Faz 2'de yazılır |
 | `docs/modules/*.md` | Modül dokümanları (11 başlık) |
-| `docs/prompts/README.md` | Prompt dokümanlarının kuralları ve şablonu (web K9, M21), Flutter genel sistem bağlamı, prompt kümeleri tablosu |
-| `docs/prompts/NN-*.md` | Prompt dokümanları (`P-x.y`, `AC-x.y`) ve kullanım kayıtları |
+| `docs/prompts/README.md` | Prompt yazım standardı ve şablonlar (M36), Flutter genel sistem bağlamı, prompt indeksi |
+| `docs/prompts/P<nn>_*.md` | Kod prompt'ları (P03 ve sonrası): adımlar ve `K` kabul kriterleri |
+| `docs/prompts/raporlar/P<nn>_rapor.md` | Kod prompt'larının bitiş raporları |
+| `docs/prompts/01-project-setup.md`, `02-documentation.md` | Plan ve doküman prompt'ları (`P-x.y`, `AC-x.y`) ve kullanım kayıtları |
 | `docs/test-plan.md` | Elle yapılan test senaryoları ve sonuçları |
 | Web: `BorsaLig.md` | Projenin bütün ilk kararları ([link](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md)). Uzun bir dosya, sadece ilgili bölümü oku. |
 | Web: `docs/requirements.md` | Numaralı gereksinimler ve invariant'lar. Mobil 02 aynı numaraları kullanır. |
@@ -112,7 +114,7 @@ flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender
 
 ## PDD kuralları
 
-1. **Önce doküman, sonra kod.** Bir modülün kodu yazılmadan önce `modules/<modül>.md` ve `prompts/NN-<modül>.md` hazır ve commit'li olur. Doküman commit'leri kod commit'lerinden önce ve ayrı yapılır. Git geçmişi kanıttır.
+1. **Önce doküman, sonra kod.** Bir modülün kodu yazılmadan önce `modules/<modül>.md` ve `prompts/P<nn>_<modül>.md` hazır ve commit'li olur. Doküman commit'leri kod commit'lerinden önce ve ayrı yapılır. Git geçmişi kanıttır.
 2. **Modül dokümanı şablonu** (11 başlık, Mobil.txt):
    ```
    # <Modül Adı>
@@ -128,23 +130,24 @@ flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender
    10. Beklenen test senaryoları
    11. Kodlama standartları ve mimari kurallar
    ```
-3. **Prompt dokümanı şablonu:** Web K9 şablonu (M21). Kurallar, boş şablon ve Flutter genel sistem bağlamı `docs/prompts/README.md`'de.
-   - Başlıklar: Amaç, Bağlam, Gereksinimler, Referans dokümanlar, Promptlar (`P-x.y`), Kabul kriterleri (`AC-x.y`), Kapsam dışı, Çıktılar, Doğrulama, Kullanım kaydı.
-   - Kullanım kaydı: `| Tarih | Prompt | Model / araç | Çıktı özeti | Elle yapılan düzeltmeler | Commit |`
-   - Dosya adı numaralıdır, commit'lendikten sonra adı ve `P` / `AC` numaraları değişmez. Yeni prompt sona eklenir.
-   - Görevin **ana prompt'u tam metniyle** yazılır (kullanıcının yazdığı veya yapıştırdığı metin aynen; ajanın kendi özeti prompt metni yerine geçmez). Düzeltme prompt'ları kullanım kaydında tek satır olur (M15). Doküman prompt'ları önceden yazılır ve onaylanır (M22).
-   - Her Dart dosyasının ilk satırında hangi prompt'tan geldiği yazılır: `// P-5.2 – Piyasalar ekranı`.
+3. **Prompt dokümanı şablonu (M36):** Her kod prompt'u ayrı dosyadır: `P<nn>_<ad>.md`. Kurallar, boş şablon, rapor şablonu ve indeks `docs/prompts/README.md`'de.
+   - Başlıklar: özet tablo; 1. Amaç ve kapsam, 2. Girdi dokümanları, 3. Kısıtlar (sonda YAPMA listesi), 4. Adımlar (**[AJAN]** / **[İNSAN]**), 5. Kabul kriterleri (`K1…`, komut ve beklenen çıktı), 6. Bitiş raporu; Sürüm notları.
+   - Bitiş raporu: `docs/prompts/raporlar/P<nn>_rapor.md`. Model, komutların gerçek çıktısı, sapmalar, elle yapılan düzeltmeler ve commit orada durur.
+   - Dosya adı ve numarası commit'lendikten sonra değişmez, numara yeniden kullanılmaz. Prompt düzeltilirse aynı dosyada "Sürüm notları"na `v2` yazılır.
+   - `01-project-setup.md` ve `02-documentation.md` eski biçimde (web K9: `P-x.y`, `AC-x.y`, kullanım kaydı) kalır. Doküman prompt'ları `02-documentation.md`'ye eklenmeye devam eder.
+   - Görevin **ana prompt'u tam metniyle** yazılır (kullanıcının yazdığı veya yapıştırdığı metin aynen; ajanın kendi özeti prompt metni yerine geçmez). Düzeltme prompt'ları bitiş raporunda (01 ve 02'de kullanım kaydında) tek satır olur (M15). Doküman prompt'ları önceden yazılır ve onaylanır (M22).
+   - Her Dart dosyasının ilk satırında hangi prompt'tan geldiği yazılır: `// P05 – Piyasalar ekranı`.
    - Görev bitince ajan kaydı ekler, kullanıcı kontrol eder. Commit sütunu commit'ten sonra doldurulur.
-   - Prompt dosyaları: `01-project-setup` (plan + iskelet), `02-documentation` (PDD dokümanları), `03-ui-components`, `04-authentication`, `05-market`, `06-trading`, `07-league`, `08-watchlist-alerts`, `09-notification`, `10-dashboard`, `11-user-management`, `12-role-management`, `13-reporting`, `14-testing`.
-4. **Gereksinim numaraları:** Ortak gereksinimler web `requirements.md` numaralarıyla (`FR-AUTH-01`, `FR-TRD-01` …). Mobile özel olanlar `FR-MOB-xx` / `NFR-MOB-xx` (M13). Test adı gereksinim numarasını içerir (`AC` numarası değil): `test('FR-AUTH-04 8 karakterden kısa şifreyle kayıt formu gönderilmez', ...)`.
-5. **İzlenebilirlik:** Her modül bitince `08-traceability.md`'ye satır eklenir. Web reposundaki prompt, kod ve testler repo adıyla yazılır:
+   - Prompt dosyaları: `P03_mobile-skeleton` … `P16_release`, sırası ve durumu README'deki indekste.
+4. **Gereksinim numaraları:** Ortak gereksinimler web `requirements.md` numaralarıyla (`FR-AUTH-01`, `FR-TRD-01` …). Mobile özel olanlar `FR-MOB-xx` / `NFR-MOB-xx` (M13). Test adı gereksinim numarasını içerir (`K` numarası değil): `test('FR-AUTH-04 8 karakterden kısa şifreyle kayıt formu gönderilmez', ...)`.
+5. **İzlenebilirlik:** Her modül bitince `docs/10-traceability.md`'ye satır eklenir. Web reposundaki prompt, kod ve testler repo adıyla yazılır:
    ```
    | Gereksinim | Modül | Prompt | Kod | Test |
-   | FR-TRD-01 Yetersiz bakiyeyle alım reddedilir | modules/trading.md | prompts/06-trading.md (P-6.2), borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3) | borsalig-web: OrderServiceImpl#buy · mobil: screens/trading/order_screen.dart | borsalig-web: OrderServiceTest · mobil: test/screens/order_screen_test.dart |
+   | FR-TRD-01 Yetersiz bakiyeyle alım reddedilir | modules/trading.md | prompts/P06_trading.md (adım 4), borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3) | borsalig-web: OrderServiceImpl#buy · mobil: screens/trading/order_screen.dart | borsalig-web: OrderServiceTest · mobil: test/screens/order_screen_test.dart |
    ```
 6. **Tutarlılık:** Kod dokümandan saparsa kullanıcıya söylenir, önce doküman güncellenir. Mimariyi etkileyen her değişiklik `03-technical-architecture.md`'ye işlenir.
-7. **Üretilen kod incelenir:** Ajan değişikliği ve kritik satırları açıklar, `flutter analyze` ve `flutter test` çalıştırır, sonucu olduğu gibi söyler. Kullanıcının elle düzelttikleri kullanım kaydına yazılır.
-8. **Backend prompt'ları** web reposunda `docs/prompts/` altında aynı şablonla (web K9) tutulur (M14). Mobil dosyalar onlara `borsalig-web: docs/prompts/NN-ad.md (P-x.y)` biçiminde atıf yapar.
+7. **Üretilen kod incelenir:** Ajan değişikliği ve kritik satırları açıklar, `flutter analyze` ve `flutter test` çalıştırır, sonucu olduğu gibi söyler. Kullanıcının elle düzelttikleri bitiş raporuna yazılır.
+8. **Backend prompt'ları** web reposunda `docs/prompts/` altında web K9 şablonuyla tutulur (M14). Mobil dosyalar onlara `borsalig-web: docs/prompts/NN-ad.md (P-x.y)` biçiminde atıf yapar.
 
 ## Backend ile bağlantı 🔗
 
@@ -181,4 +184,4 @@ flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender
 - `#birlikte` işaretli görevlerde önce kısa plan ve kullanıcının onayı, sonra küçük adımlar. Kritik satırlar açıklanır, kullanıcı emülatörde çalıştırıp doğrular.
 - Bir faz bitmeden sonrakine geçilmez. Web projesine sadece `PLAN.md`'deki 🔗 G1 ve G2 noktalarında geçilir.
 - Sade kod: gereksiz soyutlama ve istenmemiş özellik yok.
-- Görev bitince `docs/PLAN.md`'deki kutu işaretlenir, prompt kullanım kaydı ve izlenebilirlik satırı eklenir.
+- Görev bitince `docs/PLAN.md`'deki kutu işaretlenir, bitiş raporu yazılır ve izlenebilirlik satırı eklenir.

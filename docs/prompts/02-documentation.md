@@ -4,7 +4,7 @@ tags: [borsalig, mobil, pdd, prompts]
 
 # 02 – PDD temel dokümanları
 
-**Amaç:** Mobil PDD'nin temel dokümanlarını (`docs/prompts/01…08-*.md`) web gereksinimleriyle tutarlı, yapay zekâya referans verilebilir biçimde yazmak.
+**Amaç:** Mobil PDD'nin temel dokümanlarını (`docs/01…10-*.md`) web gereksinimleriyle tutarlı, yapay zekâya referans verilebilir biçimde yazmak.
 
 **Bağlam:** Bu kümede kod yazılmaz, sadece doküman çıkar. Web Faz 2'de `c:\borsalig-web\docs\requirements.md` (145 FR, 31 NFR, 8 INV) yazıldı ve web K9, K10 kararları verildi. G1 sırasında mobilin B17 isteğiyle FR-PRT-02, FR-LGE-10 ve 23 genişledi, FR-LGE-25 eklendi (web `4954499`, 146 FR). G1'de (Faz 1) 01, 02, 03, 04, 06 ve 08'in iskeleti yazılır. 05 ve 07 G2'nin başında (Faz 2) bu dosyanın sonuna eklenecek prompt'larla yazılır. 04 ve 06, web Faz 3 (veri modeli) ve Faz 4 (kimlik doğrulama) prompt'larının referansıdır (M17, B16).
 
@@ -25,6 +25,9 @@ Doküman prompt'ları önceden yazılır, kullanıcı onaylar, sonra çalıştı
 | `docs/prompts/README.md` | Tamamı | Mobil prompt kuralları |
 
 Öncelik: mobil `PLAN.md` kararları → `requirements.md` ve web `PLAN.md` → `BorsaLig.md`.
+
+> [!note] Yollar 25 Ara'da değişti (P-2.9, M35)
+> P-2.1…P-2.8'in metinleri verildikleri gibi durur, içlerindeki yollar o günkü yollardır. Yeniden çalıştırılırken: `docs/prompts/0N-<temel doküman>.md` → `docs/0N-<temel doküman>.md`, `08-traceability.md` → `docs/10-traceability.md`, `07-api-specification.md` → `docs/09-api-specification.md`.
 
 ## Promptlar
 
@@ -436,6 +439,22 @@ Bölümler (Obsidian frontmatter, Türkçe):
 Bitince dur.
 ```
 
+### P-2.9 – Doküman yapısı ve prompt biçimi (25 Ara 2026)
+
+Kullanıcının mesajı (aynen):
+
+````text
+https://github.com/Baki187/Yakit-Pusulasi/tree/main/docs arkadaşımın projesini incele docs içerisini senden istediğim bu şekilde 01-project-overview.md .... 08-deployment.md ye kadar mesela promptlar oluşturmuş ayrıca docs içinde /docs/prompts diye bir dosyası daha var onun içinde de bu yukarıdaki mdlere göre promptlar oluşturmuş onunkini çok iyi incele bizim sisteme entegre etmek istiyorum sadece dediğim bu iki kısımı
+````
+
+Ajan iki reponun dokümanlarını karşılaştırdı ve üç soru sordu. Kullanıcının seçimleri:
+
+| Soru | Seçim |
+|---|---|
+| Kod prompt'larının biçimi | Arkadaşınınkiyle aynı (`P<nn>_<ad>.md`, altı bölüm, `K` kriterleri, bitiş raporu) → M36 |
+| Şimdi ne kadarı yazılsın | Sadece yapı: taşıma, yeniden numaralama, bağlantılar, README ve boş indeks. Yeni doküman ve prompt içeriği Faz 2 ve sonrasında → M35 |
+| Commit'lenmemiş tasarım değişiklikleri | Önce ayrı commit (`80d0a03`) |
+
 ## Kabul kriterleri
 
 - **AC-2.1** (P-2.1) Plan, çelişkiler ve sorular dosya yazılmadan sunuldu; her soruda gerekçe ve öneri var.
@@ -446,30 +465,32 @@ Bitince dur.
 - **AC-2.6** (P-2.6) 03'te emir durum diyagramı dört durumu ve geçiş nedenlerini, mobil katman diyagramı M1 ve M3'ü gösteriyor.
 - **AC-2.7** (P-2.7) 02'deki her ortak numara `requirements.md`'de var; `requirements.md`'deki her FR 02'de ya satırda ya "Mobilde karşılığı yok" listesinde geçiyor; FR-MOB ve NFR-MOB numaraları benzersiz; web kabul kriterleri kopyalanmamış; 8 invariant listeli.
 - **AC-2.8** (P-2.8) 08'de tablo başlıkları, doldurma kuralı ve atıf biçimi var.
+- **AC-2.9** (P-2.9) Temel dokümanlar `docs/` altında ve git geçmişleri korunmuş (`git mv`); `docs/prompts/` altında sadece README ve prompt dosyaları var; dokümanlar arası kırık bağlantı yok; README'de altı bölümlü şablon, rapor şablonu ve indeks var; P-2.1…P-2.8'in metni değişmemiş; `c:\borsalig-web` değişmemiş.
 
 ## Kapsam dışı
 
 - Kod yazmak.
-- `05-ui-ux-guidelines.md` ve `07-api-specification.md`: G2'nin başında (Faz 2) bu dosyanın sonuna eklenecek prompt'larla (P-2.9 ve sonrası) yazılır.
+- `05-ui-ux-guidelines.md`, `07-coding-standards.md`, `08-deployment.md` ve `09-api-specification.md`: G2'nin başında (Faz 2) bu dosyaya eklenecek prompt'larla (P-2.10 ve sonrası) yazılır.
 - Modül dokümanları (`docs/modules/`): Faz 3–6'da, ilgili kodun önünde.
 - Web reposundaki değişiklikler (B17, 04'teki öneriler): web oturumunda yapılır.
 
 ## Çıktılar
 
 - P-2.2: `docs/PLAN.md`, `AGENTS.md`, `docs/prompts/README.md` (yeni), `docs/prompts/01-project-setup.md` (yeniden adlandırma), bu dosya (yeni)
-- P-2.3…P-2.8: `docs/prompts/04-database-design.md`, `docs/prompts/06-authentication-authorization.md`, `docs/prompts/01-project-overview.md`, `docs/prompts/03-technical-architecture.md`, `docs/prompts/02-functional-requirements.md`, `docs/prompts/08-traceability.md`
+- P-2.3…P-2.8: `docs/04-database-design.md`, `docs/06-authentication-authorization.md`, `docs/01-project-overview.md`, `docs/03-technical-architecture.md`, `docs/02-functional-requirements.md`, `docs/10-traceability.md` (25 Ara'ya kadar `docs/prompts/` altında)
+- P-2.9: taşınan altı doküman, `docs/prompts/README.md`, `docs/PLAN.md` (M35, M36, B20), `AGENTS.md`, `CLAUDE.md`, `docs/prompts/01-project-setup.md`, bu dosya
 
 ## Doğrulama
 
 Bash aracında, proje kökünden. 2, 3 ve 4 numaralı kontroller dosyalar yazılınca çalıştırılır.
 
 ```bash
-w=/c/borsalig-web/docs/requirements.md; m=docs/prompts/02-functional-requirements.md
+w=/c/borsalig-web/docs/requirements.md; m=docs/02-functional-requirements.md
 git -C /c/borsalig-web status --short                                                     # 1 web reposunda bizden değişiklik yok
 grep -oE "N?FR-[A-Z]+-[0-9]{2}|INV-0[1-8]" $m | grep -v MOB | sort -u | while read n; do grep -q "$n" $w || echo "$n web'de yok"; done   # 2
 grep -oE "^\| FR-[A-Z]+-[0-9]{2}" $w | cut -c3- | while read n; do grep -q "$n" $m || echo "$n 02'de yok"; done                         # 3
 grep -oE "^\| N?FR-MOB-[0-9]{2}" $m | sort | uniq -d                                       # 4 tekrarlanan mobil numara
-grep -cE "^### [0-9]+\. " docs/prompts/04-database-design.md                                       # 5 tablo sayısı
+grep -cE "^### [0-9]+\. " docs/04-database-design.md                                       # 5 tablo sayısı
 ```
 
 | # | Kontrol | Beklenen | Sonuç |
@@ -548,6 +569,7 @@ grep -cE "^### [0-9]+\. " docs/prompts/04-database-design.md                    
 | 24 Ara | P-2.6 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 03: §2 sayfasız listelere izleme listeleri, roller, yetkiler ve fiyat geçmişi | Kaynak: web oturumu, 24 Ara (web Faz 8). Değişiklik listesini kullanıcı onayladı. Fiyat geçmişini ajan buldu | `6f693c2` |
 | 24 Ara | P-2.7 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 02: FR-USR-01, 03, 04, 06, 07, FR-ROLE-03, FR-WCH-02, 05, FR-ALR-01, 05, 07, FR-NTF-02, 05, 06, FR-ANN-01, 02, FR-RPT-01, ekran 5, 14, 15, 17, 20. FR-ALR-05 "karşılığı yok" satırından tabloya taşındı | Kaynak: web oturumu, 24 Ara (web Faz 8). Değişiklik listesini kullanıcı onayladı. Ekran 5 ve 17'deki eksik adresleri ajan buldu | `6f693c2` |
 | 24 Ara | P-2.8 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 08: USR, ROLE, WCH, ALR, NTF, ANN, RPT için web atıfları (kod, test, prompt numarası) | Kaynak: web oturumu, 24 Ara (web Faz 8). Değişiklik listesini kullanıcı onayladı | `6f693c2` |
-| 24 Ara | P-2.2 (düzeltme) | Claude (uygulama), Claude Opus 5.6 | `PLAN.md`: M29–M34, "Alt ekranlar" tablosu, "Şu an" satırı, Faz 2'de 05 maddesi | Tasarım yönünü (üç seçenekten), 20 ekran sınırının kalkmasını, kaydırmalı ana sayfayı ve giriş animasyonunu kullanıcı istedi | |
-| 24 Ara | P-2.4 (düzeltme) | Claude (uygulama), Claude Opus 5.6 | 06 §6: alt ekranların yetki kodları, üst çubukta alarm ve takip kısayolları, menüde "Takip ettiklerim" | Kaynak: tasarım oturumu, 24 Ara | |
-| 24 Ara | P-2.7 (düzeltme) | Claude (uygulama), Claude Opus 5.6 | 02: yeni FR-MOB-15, FR-MOB-16, NFR-MOB-11; FR-LGE-01, 03…06, 23, FR-WCH-05, FR-ALR-01, FR-ANN-01, FR-NTF-03; açılış ve ekran 1, 3, 4, 5, 6, 9, 12, 13, 14; ana sayfaya `GET /watchlists` | Kaynak: tasarım oturumu, 24 Ara | |
+| 24 Ara | P-2.2 (düzeltme) | Claude (uygulama), Claude Opus 5.6 | `PLAN.md`: M29–M34, "Alt ekranlar" tablosu, "Şu an" satırı, Faz 2'de 05 maddesi | Tasarım yönünü (üç seçenekten), 20 ekran sınırının kalkmasını, kaydırmalı ana sayfayı ve giriş animasyonunu kullanıcı istedi | `80d0a03` |
+| 24 Ara | P-2.4 (düzeltme) | Claude (uygulama), Claude Opus 5.6 | 06 §6: alt ekranların yetki kodları, üst çubukta alarm ve takip kısayolları, menüde "Takip ettiklerim" | Kaynak: tasarım oturumu, 24 Ara | `80d0a03` |
+| 24 Ara | P-2.7 (düzeltme) | Claude (uygulama), Claude Opus 5.6 | 02: yeni FR-MOB-15, FR-MOB-16, NFR-MOB-11; FR-LGE-01, 03…06, 23, FR-WCH-05, FR-ALR-01, FR-ANN-01, FR-NTF-03; açılış ve ekran 1, 3, 4, 5, 6, 9, 12, 13, 14; ana sayfaya `GET /watchlists` | Kaynak: tasarım oturumu, 24 Ara | `80d0a03` |
+| 25 Ara | P-2.9 | Claude Code (masaüstü), Claude Opus 5.6 | Temel dokümanlar `docs/` altına taşındı (`git mv`), 08 → `10-traceability.md`; `prompts/README.md` yeni yazım standardı, rapor şablonu ve indeksle yeniden yazıldı (P03–P16); `PLAN.md` M35, M36, B20, Faz 2–7 dosya adları; `AGENTS.md`, `CLAUDE.md`. Örnekten farklar: raporda model, commit ve düzeltme alanları; 09 ve 10 ek dokümanları; Flutter sistem bağlamı README'de kaldı | (kullanıcı kontrol eder) | |

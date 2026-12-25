@@ -20,7 +20,7 @@ tags: [borsalig, mobil, pdd, genel-bakis]
 | `borsalig-mobil` | Mobil Programlama | Flutter Android uygulaması ve PDD dokümantasyonu (bu repo) |
 
 - Mobil uygulama backend'in **canlı** API'sini kullanır: `https://borsalig.onrender.com/api/v1` (web K3, Render). Veritabanı Neon'daki PostgreSQL 16'dır (web K4). React arayüzü aynı Spring Boot uygulamasından sunulur (web K1).
-- **Ortak gereksinim numaraları:** Bütün gereksinimler web `docs/requirements.md`'de numaralıdır (`FR-AUTH-01`, `FR-TRD-10` …). Mobil aynı numaraları kullanır, mobile özel olanlar `FR-MOB-xx` / `NFR-MOB-xx` alır (M13). Böylece bir gereksinim iki repoda da aynı adla izlenir (`08-traceability.md`).
+- **Ortak gereksinim numaraları:** Bütün gereksinimler web `docs/requirements.md`'de numaralıdır (`FR-AUTH-01`, `FR-TRD-10` …). Mobil aynı numaraları kullanır, mobile özel olanlar `FR-MOB-xx` / `NFR-MOB-xx` alır (M13). Böylece bir gereksinim iki repoda da aynı adla izlenir (`10-traceability.md`).
 - Mobil backend'i değiştirmez. İhtiyaçlar `PLAN.md` "Backend istekleri" (B1…) listesine yazılır ve web reposunda yapılır.
 
 ```mermaid
@@ -133,17 +133,19 @@ Değerlendirmenin merkezi PDD'dir: gereksinimden prompt'a, prompt'tan koda ve te
 ```
 docs/
 ├── PLAN.md                 fazlar, kararlar (M1…), backend istekleri (B1…)
+├── 01…10-*.md              temel dokümanlar (bu dosya dahil, M35)
 ├── modules/                modül dokümanları (11 başlık, Mobil.txt)
 ├── prompts/
-│   ├── README.md           prompt kuralları, şablon (web K9), Flutter sistem bağlamı
-│   ├── 01…08-*.md          temel dokümanlar (bu dosya dahil, M28)
-│   └── 01…14-*.md          prompt dokümanları (P-x.y, AC-x.y, kullanım kaydı)
+│   ├── README.md           yazım standardı, şablonlar, indeks (M36)
+│   ├── 01-, 02-*.md        plan ve doküman prompt'ları (P-x.y, kullanım kaydı)
+│   ├── P03…P16_*.md        kod prompt'ları (adımlar, K kriterleri)
+│   └── raporlar/           bitiş raporları (P<nn>_rapor.md)
 └── test-plan.md            elle yapılan test senaryoları
 ```
 
-**Sıra:** gereksinim (web `requirements.md`, mobil 02) → modül dokümanı (`modules/`) → prompt dokümanı (`prompts/NN-*.md`) → kod (her Dart dosyasının ilk satırında `// P-x.y`) → test (adında gereksinim numarası) → izlenebilirlik satırı (08).
+**Sıra:** gereksinim (web `requirements.md`, mobil 02) → modül dokümanı (`modules/`) → prompt dokümanı (`prompts/P<nn>_*.md`) → kod (her Dart dosyasının ilk satırında `// P<nn>`) → test (adında gereksinim numarası) → bitiş raporu (`prompts/raporlar/`) → izlenebilirlik satırı (10).
 
-**Git geçmişi kanıttır:** Bir modülün doküman ve prompt'u kodundan önce, ayrı bir commit'le girer. Her prompt'un kullanım kaydında hangi araçla çalıştırıldığı, çıktısı, elle yapılan düzeltmeler ve commit hash'i durur. Kurallar: `AGENTS.md` "PDD kuralları", `prompts/README.md`.
+**Git geçmişi kanıttır:** Bir modülün doküman ve prompt'u kodundan önce, ayrı bir commit'le girer. Her prompt'un bitiş raporunda (plan ve doküman prompt'larında kullanım kaydında) hangi araçla çalıştırıldığı, çıktısı, elle yapılan düzeltmeler ve commit hash'i durur. Kurallar: `AGENTS.md` "PDD kuralları", `prompts/README.md`.
 
 ## 8. Takvim ve teslim
 
@@ -152,9 +154,9 @@ Demo 4–8 Ocak 2027 arasında. Ayrıntı ve kayma planı `PLAN.md` "Takvim"de.
 | Tarih | Faz |
 |---|---|
 | 17 Ara | Faz 0 – Plan ve kurallar |
-| 21 Ara | Faz 1 – PDD temel dokümanları (G1: 01–04, 06, 08) |
+| 21 Ara | Faz 1 – PDD temel dokümanları (G1: 01–04, 06, izlenebilirlik iskeleti) |
 | 22–30 Ara | Sadece web |
-| 31 Ara | Faz 2 – 05 ve 07, API kontrolü (G2) |
+| 31 Ara | Faz 2 – 05, 07, 08, 09 ve API kontrolü (G2) |
 | 1 Oca | Faz 3 – İskelet ve auth |
 | 2 Oca | Faz 4 – Piyasa, emir, portföy. Akşam web `main` donar |
 | 3 Oca | Faz 5 – Lig, izleme listesi, alarm, bildirim |
@@ -169,15 +171,17 @@ Demo 4–8 Ocak 2027 arasında. Ayrıntı ve kayma planı `PLAN.md` "Takvim"de.
 | [02 – Fonksiyonel gereksinimler](02-functional-requirements.md) | Web gereksinimlerinin mobilde nasıl göründüğü ve mobile özel gereksinimler (`FR-MOB`) |
 | [03 – Teknik mimari](03-technical-architecture.md) | Flutter katmanları, Riverpod, router, ApiClient, klasör yapısı |
 | [04 – Veritabanı tasarımı](04-database-design.md) | 20 tablo, kolonlar, kısıtlar, ilişkiler, silme davranışı, başlangıç verisi |
-| [05 – UI/UX kuralları](05-ui-ux-guidelines.md) | Tema, ekran düzenleri, responsive kurallar, Loading/Error/Empty (Faz 2) |
+| 05 – UI/UX kuralları (`05-ui-ux-guidelines.md`) | Tema, ekran düzenleri, responsive kurallar, Loading/Error/Empty (Faz 2'de yazılacak) |
 | [06 – Kimlik doğrulama ve yetki](06-authentication-authorization.md) | Akışlar, token, HTTP durumları, yetki kodları, ekran ve buton eşlemesi |
-| [07 – API şartnamesi](07-api-specification.md) | Mobilin kullandığı endpoint'ler, istek ve cevap alanları (Faz 2) |
-| [08 – İzlenebilirlik](08-traceability.md) | Gereksinim → modül → prompt → kod → test tablosu |
-| [Prompt kuralları](README.md) | Prompt dokümanı şablonu, numaralama, Flutter sistem bağlamı, prompt kümeleri |
-| [PLAN](../PLAN.md) | Fazlar, görevler, mobil kararları (M1…), backend istekleri (B1…) |
+| 07 – Kodlama standartları (`07-coding-standards.md`) | Adlandırma, kod kalıpları, test ve güvenlik kuralları (Faz 2'de yazılacak) |
+| 08 – Yayın ve işletim (`08-deployment.md`) | Canlı ortam, release APK, yayın kontrolü (Faz 2'de yazılacak) |
+| 09 – API şartnamesi (`09-api-specification.md`) | Mobilin kullandığı endpoint'ler, istek ve cevap alanları (Faz 2'de yazılacak) |
+| [10 – İzlenebilirlik](10-traceability.md) | Gereksinim → modül → prompt → kod → test tablosu |
+| [Prompt kuralları](prompts/README.md) | Prompt yazım standardı, şablonlar, numaralama, Flutter sistem bağlamı, prompt indeksi |
+| [PLAN](PLAN.md) | Fazlar, görevler, mobil kararları (M1…), backend istekleri (B1…) |
 | `modules/` | Her modülün 11 başlıklı dokümanı (kodundan önce yazılır) |
 | `test-plan.md` | Elle yapılan test senaryoları ve sonuçları (Faz 7) |
-| [AGENTS](../../AGENTS.md), [CLAUDE](../../CLAUDE.md) | Yapay zekâ ajanlarının uyduğu kurallar |
+| [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) | Yapay zekâ ajanlarının uyduğu kurallar |
 | `Mobil.txt` | Hocanın ödev metni, şartların asıl kaynağı |
 | Web: `docs/requirements.md` | Numaralı ortak gereksinimler, invariant'lar |
 | Web: `BorsaLig.md` | Projenin ilk kararları (uzun, sadece ilgili bölüm okunur) |

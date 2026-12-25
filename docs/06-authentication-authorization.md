@@ -12,7 +12,7 @@ Kullanıcının kim olduğunun (kimlik doğrulama) ve ne yapabileceğinin (yetki
 - **Backend tarafı:** JWT, yetki kodları, endpoint → `@PreAuthorize` eşlemesi, açık adresler, sahiplik. Web Faz 4 (`borsalig-web: docs/prompts/05-kimlik-dogrulama-ve-yetki.md`) bu dosyayı referans alır (mobil M17, B16).
 - **Temel ilke:** Mobildeki görünürlük sadece arayüz içindir. Asıl kontrol backend'dedir. Gizlenen bir butona ait istek API'ye doğrudan atılsa da 403 döner (NFR-SEC-05, INV-08).
 
-**Kaynaklar:** `borsalig-web/docs/requirements.md` ("Roller ve varsayılan yetkiler", "Ortak kabul kuralları", AUTH, USR, ROLE, her modülün "yetkisi olmayan" FR'si, NFR-SEC, NFR-API-02, INV-07, INV-08). `borsalig-web/BorsaLig.md` §8 ve §15. Mobil `PLAN.md` M5–M8, M11, M26, M27 ve "Ekranlar" tablosu. Bu dosyanın kararları 21 Ara'da kullanıcıyla verildi (`02-documentation.md` P-2.4). Kaynaklarda olmayan kurallar **(öneri)** diye işaretlidir.
+**Kaynaklar:** `borsalig-web/docs/requirements.md` ("Roller ve varsayılan yetkiler", "Ortak kabul kuralları", AUTH, USR, ROLE, her modülün "yetkisi olmayan" FR'si, NFR-SEC, NFR-API-02, INV-07, INV-08). `borsalig-web/BorsaLig.md` §8 ve §15. Mobil `PLAN.md` M5–M8, M11, M26, M27 ve "Ekranlar" tablosu. Bu dosyanın kararları 21 Ara'da kullanıcıyla verildi (`prompts/02-documentation.md` P-2.4). Kaynaklarda olmayan kurallar **(öneri)** diye işaretlidir.
 
 ## 2. Kimlik doğrulama akışları
 

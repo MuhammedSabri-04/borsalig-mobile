@@ -345,8 +345,8 @@ Bu gereksinimler sadece mobildedir, web `requirements.md`'de karşılıkları yo
 | NFR-MOB-06 | Türkçe arayüz | Bütün ekranlar | Bütün arayüz metinleri Türkçedir; sabit değerler Türkçe etiketle gösterilir (ortak kurallar). Kod, değişken ve dosya adları İngilizcedir. Çoklu dil yok | AGENTS "Klasör yapısı ve adlandırma" |
 | NFR-MOB-07 | Android | — | Uygulama Android emülatörde ve release APK olarak (`flutter build apk --release`) çalışır; canlı API ile giriş, emir ve lig akışları uçtan uca tamamlanır (`docs/test-plan.md`). iOS ve Flutter web hedef değildir | Mobil.txt "en az bir platform" |
 | NFR-MOB-08 | Statik analiz temiz | — | `flutter analyze` "No issues found" verir (`flutter_lints` kuralları); her görev sonunda çalıştırılır | CLAUDE.md "Oturum akışı" |
-| NFR-MOB-09 | Test adlarında gereksinim numarası | — | `test/` altındaki her test adı bir gereksinim numarasıyla başlar (`FR-…`, `NFR-…`, `FR-MOB-…`, `INV-…`); `AC` numarası kullanılmaz. Bütün testler `flutter test` ile geçer | M12, AGENTS PDD kuralı 4 |
-| NFR-MOB-10 | Kodun prompt'a izlenebilmesi | — | `lib/` ve `test/` altındaki her Dart dosyasının ilk satırı üreten prompt'u yazar: `// P-5.2 – Piyasalar ekranı`. Her ekran 08'de en az bir gereksinim satırında görünür | AGENTS PDD kuralı 3, 5 |
+| NFR-MOB-09 | Test adlarında gereksinim numarası | — | `test/` altındaki her test adı bir gereksinim numarasıyla başlar (`FR-…`, `NFR-…`, `FR-MOB-…`, `INV-…`); kabul kriteri (`K`) numarası kullanılmaz. Bütün testler `flutter test` ile geçer | M12, AGENTS PDD kuralı 4 |
+| NFR-MOB-10 | Kodun prompt'a izlenebilmesi | — | `lib/` ve `test/` altındaki her Dart dosyasının ilk satırı üreten prompt'u yazar: `// P05 – Piyasalar ekranı`. Her ekran 10'da en az bir gereksinim satırında görünür | AGENTS PDD kuralı 3, 5 |
 | NFR-MOB-11 | Tek yükleme göstergesi | Bütün ekranlar | Buton, açılış ve aşağı çekince yenileme aynı göstergeyi (sırası değişen üç çubuk) kullanır; Flutter'ın yuvarlak göstergesi kullanılmaz. Yanında ne yapıldığı yazar ("Giriş yapılıyor", "Fiyatlar yenileniyor"). Listelerin ilk yüklemesinde gri iskelet satırlar görünür. Cihazda animasyonlar kapalıysa gösterge hareketsizdir, metin kalır | M33, NFR-MOB-02 |
 
 ## Invariant'lar
@@ -366,7 +366,7 @@ Invariant'lar (web `requirements.md` INV-01…08) her zaman doğru olması gerek
 
 ## Ekranlar ve gereksinimler
 
-Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başına yeniden kurulabilecek ayrıntıda özetler: amaç, kim görür, ekranda ne var, hangi işlemler yapılır, hangi API'ler çağrılır, yenileme, boş ve hata durumları, gezinme ve ilgili gereksinim numaraları. 08 (izlenebilirlik) bu listeyi kullanır. Görsel düzen (renk, boşluk, kırılım noktaları) 05'tedir; davranışın kesin hâli yukarıdaki modül tablolarındadır.
+Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başına yeniden kurulabilecek ayrıntıda özetler: amaç, kim görür, ekranda ne var, hangi işlemler yapılır, hangi API'ler çağrılır, yenileme, boş ve hata durumları, gezinme ve ilgili gereksinim numaraları. 10 (izlenebilirlik) bu listeyi kullanır. Görsel düzen (renk, boşluk, kırılım noktaları) 05'tedir; davranışın kesin hâli yukarıdaki modül tablolarındadır.
 
 **Uygulama iskeleti:** Açılış ekranı → (girişsiz) Login / Register veya (girişli) ana kabuk. Ana kabukta alt menü (Ana sayfa, Piyasalar, Portföy, Ligler, Menü; yetki koduna göre, 06 bölüm 6), her ekranın AppBar'ında bildirim zili ve okunmamış rozeti (FR-MOB-11); form sayfalarında zil yoktur. Ana sayfa, Piyasalar, Portföy ve Takip ettiklerim'de zilin yanında Fiyat alarmları kısayolu (`ALERT_MANAGE`), Piyasalar'da ayrıca Takip ettiklerim kısayolu (`WATCHLIST_MANAGE`) bulunur. Tablette (≥ 600 dp) alt menü yerine yan menü (NFR-MOB-01). Menü sayfası: İşlemler (Emirlerim, Takip ettiklerim, Fiyat alarmları), Yönetim (Kullanıcılar, Roller ve yetkiler, Piyasa yönetimi, Raporlar), Hesap (Profil, Ayarlar). Her veri ekranı Loading / Error / Empty durumlarını gösterir (NFR-MOB-02).
 
@@ -608,14 +608,14 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 | 3 | Emir ekranında ligin izinli piyasaları portföy cevabında yok; izinsiz piyasada backend 422 döner (FR-TRD-15) | Öneri: lig detayından okunup bilgi olarak yazılır. Backend isteği gerekmez |
 | 4 | `flutter_secure_storage` 11'in Android şifreleme ayarı | Faz 3'te paket kaynağından okunup 06'ya yazılır |
 | 5 | Kırılım noktaları (600 dp), tablet düzenleri, renkler | 05'te (Faz 2, G2) |
-| 6 | API alan adlarının kesin hâli (bu dosya web `requirements.md` adlarını kullanır) | 07'de Swagger'a göre (Faz 2, G2); fark çıkarsa bu dosya güncellenir |
+| 6 | API alan adlarının kesin hâli (bu dosya web `requirements.md` adlarını kullanır) | 09'da Swagger'a göre (Faz 2, G2); fark çıkarsa bu dosya güncellenir |
 
 ## Doğrulama
 
 Bash aracında, proje kökünden (`prompts/02-documentation.md` Doğrulama kontrol 2, 3, 4):
 
 ```bash
-w=/c/borsalig-web/docs/requirements.md; m=docs/prompts/02-functional-requirements.md
+w=/c/borsalig-web/docs/requirements.md; m=docs/02-functional-requirements.md
 grep -oE "N?FR-[A-Z]+-[0-9]{2}|INV-0[1-8]" $m | grep -v MOB | sort -u | while read n; do grep -q "$n" $w || echo "$n web'de yok"; done   # 2 boş çıktı
 grep -oE "^\| FR-[A-Z]+-[0-9]{2}" $w | cut -c3- | while read n; do grep -q "$n" $m || echo "$n 02'de yok"; done                         # 3 boş çıktı
 grep -oE "^\| N?FR-MOB-[0-9]{2}" $m | sort | uniq -d                                       # 4 boş çıktı

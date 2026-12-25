@@ -2,88 +2,108 @@
 tags: [borsalig, mobil, pdd, prompts]
 ---
 
-# Prompt dokümanları (PDD) – borsalig-mobile
+# Prompt dokümanları – yazım standardı ve indeks
 
-Flutter uygulamasını ve PDD dokümanlarını yapay zekâya yazdırırken kullanılan prompt'lar bu klasörde durur. Şablon web reposunun şablonuyla aynıdır (web K9, [borsalig-web/docs/prompts/README.md](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/docs/prompts/README.md)). O şablon da hocanın örneğinden (`C:\Projects\MobilGelistirme\flutter_pdd\flutter_pdd\prompts`) türetildi: aynı başlıklar, aynı `P-x.y` / `AC-x.y` numaraları, koddan prompt'a atıf. Mobil için eklenenler: ekran davranışı, yetki koduna göre görünürlük, backend'e atıf, `flutter analyze` / `flutter test` doğrulaması (karar M21).
+Bu klasör, yapay zekâ ajanına (Claude Code) verilen prompt'ları içerir. Amaç iki şeydir: hangi aşamada hangi komutun verildiğini kayıt altına almak ve aynı dokümanlarla benzer çıktıyı yeniden elde edebilmek.
 
-**Kaynak sırası:** web `docs/requirements.md` + mobil `02-functional-requirements.md` (ne yapılacak) → `docs/modules/<modül>.md` (nasıl görünecek ve davranacak) → bu klasördeki prompt (nasıl yaptırılacak) → kod → test. Kod değişecekse önce ilgili doküman ve prompt güncellenir, sonra kod.
+Kod prompt'larının biçimi 25 Ara'da değişti (karar M36). Yapı, [Yakıt Pusulası](https://github.com/Baki187/Yakit-Pusulasi/tree/main/docs/prompts) projesinin prompt standardından uyarlandı. `01-project-setup.md` ve `02-documentation.md` daha önceki biçimde (web K9) yazıldı ve öyle kalır.
 
-## Yöntem
+**Kaynak sırası:** web `docs/requirements.md` + [02](../02-functional-requirements.md) (ne yapılacak) → `docs/modules/<modül>.md` (nasıl görünecek ve davranacak) → bu klasördeki prompt (nasıl yaptırılacak) → kod → test → bitiş raporu → [10](../10-traceability.md) (izlenebilirlik). Kod değişecekse önce ilgili doküman ve prompt güncellenir, sonra kod.
 
-1. **Gereksinim:** Modülün `FR-...`, `FR-MOB-...` ve `INV-...` numaraları 02'de hazırdır.
-2. **Modül ve prompt dosyasını yaz:** Kod yazılmadan önce. Kullanıcı inceler ve onaylar. Doküman commit'i kod commit'inden önce gider, Git geçmişi bunun kanıtıdır.
-3. **Üret:** `P-x.y` prompt'ları sırayla yapay zekâya verilir. Her prompt tek bir sorumluluğa odaklanır (model, repository, provider, ekran, test).
-4. **Doğrula:** "Doğrulama" bölümündeki komutlar çalıştırılır, kabul kriterleri tek tek kontrol edilir, ekran emülatörde denenir.
-5. **Kaydet:** "Kullanım kaydı"na satır eklenir: hangi prompt, ne zaman, hangi model, ne çıktı, elle ne düzeltildi, hangi commit.
-6. **İzlenebilirlik:** `08-traceability.md`, Dart dosyalarının ilk satırındaki `// P-x.y` yorumu ve test adlarındaki `FR-...` numarası birlikte "gereksinim → prompt → kod → test" zincirini kurar.
+## 1. Dosya adı ve numaralandırma
 
-## Dosya adı ve numaralar
+1. Kod prompt'u: `P<nn>_<kebab-case-ingilizce-ad>.md` (ör. `P05_market.md`). Her dosyada tek prompt vardır.
+2. Numara çalıştırma sırasını gösterir. Numaralar P03'ten başlar; 01 ve 02, eski biçimdeki iki kayıt dosyasınındır.
+3. Numara **yeniden kullanılmaz**, commit'lenen dosyanın adı değişmez. Prompt düzeltilirse aynı dosyanın sonundaki "Sürüm notları"na `v2`, `v3` yazılır (ne değişti, neden). İptal edilen prompt silinmez, indekste "İptal" olur.
+4. İki numara arasına giren prompt harfli numara alır (ör. `P05B`). Geçerli çalıştırma sırası bölüm 5'teki indeks sırasıdır.
+5. Bitiş raporu: `raporlar/P<nn>_rapor.md`. Klasör ilk raporla birlikte açılır.
+6. Prompt'un aynen kopyaladığı dosyalar (ör. simge) `ekler/` altında durur.
+7. Doküman yazdıran prompt'lar kod prompt'u değildir: `02-documentation.md`'nin sonuna `P-2.x` numarasıyla eklenir (M22).
+8. Web reposunda da `P-7.3` gibi numaralar var. Başka repoya atıf her zaman repo adıyla başlar: `borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3)`.
 
-- Dosya: `NN-modul-adi.md`. `NN` yapım sırasıdır (aşağıdaki tablo). Adlar `Mobil.txt` örneğindeki gibi İngilizcedir.
-- Temel dokümanlar (`01-project-overview.md` … `08-traceability.md`) da bu klasördedir (M28). Prompt içermezler; numaraları `Mobil.txt` sırasıdır ve aynı numaralı prompt dosyasıyla ilgisi yoktur. Bir temel dokümanı yazan prompt `02-documentation.md`'dedir (P-2.3 → `04-database-design.md` gibi).
-- Prompt: `P-6.2` (06 numaralı dosyanın 2. prompt'u). Kabul kriteri: `AC-6.2`.
-- Commit'lenmiş bir dosyanın adı ve içindeki `P` / `AC` numaraları **değişmez**. Sonradan eklenen prompt sona eklenir, mantıken arada olsa bile. Kalkan prompt silinmez, başına "İptal:" yazılır.
-- Numaralarda düz tire (`-`) kullanılır.
-- Web reposunda da `P-7.3` gibi numaralar var. Karışmaması için başka repoya yapılan atıf her zaman repo adıyla başlar: `borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3)`.
+## 2. Prompt içi numaralandırma
 
-## Şablon
+1. Adımlar tek bir sayı dizisidir: `1`, `2`, `3`. Alt adımlar `3.1`, `3.2`.
+2. Kabul kriterleri `K1`, `K2` … Her kriter hangi adıma bağlı olduğunu yazar.
+3. Bitiş raporu aynı numaraları kullanır.
+4. Her adım tek bir iş yapar. Bir adım "ve" ile iki iş içeriyorsa bölünür.
+5. Adımı yapanın kim olduğu başında yazar: **[AJAN]** yapay zekâ, **[İNSAN]** kullanıcı (emülatör denemesi gibi).
 
-| Başlık | İçerik |
-|---|---|
-| **Amaç** | Kümenin tek cümlelik hedefi |
-| **Bağlam** | Önceki prompt kümelerinden ve mevcut koddan gelen bağımlılıklar |
-| **Gereksinimler** | Bu kümenin karşıladığı `FR-...`, `FR-MOB-...`, `INV-...` numaraları |
-| **Referans dokümanlar** | Prompt'la birlikte yapay zekâya verilen dosyalar ve bölümler |
-| **Promptlar** | `P-x.y`, kopyala-yapıştır hazır `text` blokları |
-| **Kabul kriterleri** | `AC-x.y`, ölçülebilir maddeler, her biri ilgili `FR` / `INV` ile |
-| **Kapsam dışı** | Bilerek yapılmayanlar |
-| **Çıktılar** | Üretilen veya değişen dosyalar ve testler |
-| **Doğrulama** | Çalıştırılan komutlar ve sonucu |
-| **Kullanım kaydı** | Prompt'ların ne zaman, hangi modelle kullanıldığı ve sonucu |
-
-Boş şablon:
+## 3. Prompt şablonu
 
 ````markdown
-# NN – Modül adı
+# P<nn> – Başlık
 
-**Amaç:** <tek cümle>
-
-**Bağlam:** <önceki kümeler: P-3.x ortak widget'lar, P-4.x ApiClient …>
-
-**Gereksinimler:** FR-XXX-01 … · FR-MOB-03 · INV-01
-
-**Referans dokümanlar:** `AGENTS.md`, `docs/prompts/02-functional-requirements.md` (<bölüm>), `docs/modules/<modül>.md`, `docs/prompts/06-authentication-authorization.md`, `docs/prompts/07-api-specification.md` (<endpoint'ler>)
-
-## Promptlar
-
-### P-N.1 – <tek sorumluluk>
-```text
-<yapay zekâya aynen verilecek metin>
-```
-
-## Kabul kriterleri
-- **AC-N.1** (FR-XXX-01) <ölçülebilir sonuç: ekranda ne görünür, hangi buton, hangi mesaj, hangi istek gider>
-
-## Kapsam dışı
-- <…>
-
-## Çıktılar
-<dosyalar ve testler>
-
-## Doğrulama
-| Komut | Sonuç |
+| Alan | Değer |
 |---|---|
-| `flutter analyze` | |
-| `flutter test` | |
+| ID | P<nn> |
+| Modül | <modül> |
+| Bağımlılık | P<mm> (veya yok) |
+| Girdi dokümanları | docs/07-coding-standards.md, docs/modules/<modül>.md, … (bölüm numaralarıyla) |
+| Hedef | <tek cümle> |
 
-## Kullanım kaydı
-| Tarih | Prompt | Model / araç | Çıktı özeti | Elle yapılan düzeltmeler | Commit |
-|---|---|---|---|---|---|
+## 1. Amaç ve kapsam
+<ne kurulur, hangi FR / FR-MOB karşılanır, hangi ekranlar>
+
+**Bu prompt'ta yoktur:** <bilerek yapılmayanlar>
+
+Bu prompt hedef durumu tarif eder. Hedefin bir parçası zaten varsa yeniden yazma; kabul kriterini çalıştır, uymuyorsa yalnızca farkı düzelt.
+
+## 2. Girdi dokümanları
+1. <ajanın önce okuyacağı dosya ve bölümler>
+
+## 3. Kısıtlar
+### 3.1 Sabit sürümler ve ayarlar
+| Öğe | Değer |
+|---|---|
+
+### 3.2 Kararlar
+| Konu | Karar |
+|---|---|
+
+### 3.3 YAPMA listesi
+1. <…>
+
+## 4. Adımlar
+1. **[AJAN] <iş>**: <dosya, sınıf, endpoint, yetki kodu adlarıyla>
+2. **[AJAN] Testler**: <hangi FR, hangi test dosyası>
+3. **[İNSAN] Emülatör denemesi**: <numaralı senaryo>
+4. **[AJAN] Doğrulama**: Bölüm 5'teki komutları çalıştır, gerçek çıktıyı rapora işle.
+
+## 5. Kabul kriterleri
+| K | Bağlı adım | Komut | Beklenen |
+|---|---|---|---|
+| K1 | 1–2 | `flutter analyze` | `No issues found!` |
+| K2 | 2 | `flutter test` | Başarısız 0; toplam ve yeni test sayısı raporda |
+
+Çalıştırılamayan komut için "çalıştırılmadı" yaz.
+
+## 6. Bitiş raporu
+`docs/prompts/README.md` bölüm 4 şablonuyla `docs/prompts/raporlar/P<nn>_rapor.md`. Ek: <prompt'a özgü bilgiler>
+
+## Sürüm notları
+- v1 (<tarih>): ilk yazım.
 ````
 
-## Prompt yazma kuralları
+### 3.1 Standart yapı
 
-Bir `P-x.y` şunları açıkça söyler (ilgisiz olanlar atlanır):
+Prompt'ların içeriği farklı, iskeleti aynıdır:
+
+1. Başlığın hemen altında beş satırlı özet tablosu bulunur.
+2. Altı numaralı bölüm yukarıdaki sırayla ve adlarla gelir, en sonda "Sürüm notları" vardır.
+3. Bölüm 3'ün en son alt başlığı her zaman "YAPMA listesi"dir. Gereksiz alt başlık yazılmaz, kalanlar yeniden numaralanır.
+4. Bölüm 4'te doğrulama adımı bulunur, bölüm 5 tek tablodur.
+5. Kabul kriteri ölçülebilir olur ve bir komuta bağlanır. Komutla denenemeyen kriter **[İNSAN]** adımına bağlanır: "İzleyici ile girişte 'Al' butonu görünmez". "Doğru çalışır" yazılmaz.
+
+Hızlı denetim (her dosya için sonuç `7` olmalı):
+
+```bash
+grep -cE "^## [1-6]\. |^## Sürüm notları" docs/prompts/P[0-9][0-9]*_*.md
+```
+
+### 3.2 Modül prompt'larında zorunlu içerik
+
+Aşağıdakiler `docs/modules/<modül>.md`'de 11 başlıkla tanımlıdır. Prompt bunlara atıf verir ve adımlara somut adlarla yansıtır (ilgisiz olanlar atlanır):
 
 - **Nereye:** `lib/` altındaki dosya ve sınıf adı; repository için `I` ön ekli arayüz + `impl/` sınıfı (M1).
 - **Sözleşme:** endpoint, HTTP metodu, modelin alanları (`fromJson` elle, M2), sayfa formatı, `ApiError` kodları.
@@ -91,16 +111,92 @@ Bir `P-x.y` şunları açıkça söyler (ilgisiz olanlar atlanır):
 - **Yetki:** ekranın ve her butonun yetki kodu (`PermissionGate`, M6), ek koşul (sahiplik, OWNER, emir durumu). Asıl kontrol backend'dedir.
 - **İş kuralı sınırı:** mobil hesap yapmaz (B11), backend'in değerini gösterir. Sadece form validasyonu yapılır.
 - **Test:** hangi `FR` / `FR-MOB`, hangi tür (model, widget, router), sahte repository ile (`overrideWithValue`).
-- **Sınır:** "Yalnızca şu dosyaları üret veya değiştir." Mevcut davranışı bozmaz.
-- **Backend etkisi 🔗:** Gereken alan veya endpoint API'de yoksa kod yazılmaz, `PLAN.md` "Backend istekleri"ne yazılır.
 
-Kabul kriterleri ölçülebilir olur. "Doğru çalışır" yazılmaz, "İzleyici ile girişte 'Al' butonu görünmez" yazılır.
+### 3.3 Ajan için sabit kurallar (her prompt'ta geçerli)
 
-Bir görevin ana prompt'u tam metin olarak yazılır. Kullanıcının yazdığı veya yapıştırdığı metin aynen girer, ajanın özeti onun yerine geçmez. Sonradan verilen küçük düzeltme istekleri kullanım kaydında tek satırla geçer (M15).
+1. Prompt'ta yazmayan dosya, paket veya özellik ekleme.
+2. Sürümleri projedeki gibi kullan, kendi seçtiğin sürüme geçme.
+3. Belirsiz bir nokta varsa tahmin etme, kullanıcıya sor. Cevap gelmediyse en dar yorumu uygula ve raporda "açık soru" olarak yaz.
+4. Gerçek şifre, anahtar veya token'ı koda, loga ya da rapora yazma.
+5. Commit atma, değişiklikleri çalışma dizininde bırak. Commit kullanıcı isteyince yapılır.
+6. Kabul kriterlerindeki komutları gerçekten çalıştır. Çalıştırmadığını "çalıştırılmadı" diye yaz.
+7. Prompt hedef durumu tarif eder. Hedefin bir parçası zaten varsa yeniden yazma, kriteri çalıştırıp doğrula, yalnızca farkı düzelt.
+8. Çalışırken prompt'u ve girdi dokümanlarını değiştirme. Hata veya çelişki bulursan söyle; önce doküman güncellenir, sonra kod. İş bitince güncellenen kayıtlar: bitiş raporu, bu indeks, `docs/10-traceability.md`, `docs/PLAN.md` kutusu.
+9. Gereken alan veya endpoint API'de yoksa kod yazma, `docs/PLAN.md` "Backend istekleri"ne ekle ve kullanıcıya söyle. 🔗
 
-## Genel sistem bağlamı (kod prompt'ları)
+## 4. Bitiş raporu şablonu
 
-Faz 3'ten itibaren her kod prompt'unun başına eklenir. Kısa bir özettir, çelişirse `AGENTS.md` geçerlidir.
+Ajan işin sonunda bu başlıklarla `docs/prompts/raporlar/P<nn>_rapor.md` dosyasını yazar:
+
+```markdown
+# P<nn> raporu
+
+Tarih: … · Prompt sürümü: v1 · Model / araç: … · Commit: (commit'ten sonra)
+
+## Adım sonuçları
+| Adım | Sonuç (geçti / kaldı / atlandı) | Not |
+|---|---|---|
+
+## Kabul kriterleri
+| K | Komut | Beklenen | Gerçekleşen | Sonuç |
+|---|---|---|---|---|
+
+## Değişen ve oluşan dosyalar
+## Prompt'tan sapmalar ve sebepleri
+## Düzeltme istekleri ve elle yapılan düzeltmeler
+## Açık sorular ve sorunlar
+```
+
+- Rapor ajanın beyanıdır, asıl kanıt kabul kriterlerindeki komutlardır. Kullanıcı aynı komutları çalıştırıp kontrol eder.
+- "Düzeltme istekleri ve elle yapılan düzeltmeler": kullanıcının sonradan verdiği her düzeltme isteği ve elle yaptığı her değişiklik tek satır (M15).
+
+## 5. İndeks
+
+**Durum:** Planlandı (henüz yazılmadı) → Taslak (yazıldı) → Çalıştırıldı (ajan uyguladı) → Doğrulandı (kabul kriterlerinin hepsi geçti).
+
+### Plan ve doküman prompt'ları (eski biçim)
+
+| Dosya | İçerik | Durum |
+|---|---|---|
+| [01-project-setup.md](01-project-setup.md) | `PLAN.md`, `AGENTS.md`, `CLAUDE.md` (P-1.1, P-1.2) | ✅ 17 Ara |
+| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01, 02, 03, 04, 06 ve 10 iskeleti ✅ · 05, 07, 08, 09 ⏳ Faz 2 |
+
+### Kod prompt'ları
+
+Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşir.
+
+| ID | Ad | Faz | Ekranlar | Bağımlılık | Gereksinimler | Durum |
+|---|---|---|---|---|---|---|
+| P03 | Mobil iskelet ve ortak widget'lar (`mobile-skeleton`) | 3 | LoadingView, ErrorView, EmptyState, PermissionGate | yok | FR-MOB, NFR-MOB | Planlandı |
+| P04 | Kimlik doğrulama (`authentication`) | 3 | Açılış, 1 Login, 2 Register, 3 Dashboard (basit hâli) | P03 | AUTH, FR-MOB | Planlandı |
+| P05 | Piyasa (`market`) | 4 | 4 Piyasalar, 5 Varlık detayı | P04 | MKT, SIM | Planlandı |
+| P06 | Emir ve portföy (`trading`) | 4 | 6 Emir ver, 7 Emirlerim, 8 Portföy | P05 | TRD, PRT | Planlandı |
+| P07 | Ligler (`league`) | 5 | 9 Ligler, 10 Lig oluştur/düzenle, 11 Lig detayı | P06 | LGE | Planlandı |
+| P08 | İzleme listesi ve alarm (`watchlist-alerts`) | 5 | 17 İzleme listesi, 18 Fiyat alarmları | P05 | WCH, ALR | Planlandı |
+| P09 | Bildirim (`notification`) | 5 | 12 Bildirimler, rozet | P06, P07, P08 | NTF | Planlandı |
+| P10 | Dashboard, profil ve ayarlar (`dashboard`) | 6 | 3 Dashboard, 13 Profil, 19 Ayarlar | P07, P08 | ANN, AUTH, FR-MOB | Planlandı |
+| P11 | Kullanıcı yönetimi (`user-management`) | 6 | 14 Kullanıcı yönetimi | P04 | USR | Planlandı |
+| P12 | Rol yönetimi (`role-management`) | 6 | 15 Rol ve yetki yönetimi | P04 | ROLE | Planlandı |
+| P13 | Piyasa ve varlık yönetimi (`market-management`) | 6 | 16 Piyasa ve varlık yönetimi | P05 | MKT, SIM, ANN | Planlandı |
+| P14 | Raporlar (`reporting`) | 6 | 20 İstatistikler ve raporlar | P04 | RPT | Planlandı |
+| P15 | Test (`testing`) | 7 | `test/`, `docs/test-plan.md` | P03–P14 | INV, NFR-MOB | Planlandı |
+| P16 | Yayın (`release`) | 7 | Release APK, kök `README.md` | P15 | NFR-MOB | Planlandı |
+
+## 6. Koda ve teste atıf, kalite kapısı
+
+- **Dart dosyası:** ilk satır `// P05 – Piyasalar ekranı`. Dosya birden çok prompt'tan geliyorsa hepsi yazılır (`// P05 – Piyasalar ekranı, P13 – yönetim bağlantısı`).
+- **Test:** adında `FR-...` veya `FR-MOB-...` numarası olur: `test('FR-AUTH-04 8 karakterden kısa şifreyle kayıt formu gönderilmez', ...)`. `K` numarası test adına yazılmaz.
+
+Bir prompt şu koşullarda "Doğrulandı" olur:
+
+1. `flutter analyze` temiz, `flutter test` yeşil
+2. İlgili ekranlar emülatörde canlı backend'le denendi (`docs/test-plan.md`)
+3. Bütün `K` satırları raporda gerçek çıktıyla dolu
+4. İndeks, `docs/10-traceability.md` ve `docs/PLAN.md` güncel
+
+## 7. Genel sistem bağlamı (kod prompt'ları)
+
+Her kod prompt'uyla birlikte verilir. Kısa bir özettir, çelişirse `AGENTS.md` geçerlidir.
 
 ```text
 Sen deneyimli bir Flutter geliştiricisisin. Proje: "BorsaLig Mobil" (sanal bakiyeyle hisse alım-satımı ve yatırım ligleri), repo: borsalig-mobil. Backend ayrı bir repoda (borsalig-web, Spring Boot), uygulama onun canlı /api/v1 REST API'sini kullanır.
@@ -115,43 +211,5 @@ Sen deneyimli bir Flutter geliştiricisisin. Proje: "BorsaLig Mobil" (sanal baki
 - Token ve şifre loglanmaz; token sadece flutter_secure_storage'da tutulur.
 - Kod İngilizce; arayüz metinleri ve dokümanlar Türkçe.
 - Testler: test adında gereksinim numarası (FR-..., FR-MOB-...). Sahte repository overrideWithValue ile verilir.
-- Yalnızca istenen dosyaları üret, mevcut davranışı bozma. Ürettiğin her Dart dosyasının ilk satırına hangi prompt'tan geldiğini yaz: // P-x.y – kısa açıklama
+- Yalnızca istenen dosyaları üret, mevcut davranışı bozma. Ürettiğin her Dart dosyasının ilk satırına hangi prompt'tan geldiğini yaz: // P<nn> – kısa açıklama
 ```
-
-Doküman prompt'larının (`02-documentation.md`) bağlamı kendi dosyasındadır.
-
-## Koda ve teste atıf
-
-- **Dart dosyası:** ilk satır `// P-5.2 – Piyasalar ekranı`. Dosya birden çok prompt'tan geliyorsa hepsi yazılır (`// P-6.1 – Emir ekranı, P-6.4 – iptal`).
-- **Test:** adında `FR-...` veya `FR-MOB-...` numarası olur: `test('FR-AUTH-04 8 karakterden kısa şifreyle kayıt formu gönderilmez', ...)`. `AC` numarası test adına yazılmaz, `AC` ile `FR` arasındaki bağ prompt dosyasında durur.
-
-## Kalite kapısı
-
-Bir prompt kümesi şu koşullarda bitmiş sayılır:
-
-1. `flutter analyze` temiz
-2. `flutter test` yeşil
-3. İlgili ekranlar emülatörde canlı backend'le denendi (`docs/test-plan.md`)
-4. Bütün `AC` maddeleri kontrol edildi, "Doğrulama" tablosu dolu
-5. Kullanım kaydı, `08-traceability.md` ve aşağıdaki tablo güncel
-
-## Prompt kümeleri
-
-| # | Prompt kümesi | Faz | Ekranlar / dokümanlar | Durum |
-|---|---|---|---|---|
-| [01](01-project-setup.md) | Proje kurulumu: plan, kurallar, Flutter iskeleti | 0, 3 | `PLAN.md`, `AGENTS.md`, `CLAUDE.md`; iskelet Faz 3'te | ✅ plan (17 Ara) · ⏳ iskelet |
-| [02](02-documentation.md) | PDD temel dokümanları | 1, 2 | 01–08 | ⏳ |
-| 03 | Ortak widget'lar (`ui-components`) | 3 | LoadingView, ErrorView, EmptyState, PermissionGate | ⏳ |
-| 04 | Kimlik doğrulama (`authentication`) | 3 | 1 Login, 2 Register, 13 Profil | ⏳ |
-| 05 | Piyasa (`market`) | 4, 6 | 4 Piyasalar, 5 Varlık detayı, 16 Piyasa ve varlık yönetimi | ⏳ |
-| 06 | Emir ve portföy (`trading`) | 4 | 6 Emir ver, 7 Emirlerim, 8 Portföy | ⏳ |
-| 07 | Ligler (`league`) | 5 | 9 Ligler, 10 Lig oluştur/düzenle, 11 Lig detayı | ⏳ |
-| 08 | İzleme listesi ve alarm (`watchlist-alerts`) | 5 | 17 İzleme listesi, 18 Fiyat alarmları | ⏳ |
-| 09 | Bildirim (`notification`) | 5 | 12 Bildirimler, rozet | ⏳ |
-| 10 | Dashboard ve ayarlar (`dashboard`) | 6 | 3 Dashboard, 19 Ayarlar | ⏳ |
-| 11 | Kullanıcı yönetimi (`user-management`) | 6 | 14 Kullanıcı yönetimi | ⏳ |
-| 12 | Rol yönetimi (`role-management`) | 6 | 15 Rol ve yetki yönetimi | ⏳ |
-| 13 | Raporlar (`reporting`) | 6 | 20 İstatistikler ve raporlar | ⏳ |
-| 14 | Test (`testing`) | 7 | `test/`, `docs/test-plan.md` | ⏳ |
-
-Liste büyürse yeni küme sona eklenir (`15-...`).

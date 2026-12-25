@@ -8,7 +8,7 @@ tags: [borsalig, mobil, pdd, plan]
 > Ödev metni: `Mobil.txt` · Kod ve çalışma kuralları: [[AGENTS]] · Projenin bütün kararları: [BorsaLig.md (web reposu)](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md) · Web planı: [web PLAN.md](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/docs/PLAN.md)
 > Bu plan sadece **borsalig-mobile** (Flutter uygulaması + PDD dokümantasyonu). Backend ve web arayüzü `borsalig-web` reposunda.
 
-**Şu an:** Faz 1 (G1, 21 Ara). 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34), 05'e Faz 2'de girer
+**Şu an:** Faz 1 (G1, 21 Ara). 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34), 05'e Faz 2'de girer. 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Sıradaki: Faz 2
 
 **İşaretler:** `- [ ]` yapılacak · `- [x]` bitti · #birlikte = birlikte, adım adım yapılır · 🔗 = web projesini etkiler
 
@@ -17,7 +17,7 @@ tags: [borsalig, mobil, pdd, plan]
 **PDD sırası (her modülde aynı):**
 
 ```
-gereksinim (02) → modül dokümanı (modules/) → prompt dokümanı (prompts/) → kod → test → izlenebilirlik (08) → prompt kullanım kaydı
+gereksinim (02) → modül dokümanı (modules/) → prompt dokümanı (prompts/) → kod → test → bitiş raporu (prompts/raporlar/) → izlenebilirlik (10)
 ```
 
 Kod, modül ve prompt dokümanı commit'lendikten sonra yazılır. Commit sırası: önce dokümanlar, sonra kod.
@@ -41,29 +41,31 @@ Kod, modül ve prompt dokümanı commit'lendikten sonra yazılır. Commit sıras
 | M11 | Backend reddini gösterme | ✅ | Ayarlar'da sadece debug derlemede "Geliştirici modu: gizli butonları göster". İzleyici "Al"a basar → 403 → `ApiError` mesajı. |
 | M12 | Mobil test kapsamı | ✅ | Model/çözümleme, route guard, widget testleri (login validasyonu, Empty/Error, role göre menü) + `docs/test-plan.md`'de elle senaryolar. Test adında gereksinim numarası. |
 | M13 | Mobile özel gereksinimler | ✅ | `FR-MOB-xx`, `NFR-MOB-xx`. Sadece mobil 02'de. Ortak olanlar web `requirements.md` numaralarıyla. |
-| M14 | Backend prompt kayıtları | ✅ Web reposunda | Web `docs/prompts/`, web K9 şablonuyla (`borsalig-web/docs/prompts/README.md`). Mobil prompt dosyaları da aynı şablonu kullanır (M21). Mobil prompt dosyaları ve 08 web prompt'larına `borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3)` biçiminde atıf yapar. 🔗 |
-| M15 | Prompt kayıt yoğunluğu | ✅ | Görevin ana prompt'u tam metin, düzeltmeler kullanım kaydında tek satır. |
+| M14 | Backend prompt kayıtları | ✅ Web reposunda | Web `docs/prompts/`, web K9 şablonuyla (`borsalig-web/docs/prompts/README.md`). Mobil kod prompt'larının biçimi ayrıdır (M36). Mobil prompt dosyaları ve 10 web prompt'larına `borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3)` biçiminde atıf yapar. 🔗 |
+| M15 | Prompt kayıt yoğunluğu | ✅ | Görevin ana prompt'u tam metin, düzeltmeler tek satır. Yeri: `01` ve `02` prompt dosyalarında kullanım kaydı, kod prompt'larında (M36) bitiş raporu. |
 | M16 | BorsaLig.md | ✅ Kopya yok | Mobil repoda kopya tutulmaz, web reposuna link verilir. `Mobil.txt` repoda durur. |
 | M17 | 04 ve 06'nın rolü | ✅ | Kesin hâlleriyle G1'de yazılır, web Faz 3 (entity) ve Faz 4 (auth) prompt'larına referans olur. 🔗 |
 | M18 | Ekran öncelikleri | ✅ | P1 (15) ve P2 (5), aşağıdaki "Ekranlar" bölümü. |
 | M19 | Mobil demo günü | ⏳ | 4–8 Ocak arası. Gün belli olunca takvim güncellenir. |
 | M20 | Canlı API adresi | ✅ Render | `https://borsalig.onrender.com/api/v1` (web K3), `--dart-define=API_BASE_URL` ile verilir. Ücretsiz sunucu 15 dk istek gelmezse uyur, açılışı yaklaşık 2 dk sürer: dio zaman aşımı ve ilk açılış mesajı buna göre. Demodan önce adres açılır. |
-| M21 | Prompt dosyaları | ✅ Web K9 şablonu | 21 Ara. Numaralı ad (`01-project-setup.md` … `14-testing.md`, `Mobil.txt` adları korunur), `P-x.y` / `AC-x.y`, her Dart dosyasının ilk satırında `// P-x.y`. Kurallar `docs/prompts/README.md`. 🔗 |
-| M22 | Doküman prompt'ları | ✅ Önceden yazılır | 21 Ara. 01–08'i yazdıran prompt'lar (`prompts/02-documentation.md`, P-2.x) önce yazılır, kullanıcı onaylar, sonra çalıştırılır. Aynı referanslarla aynı dokümanın yeniden üretilebilmesi için. |
+| M21 | Prompt dosyaları | Değişti → M36 | 25 Ara'dan beri sadece `01-project-setup.md` ve `02-documentation.md` için geçerli. Eski karar (web K9 şablonu), 21 Ara: Numaralı ad (`01-project-setup.md` … `14-testing.md`, `Mobil.txt` adları korunur), `P-x.y` / `AC-x.y`, her Dart dosyasının ilk satırında `// P-x.y`. Kurallar `docs/prompts/README.md`. 🔗 |
+| M22 | Doküman prompt'ları | ✅ Önceden yazılır | 21 Ara. Temel dokümanları (01–10) yazdıran prompt'lar (`prompts/02-documentation.md`, P-2.x) önce yazılır, kullanıcı onaylar, sonra çalıştırılır. Aynı referanslarla aynı dokümanın yeniden üretilebilmesi için. |
 | M23 | 02'nin kapsamı | ✅ | 21 Ara. Mobilde görünen davranışı olan FR satır alır (ekran, mobil davranış, görünürlük). Sadece backend'i ilgilendirenler modül sonunda numarasıyla listelenir. Web'deki her FR (23 Ara: 147) 02'de bir kez geçer. |
 | M24 | Emir ekranında ön kontrol | ✅ Komisyon hesaplanmaz | 21 Ara. Ekranda kullanılabilir nakit veya adet ile "≈ adet × son fiyat (komisyon hariç)" görünür. Satışta adet kullanılabilir adetten büyükse form hatası. Alımda buton engellenmez, kararı backend verir (422). |
 | M25 | Alarm düzenleme | ✅ Yok | 21 Ara. API'de düzenleme yok, tetiklenen alarm yeniden açılmaz (FR-ALR-04). Alarm silinip yenisi kurulur. |
 | M26 | Yönetim ekranları | ✅ | 21 Ara. Ekran 16, `MARKET_MANAGE`, `INSTRUMENT_*`, `MARKET_EVENT_TRIGGER`, `ANNOUNCEMENT_*` kodlarından herhangi biri varsa açılır, her sekme kendi koduyla görünür. Piyasa ve sektör CRUD'u mobilde yok (web arayüzü ve Swagger). Ekran 14'te "Kullanıcı ekle" (`USER_CREATE`, FR-USR-03). |
 | M27 | Oturum ayrıntıları | ✅ | 21 Ara, 06'ya girer. Login ve register cevabındaki 401 oturum kapatmaz, form hatası olarak görünür. Ağ hatası veya zaman aşımında token silinmez, "Tekrar dene" gösterilir. `/users/me` uygulama öne gelince ve her 403'te yenilenir, menü buna göre güncellenir (B3). Zamanlar İstanbul saatiyle ve ofsetsiz gelir (NFR-API-08), dönüştürülmeden gösterilir. `expiresAt` cihaz saatiyle karşılaştırılmaz, 401'e güvenilir. |
-| M28 | Temel dokümanların yeri | ✅ `docs/prompts/` | 21 Ara, kullanıcı kararı. `01…08` temel dokümanları (`01-project-overview` … `08-traceability`) prompt dosyalarıyla aynı klasörde durur. Aynı numaralı iki dosya yan yana olur (ör. `04-database-design.md` ve `04-authentication.md`), bilerek böyle. Ad soneki ayırır: temel doküman konuyu, prompt dosyası modülü anlatır. `P-x.y` numarası sadece prompt dosyalarından gelir. |
+| M28 | Temel dokümanların yeri | Değişti → M35 | Eski karar (`docs/prompts/`), 21 Ara, kullanıcı kararı: `01…08` temel dokümanları (`01-project-overview` … `08-traceability`) prompt dosyalarıyla aynı klasörde durur. Aynı numaralı iki dosya yan yana olur (ör. `04-database-design.md` ve `04-authentication.md`), bilerek böyle. Ad soneki ayırır: temel doküman konuyu, prompt dosyası modülü anlatır. `P-x.y` numarası sadece prompt dosyalarından gelir. |
 | M29 | Tasarım yönü | ✅ "Puan Durumu" | 24 Ara, kullanıcı kararı (üç yön arasından). Uygulama lig tablosu gibi açılır, kullanıcının sırası öne çıkar. Bütün ekranlar: [tasarım tuvali](https://claude.ai/artifact/ReQpQggME1qpWu5WB4ydyu). Renk, yazı ve boşluk kuralları `05-ui-ux-guidelines.md`'ye yazılır (Faz 2). |
 | M30 | Alt ekranlar | ✅ | 24 Ara. Numaralı 20 ekran ve numaraları değişmez. Sadece API'si hazır olan alt ekranlar eklenir ve bağlı oldukları ekranın numarasıyla anılır ("Alt ekranlar" tablosu). Form ve liste olanlar diyalog yerine ayrı sayfadır; onay diyalogları kalır. |
 | M31 | Ana sayfa düzeni | ✅ Kaydırmalı | 24 Ara. Üst çubuk ve alt menü sabit, içerik kayar. Yatırımcı'da sıra: lig sırası, kişisel portföy, takip ettikleri, diğer ligleri, piyasalar, duyurular. Takip bölümü için `GET /watchlists` çağrılır (`WATCHLIST_MANAGE`). |
 | M32 | "Takip ettiklerim" | ✅ | 24 Ara. Ekran 17'nin arayüzdeki adı "Takip ettiklerim"dir. Dokümanlarda, kodda ve gereksinimlerde adı "İzleme listesi" (WCH) kalır. |
 | M33 | Yükleme göstergesi ve giriş geçişi | ✅ | 24 Ara. Tek gösterge: sırası değişen üç çubuk (NFR-MOB-11). Giriş başarılı olunca kullanıcının çubuğu ekranı kaplar ve ana sayfadaki satırına oturur (FR-MOB-16). Flutter'ın kendi animasyonlarıyla yapılır, yeni paket yok. |
 | M34 | Hitap dili | ⏳ | Tasarımda "sen", 02'deki metinlerde ve backend mesajlarında "siz" var. Biri seçilince 02'deki metinler veya tasarım buna göre düzeltilir. |
+| M35 | Temel dokümanların yeri ve numarası | ✅ `docs/` | 25 Ara, kullanıcı kararı. Örnek: [Yakıt Pusulası](https://github.com/Baki187/Yakit-Pusulasi/tree/main/docs) doküman yapısı. Temel dokümanlar `docs/01…10-*.md`, prompt'lar `docs/prompts/` altında. 01–06 aynı kalır, `07-coding-standards.md` ve `08-deployment.md` eklenir (Faz 2), API şartnamesi 09, izlenebilirlik 10 olur. 25 Ara'dan önceki kayıtlarda "07" API şartnamesi, "08" izlenebilirliktir. 🔗 B20 |
+| M36 | Kod prompt'larının biçimi | ✅ `P<nn>_<ad>.md` | 25 Ara, kullanıcı kararı. Örnek M35'teki repo. Her dosyada tek prompt: özet tablo, altı bölüm (amaç, girdi dokümanları, kısıtlar ve YAPMA listesi, **[AJAN]** / **[İNSAN]** adımları, komutlu `K1…` kriterleri, bitiş raporu) ve sürüm notları. Rapor `prompts/raporlar/P<nn>_rapor.md`. Dart dosyasının ilk satırı `// P05 – …`. Numaralar P03'ten başlar; 01 ve 02 eski biçimde kayıt olarak kalır, doküman prompt'ları (P-2.x) orada sürer. Kurallar ve indeks `docs/prompts/README.md`. |
 
-**Web'den gelen kararlar (G1, 21 Ara):** Mobil ekranlar şu web kararlarına göre yazılır, burada tekrar tartışılmaz: K9 (prompt şablonu), K10 (kapalı piyasada emir kuyruğa girer, dört emir durumu), S2 (para 2, fiyat 4 hane), S3 (lig başlamadan emir yok), S4 (reddedilen emir saklanır), S5 (blokaj, kullanılabilir nakit ve adet), S6 (lig bitince bekleyen emirler iptal), S7 (çıkışta token sadece cihazdan silinir), S8 (geçmişi olan kullanıcı silinmez, pasifleşir), S9 (roller sabit, sadece yetki listesi değişir), S10 (tek sanal para birimi), S11 (hafta sonu kapalı, CRYPTO açık), S12 (kişisel portföy 100.000), S13 (ligden ayrılma, OWNER başlamamış ligi siler). 24 Ara'da eklenenler (web Faz 8): S15 (pasif varlığa alarm kurulamaz, izleme listesine eklenebilir), S16 (son aktif Admin pasifleştirilemez, silinemez, rolü değiştirilemez), S17 (canlıda ilk Admin veritabanında sorguyla yapılır, diğer rollerin hesaplarını Admin `POST /admin/users` ile açar). Ayrıntı: web `docs/requirements.md` "Açık sorular" ve web `PLAN.md`.
+**Web'den gelen kararlar (G1, 21 Ara):** Mobil ekranlar şu web kararlarına göre yazılır, burada tekrar tartışılmaz: K9 (web prompt şablonu; mobilde M36), K10 (kapalı piyasada emir kuyruğa girer, dört emir durumu), S2 (para 2, fiyat 4 hane), S3 (lig başlamadan emir yok), S4 (reddedilen emir saklanır), S5 (blokaj, kullanılabilir nakit ve adet), S6 (lig bitince bekleyen emirler iptal), S7 (çıkışta token sadece cihazdan silinir), S8 (geçmişi olan kullanıcı silinmez, pasifleşir), S9 (roller sabit, sadece yetki listesi değişir), S10 (tek sanal para birimi), S11 (hafta sonu kapalı, CRYPTO açık), S12 (kişisel portföy 100.000), S13 (ligden ayrılma, OWNER başlamamış ligi siler). 24 Ara'da eklenenler (web Faz 8): S15 (pasif varlığa alarm kurulamaz, izleme listesine eklenebilir), S16 (son aktif Admin pasifleştirilemez, silinemez, rolü değiştirilemez), S17 (canlıda ilk Admin veritabanında sorguyla yapılır, diğer rollerin hesaplarını Admin `POST /admin/users` ile açar). Ayrıntı: web `docs/requirements.md` "Açık sorular" ve web `PLAN.md`.
 
 **Varsayılanlar:** "Herkes" = giriş yapmış tüm roller; login ve register dışında her ekran giriş ister. Kod İngilizce, arayüz ve dokümanlar Türkçe, çoklu dil yok. Model adları sade (`Order`, `Instrument`). Sadece Android (Mac yok).
 
@@ -126,9 +128,9 @@ Yükleniyor, boş ve hata durumları ayrı ekran değildir, ortak widget'lardır
 | Tarih        | İş                                                                                        |
 | ------------ | ----------------------------------------------------------------------------------------- |
 | 17 Ara (Per) | Faz 0 – Plan ve kurallar                                                                  |
-| 21 Ara (Pzt) | 🔗 **G1** · Faz 1 – PDD temel dokümanları 01–04, 06, 08 (web Faz 2 21 Ara'da bitti)       |
+| 21 Ara (Pzt) | 🔗 **G1** · Faz 1 – PDD temel dokümanları 01–04, 06, izlenebilirlik (web Faz 2 21 Ara'da bitti) |
 | 22–30 Ara    | Sadece web. Mobilde iş yok.                                                               |
-| 31 Ara (Per) | 🔗 **G2** · Faz 2 – 05 ve 07, API kontrolü ve hazırlık (web Faz 11 bitince)               |
+| 31 Ara (Per) | 🔗 **G2** · Faz 2 – 05, 07, 08, 09, API kontrolü ve hazırlık (web Faz 11 bitince)       |
 | 1 Oca (Cum)  | Faz 3 – İskelet + auth #birlikte                                                          |
 | 2 Oca (Cmt)  | Faz 4 – Piyasa, emir, portföy. **Akşam web `main` donar:** bundan sonra backend değişmez. |
 | 3 Oca (Paz)  | Faz 5 – Lig, izleme listesi, alarm, bildirim                                              |
@@ -157,10 +159,10 @@ Yükleniyor, boş ve hata durumları ayrı ekran değildir, ortak widget'lardır
 Flutter uygulaması `borsalig-web`'in `/api/v1` API'sine canlı HTTPS adresinden `Authorization: Bearer <token>` ile istek atar. Kurallar [[AGENTS]] içinde ("Backend ile bağlantı").
 
 **Geçiş noktaları:**
-- **G1 – 21 Ara:** Web gereksinimleri (`docs/requirements.md`) hazır, mobilde Faz 1 yapılır: 01, 02, 03, 04, 06 ve 08'in iskeleti. 04 ve 06 web Faz 3 ve 4'ün referansı olduğu için önce gelir. 05 ve 07 G2'nin başına kalır (web `PLAN.md`, 21 Ara kararı). Mobil kod G2'de başladığı için "önce doküman, sonra kod" kuralı bozulmaz. Sonra 22–30 Aralık sadece web.
+- **G1 – 21 Ara:** Web gereksinimleri (`docs/requirements.md`) hazır, mobilde Faz 1 yapılır: 01, 02, 03, 04, 06 ve 08'in iskeleti. 04 ve 06 web Faz 3 ve 4'ün referansı olduğu için önce gelir. 05 ve 07 G2'nin başına kalır (web `PLAN.md`, 21 Ara kararı). Buradaki 07 ve 08 eski numaralardır, şimdi 09 ve 10 (M35). Mobil kod G2'de başladığı için "önce doküman, sonra kod" kuralı bozulmaz. Sonra 22–30 Aralık sadece web.
 - **G2 – 31 Ara:** Web Faz 11 bitince mobile geçilir, demoya kadar mobilde kalınır.
 
-**Mobilin backend'den beklediği:** canlı HTTPS adres, Swagger, değişmeyen `RootEntity`/`ApiError` formatı (401/403 dahil), her rolden demo kullanıcısı, aynı gereksinim numaraları, test adlarında gereksinim numarası (08 için).
+**Mobilin backend'den beklediği:** canlı HTTPS adres, Swagger, değişmeyen `RootEntity`/`ApiError` formatı (401/403 dahil), her rolden demo kullanıcısı, aynı gereksinim numaraları, test adlarında gereksinim numarası (10 için).
 
 ### Backend istekleri
 
@@ -187,6 +189,7 @@ B1–B16, 21 Ara'da web `PLAN.md` "Mobil backend istekleri" bölümünde gereksi
 | B17 | `GET /portfolios` listesinde her portföy için emir verilebilir olup olmadığını gösteren bilgi: ligin durumu (`leagueStatus`) ve kullanıcının ligden ayrılıp ayrılmadığı (`leftAt` veya benzeri). Ayrıca FR-PRT-02 ve FR-LGE-10'da süren ligden ayrılan üyenin portföyünün ve liginin listede kalıp kalmadığı netleşmeli (FR-LGE-23 "okuyabilir" diyor). Yeni alan ekler, mevcut sözleşmeyi bozmaz. | Emir ver (portföy seçimi), Portföy, Ligler | Eşlendi (21 Ara, web `4954499`): FR-PRT-02 (`leagueStatus`, `leftAt`) · FR-LGE-10, 23 · yeni FR-LGE-25 (API'deki lig durumu saate göre) · portföy kısmı web Faz 6'da yapıldı (23 Ara, web `3a15354`), lig kısmı web Faz 7'de yapıldı (23 Ara, web `468aadd`, `ecc359f`) |
 | B18 | Güvenlik zincirinde: (1) `/api/v1/admin/**` için rol adıyla URL kuralı olmasın (`BorsaLig.md` §15 taslağındaki `hasAnyRole`), sadece `@PreAuthorize(hasAuthority)`; yoksa Admin'in bir `/admin/**` yetkisini başka role vermesi (FR-ROLE-04) çalışmaz. (2) Sadece `register` ve `login` açık olsun, `/auth/**` değil; `logout` tokenlı (NFR-SEC-03, FR-AUTH-15). (3) Pasifleştirilen kullanıcının token'ıyla gelen 401'de "hesap pasif" mesajı (FR-AUTH-11). Ayrıntı: `06-authentication-authorization.md` bölüm 10 | Rol-yetki demosu, oturum düşmesi | Eşlendi (21 Ara, web `c540522`): NFR-SEC-03, yeni NFR-SEC-08 · FR-AUTH-11, 15 · web Faz 4, canlıda (22 Ara, web `b39ed68`) |
 | B19 | Varlık yönetimi ekranında pasif varlıkların görünmesi: FR-MKT-03 pasif varlıkları listelemiyor. Yönetim yetkisi (`INSTRUMENT_UPDATE` veya `INSTRUMENT_DELETE`) olan kullanıcı pasif varlıkları da görebilmeli ki yeniden aktifleştirebilsin veya silebilsin (FR-MKT-11, 12). Öneri: `GET /instruments`'a `includeInactive=true` parametresi, sadece bu yetkilerden biri olana etkili (yoksa yok sayılır); cevapta `active` alanı. Yeni parametre ve alan ekler, mevcut sözleşmeyi bozmaz | Piyasa ve varlık yönetimi (16) | Eşlendi (21 Ara, web `2573752`): FR-MKT-03 (`active` her varlıkta, `includeInactive=true` yetkisizde yok sayılır) · web Faz 5, yapıldı (22 Ara, web `b62fd52`) |
+| B20 | Mobil temel dokümanlar `docs/prompts/` altından `docs/` altına taşındı, `08-traceability.md` → `10-traceability.md` (M35). Web'deki atıfların yolu güncellenmeli: `docs/prompts/README.md`, `docs/prompts/03…11`, `docs/requirements.md`, `BorsaLig.md`, `SeedDataTest.java` içindeki yorum. API veya davranış değişmez | PDD | ⏳ Kullanıcı web oturumunda işler |
 
 ---
 
@@ -204,7 +207,7 @@ B1–B16, 21 Ara'da web `PLAN.md` "Mobil backend istekleri" bölümünde gereksi
 
 ## Faz 1 – PDD temel dokümanları 🔗 G1 (21 Ara)
 
-Web `docs/requirements.md` commit'lendi (21 Ara). Kod yok, sadece doküman. Dokümanları yazdıran prompt'lar önceden `prompts/02-documentation.md`'de yazılır (M22), kullanım kayıtları da orada.
+Web `docs/requirements.md` commit'lendi (21 Ara). Kod yok, sadece doküman. Dokümanları yazdıran prompt'lar önceden `prompts/02-documentation.md`'de yazılır (M22), kullanım kayıtları da orada. Bu bölümdeki 07 ve 08 o günkü numaralardır (şimdi 09 ve 10, M35).
 
 - [x] Hazırlık (P-2.2): `prompts/README.md` (K9, M21), `project-setup.md` → `01-project-setup.md`, `prompts/02-documentation.md`, bu plan ve `AGENTS.md` güncellendi
 - [x] Backend istekleri B1–B16 web `PLAN.md`'ye eşlendi 🔗
@@ -225,22 +228,25 @@ Web `docs/requirements.md` commit'lendi (21 Ara). Kod yok, sadece doküman. Dok�
 
 ## Faz 2 – API kontrolü ve hazırlık 🔗 G2 (31 Ara)
 
-Faz 1'den buraya taşınanlar: 05 ve 07 (web `PLAN.md`, 21 Ara kararı). Prompt'ları `prompts/02-documentation.md`'nin sonuna eklenir (P-2.9 ve sonrası).
+Faz 1'den buraya taşınanlar: 05 ve 09 (web `PLAN.md`, 21 Ara kararı; 09'un o günkü numarası 07). 07 ve 08, M35 ile eklendi. Prompt'ları `prompts/02-documentation.md`'nin sonuna eklenir (P-2.10 ve sonrası).
 
+- [x] Doküman yapısı (25 Ara, P-2.9): temel dokümanlar `docs/` altında, 08 → `10-traceability.md` (M35); `prompts/README.md` yeni yazım standardı ve indeks (M36); bu plan, `AGENTS.md`, `CLAUDE.md` ve bağlantılar güncellendi
 - [ ] `05-ui-ux-guidelines.md`: tasarım tuvalinden (M29) renk, tipografi, ortak widget'lar, Loading/Error/Empty, responsive kuralları, 20 ekran ve navigasyon akışı (Mermaid), yetki koduna göre alt menü
-- [ ] `07-api-specification.md`: Swagger'dan tek seferde; her ekranın endpoint'i, istek ve cevap örnekleri, `ApiError` kodları
-- [ ] Swagger üzerinden her ekranın endpoint'i var mı, alanlar 07 ile aynı mı (B1–B13, B17 kontrolü). Eksik varsa hemen web'e bildirilir (2 Ocak akşamına kadar düzeltilebilir).
+- [ ] `07-coding-standards.md` (M35): dil, sürümler, klasör yapısı ve adlandırma, kod kalıpları, test ve güvenlik kuralları. Kaynak: `AGENTS.md`, 03 bölüm 3, 9 ve 10, `prompts/README.md` bölüm 7
+- [ ] `08-deployment.md` (M35): canlı ortam (Render, Neon), `API_BASE_URL`, release APK ve imza, sunucunun uyanması, yayın kontrolü. Kaynak: 03 bölüm 8, M20, web `PLAN.md`
+- [ ] `09-api-specification.md`: Swagger'dan tek seferde; her ekranın endpoint'i, istek ve cevap örnekleri, `ApiError` kodları
+- [ ] Swagger üzerinden her ekranın endpoint'i var mı, alanlar 09 ile aynı mı (B1–B13, B17 kontrolü). Eksik varsa hemen web'e bildirilir (2 Ocak akşamına kadar düzeltilebilir).
 - [ ] Canlı adreste her rolden demo kullanıcısıyla giriş denendi (Swagger veya curl)
 - [ ] Web'in değiştirdiği bir şey 01–04 ve 06'yı etkiliyorsa dokümanlar güncellenir
-- [ ] Commit: 05 + 07
+- [ ] Commit: 05, 07, 08, 09
 
-**Bitti sayılır:** 05 ve 07 commit'lendi, her P1 ekranın endpoint'i canlıda çalışıyor.
+**Bitti sayılır:** 05, 07, 08 ve 09 commit'lendi, her P1 ekranın endpoint'i canlıda çalışıyor.
 
 ---
 
 ## Faz 3 – İskelet + auth #birlikte (1 Oca)
 
-Önce: `modules/user-management.md` (kayıt/giriş kısmı), `prompts/01-project-setup.md` (iskelet prompt'ları, P-1.3 ve sonrası), `prompts/03-ui-components.md`, `prompts/04-authentication.md`.
+Önce: `modules/user-management.md` (kayıt/giriş kısmı), `prompts/P03_mobile-skeleton.md` (iskelet ve ortak widget'lar), `prompts/P04_authentication.md`.
 
 - [ ] Paket: `shared_preferences`. Android emülatör (telefon + tablet) hazır.
 - [ ] `core/`: `AppConfig` (`API_BASE_URL`), tema, sabitler (yetki kodları), `ApiException`
@@ -249,7 +255,7 @@ Faz 1'den buraya taşınanlar: 05 ve 07 (web `PLAN.md`, 21 Ara kararı). Prompt'
 - [ ] `core/router/`: go_router, girişsiz kullanıcıyı login'e yönlendirme, yetki koduna göre route koruması ve alt menü (M6)
 - [ ] Ekranlar: Login, Register, Dashboard (basit hâli). Otomatik giriş, çıkış.
 - [ ] Testler: login validasyonu (widget), route guard, `ApiError` çözümleme
-- [ ] Prompt kullanım kayıtları, 08'e satırlar
+- [ ] Bitiş raporları, 10'a satırlar
 
 **Bitti sayılır:** emülatörde canlı backend'e kayıt ve giriş oluyor, uygulama kapanıp açılınca oturum sürüyor, çıkışta token siliniyor, süresi dolmuş token login'e atıyor. `flutter analyze` temiz, testler yeşil.
 
@@ -257,7 +263,7 @@ Faz 1'den buraya taşınanlar: 05 ve 07 (web `PLAN.md`, 21 Ara kararı). Prompt'
 
 ## Faz 4 – Piyasa, emir, portföy (2 Oca)
 
-Önce: `modules/market.md`, `modules/trading.md`, `modules/portfolio.md`, `prompts/05-market.md`, `prompts/06-trading.md`.
+Önce: `modules/market.md`, `modules/trading.md`, `modules/portfolio.md`, `prompts/P05_market.md`, `prompts/P06_trading.md`.
 
 - [ ] Piyasalar #birlikte (ilk tam ekran, sonrakilerin kalıbı): arama, piyasa/sektör filtresi, Loading/Error/Empty
 - [ ] Varlık detayı: fl_chart fiyat grafiği, ekran açıkken `Timer.periodic` ile yenileme (ekrandan çıkınca durur)
@@ -265,7 +271,7 @@ Faz 1'den buraya taşınanlar: 05 ve 07 (web `PLAN.md`, 21 Ara kararı). Prompt'
 - [ ] Emirlerim / işlem geçmişi: sayfalama, dört durum, `REJECTED` için ret nedeni, `PENDING` için bloke tutar ve iptal (`ORDER_CANCEL`), işlem geçmişi sekmesi
 - [ ] Portföy: lig seçimi, nakit / bloke / kullanılabilir nakit, pozisyonda bloke adet, kâr/zarar (backend'den, B11)
 - [ ] Testler: model `fromJson`, sahte repository ile Piyasalar Empty/Error, İzleyici'de "Al" butonu yok
-- [ ] Prompt kullanım kayıtları, 08'e satırlar
+- [ ] Bitiş raporları, 10'a satırlar
 
 **Bitti sayılır:** Yatırımcı canlıda hisse alıp satıyor, portföy ve bakiye güncelleniyor. İzleyici "Al"ı görmüyor.
 
@@ -273,7 +279,7 @@ Faz 1'den buraya taşınanlar: 05 ve 07 (web `PLAN.md`, 21 Ara kararı). Prompt'
 
 ## Faz 5 – Lig, izleme listesi, alarm, bildirim (3 Oca)
 
-Önce: `modules/league.md`, `modules/watchlist-alerts.md`, `modules/notification.md`, `prompts/07-league.md`, `prompts/08-watchlist-alerts.md`, `prompts/09-notification.md`.
+Önce: `modules/league.md`, `modules/watchlist-alerts.md`, `modules/notification.md`, `prompts/P07_league.md`, `prompts/P08_watchlist-alerts.md`, `prompts/P09_notification.md`.
 
 - [ ] Ligler: `LEAGUE_JOIN` varsa liglerim + davet koduyla katılma, yoksa tüm ligler (M8)
 - [ ] Lig oluştur / düzenle (OWNER, başlamamış ligde), izinli piyasa seçimi
@@ -282,7 +288,7 @@ Faz 1'den buraya taşınanlar: 05 ve 07 (web `PLAN.md`, 21 Ara kararı). Prompt'
 - [ ] İzleme listesi (P2): ekle, çıkar, yeniden adlandır
 - [ ] Fiyat alarmları (P2): listele, kur, sil (düzenleme yok, M25)
 - [ ] Testler: sıralama ekranında Empty, davet kodu validasyonu
-- [ ] Prompt kullanım kayıtları, 08'e satırlar
+- [ ] Bitiş raporları, 10'a satırlar
 
 **Bitti sayılır:** iki kullanıcı aynı lige katılıp sıralamada görünüyor, alarm tetiklenince bildirim geliyor.
 
@@ -290,7 +296,7 @@ Faz 1'den buraya taşınanlar: 05 ve 07 (web `PLAN.md`, 21 Ara kararı). Prompt'
 
 ## Faz 6 – Dashboard, profil, ayarlar, yönetim (4 Oca)
 
-Önce: `modules/dashboard.md`, `modules/user-management.md` (yönetim kısmı), `modules/role-management.md`, `modules/reporting.md`, `prompts/10-dashboard.md`, `prompts/11-user-management.md`, `prompts/12-role-management.md`, `prompts/13-reporting.md`. Profil `prompts/04-authentication.md`'nin, piyasa yönetimi `prompts/05-market.md`'nin sonuna eklenir.
+Önce: `modules/dashboard.md`, `modules/user-management.md` (yönetim kısmı), `modules/role-management.md`, `modules/reporting.md`, `prompts/P10_dashboard.md` (dashboard, profil, ayarlar), `prompts/P11_user-management.md`, `prompts/P12_role-management.md`, `prompts/P13_market-management.md`, `prompts/P14_reporting.md`.
 
 - [ ] Dashboard: yetki koduna göre bölümler (M6), son duyurular
 - [ ] Profil: ad ve şifre değiştirme (B2); eski şifre yanlışsa 422 mesajı, oturum kapanmaz (FR-AUTH-14)
@@ -300,7 +306,7 @@ Faz 1'den buraya taşınanlar: 05 ve 07 (web `PLAN.md`, 21 Ara kararı). Prompt'
 - [ ] Ayarlar (P2): tema, yenileme aralığı, geliştirici modu (M11), sunucu/sürüm bilgisi, çıkış
 - [ ] Raporlar (P2): sayı kartları + iki grafik (M10)
 - [ ] Testler: role göre menü (4 rol), geliştirici modu kapalıyken gizli buton yok
-- [ ] Prompt kullanım kayıtları, 08'e satırlar
+- [ ] Bitiş raporları, 10'a satırlar
 
 **Bitti sayılır:** 4 rolle giriş yapınca 4 farklı menü görünüyor. Admin yetkiyi kaldırınca kullanıcının bir sonraki isteği 403 alıyor.
 
@@ -309,12 +315,12 @@ Faz 1'den buraya taşınanlar: 05 ve 07 (web `PLAN.md`, 21 Ara kararı). Prompt'
 ## Faz 7 – Test, izlenebilirlik, teslim (5 Oca)
 
 - [ ] `docs/test-plan.md`: modül dokümanlarındaki test senaryoları, emülatörde çalıştırma sonuçları (geçti/kaldı)
-- [ ] `prompts/14-testing.md`: test yazdırma prompt'ları ve kayıtları
+- [ ] `prompts/P15_testing.md`: eksik testleri tamamlayan prompt ve raporu
 - [ ] Telefon ve tablet emülatöründe responsive kontrol (en az Piyasalar, Varlık detayı, Portföy)
-- [ ] `08-traceability.md` eksiksiz: her gereksinim → modül → prompt → kod (mobil + web) → test
+- [ ] `10-traceability.md` eksiksiz: her gereksinim → modül → prompt → kod (mobil + web) → test
 - [ ] Tutarlılık turu: dokümanlar ile kodun gerçek durumu aynı mı (ekran listesi, endpoint'ler, yetkiler)
 - [ ] README: proje özeti, backend reposunun linki, canlı API adresi, çalıştırma, demo kullanıcıları, ekran görüntüleri
-- [ ] Release APK (`--dart-define` ile canlı adres)
+- [ ] Release APK (`--dart-define` ile canlı adres): `prompts/P16_release.md`, `08-deployment.md`
 - [ ] Demo provası: 4 rolle giriş → farklı menüler, geliştirici moduyla 403, yetki değişikliği, alım → portföy → sıralama. Ücretsiz sunucuyu önceden uyandır.
 
 **Bitti sayılır:** aşağıdaki kontrol listesi tamamen işaretli.
@@ -362,11 +368,11 @@ Faz 1'den buraya taşınanlar: 05 ve 07 (web `PLAN.md`, 21 Ara kararı). Prompt'
 - [ ] Merkezi rol ve yetki yönetimi → Rol ve yetki yönetimi ekranı (Faz 6)
 
 **PDD (en önemli şart)**
-- [ ] Md dokümanlar: genel bakış, gereksinimler, mimari, veritabanı, UI/UX, auth → 01–04, 06 (Faz 1), 05 (Faz 2)
+- [ ] Md dokümanlar: genel bakış, gereksinimler, mimari, veritabanı, UI/UX, auth → `docs/` 01–04, 06 (Faz 1), 05, 07–09 (Faz 2)
 - [ ] Modül dokümanları, her birinde 11 başlık → `modules/` (Faz 3–6)
 - [ ] Prompt dokümanları: tam metin, referans dokümanlar, kabul kriterleri → `prompts/`
-- [ ] Hangi aşamada hangi prompt'un verildiği kayıtlı → kullanım kayıtları + commit geçmişi
-- [ ] Gereksinim → prompt → kod → test izlenebilirliği → `08-traceability.md`
+- [ ] Hangi aşamada hangi prompt'un verildiği kayıtlı → prompt indeksi, bitiş raporları, kullanım kayıtları + commit geçmişi
+- [ ] Gereksinim → prompt → kod → test izlenebilirliği → `10-traceability.md`
 - [ ] Aynı dokümanlarla benzer çıktı: prompt'lar tam metin ve referanslı → prompt şablonu
 - [ ] Önce gereksinim, sonra kod: doküman commit'leri kod commit'lerinden önce → Git geçmişi
 - [ ] Üretilen kod incelendi ve test edildi → testler + `test-plan.md` + "Elle yapılan düzeltmeler" sütunu
