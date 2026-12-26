@@ -506,7 +506,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | `DELETE /admin/instruments/{id}` | `INSTRUMENT_DELETE` | Geçmişi olan 422 | FR-MKT-12 |
 | `POST /admin/market-events`, `POST /admin/simulator/pause`, `POST /admin/simulator/resume`, `GET /admin/simulator` | `MARKET_EVENT_TRIGGER` | — | FR-SIM-08…10 |
 | `POST /orders` | `ORDER_CREATE` | Portföy sahipliği | FR-TRD-01…16, 19, 25, 26, 29 |
-| `GET /orders?portfolioId=` | `PORTFOLIO_READ` | Portföy sahipliği | FR-TRD-18 |
+| `GET /orders?portfolioId=` (`&status=`) | `PORTFOLIO_READ` | Portföy sahipliği. `status` isteğe bağlı (`PENDING`, `FILLED`, `REJECTED`, `CANCELLED`), bilinmeyen değer 400 | FR-TRD-18 |
 | `POST /orders/{id}/cancel` | `ORDER_CANCEL` | Emir sahipliği, `PENDING` değilse 422 | FR-TRD-22, 23 |
 | `GET /portfolios` (`?leagueId=`) | `PORTFOLIO_READ` | Sadece kendi portföyleri | FR-PRT-02 |
 | `GET /portfolios/{id}`, `GET /portfolios/{id}/trades` | `PORTFOLIO_READ` | Sahiplik | FR-PRT-03…07 |
