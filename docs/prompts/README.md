@@ -8,6 +8,8 @@ Bu klasör, yapay zekâ ajanına (Claude Code) verilen prompt'ları içerir. Ama
 
 Kod prompt'larının biçimi 25 Ara'da değişti (karar M36). Yapı, [Yakıt Pusulası](https://github.com/Baki187/Yakit-Pusulasi/tree/main/docs/prompts) projesinin prompt standardından uyarlandı. `01-project-setup.md` ve `02-documentation.md` daha önceki biçimde (web K9) yazıldı ve öyle kalır.
 
+30 Ara'da aynı altı bölümün içine eklemeler yapıldı (karar M37). [SahaBul](https://github.com/eneshasanbese/SahaBul/tree/main/docs)'dan: önceki ve sonraki prompt'la bağlantı, dosya tablosu, uç durumlar, adım sonu kontrolü. Yakıt Pusulası'ndan: `grep` ile denetlenen ortak kurallar. Bölüm sayısı, modül dokümanı, bitiş raporu ve "önce doküman commit'i" kuralı değişmedi.
+
 **Kaynak sırası:** web `docs/requirements.md` + [02](../02-functional-requirements.md) (ne yapılacak) → `docs/modules/<modül>.md` (nasıl görünecek ve davranacak) → bu klasördeki prompt (nasıl yaptırılacak) → kod → test → bitiş raporu → [10](../10-traceability.md) (izlenebilirlik). Kod değişecekse önce ilgili doküman ve prompt güncellenir, sonra kod.
 
 ## 1. Dosya adı ve numaralandırma
@@ -45,7 +47,10 @@ Kod prompt'larının biçimi 25 Ara'da değişti (karar M36). Yapı, [Yakıt Pus
 ## 1. Amaç ve kapsam
 <ne kurulur, hangi FR / FR-MOB karşılanır, hangi ekranlar>
 
-**Bu prompt'ta yoktur:** <bilerek yapılmayanlar>
+**Bu prompt'ta yoktur:** <bilerek yapılmayanlar ve hangi prompt'ta yapılacakları>
+
+**Öncekinden gelir:** <P<mm>'nin bıraktığı sınıf, provider, widget, route; koddaki adıyla>
+**Sonrakine kalır:** <bu prompt'un bıraktığı adlar ve onları kullanacak prompt>
 
 Bu prompt hedef durumu tarif eder. Hedefin bir parçası zaten varsa yeniden yazma; kabul kriterini çalıştır, uymuyorsa yalnızca farkı düzelt.
 
@@ -61,12 +66,22 @@ Bu prompt hedef durumu tarif eder. Hedefin bir parçası zaten varsa yeniden yaz
 | Konu | Karar |
 |---|---|
 
-### 3.3 YAPMA listesi
+### 3.3 Dosyalar
+| Yol | Yeni / değişir | İçerik |
+|---|---|---|
+
+### 3.4 Uç durumlar
+| Durum | Beklenen davranış | Nasıl denenir (test veya [İNSAN] adımı) |
+|---|---|---|
+
+### 3.5 YAPMA listesi
 1. <…>
 
 ## 4. Adımlar
 1. **[AJAN] <iş>**: <dosya, sınıf, endpoint, yetki kodu adlarıyla>
+   Kontrol: `<kısa komut>` → <beklenen>
 2. **[AJAN] Testler**: <hangi FR, hangi test dosyası>
+   Kontrol: `flutter test test/<dosya>` → hepsi geçer
 3. **[İNSAN] Emülatör denemesi**: <numaralı senaryo>
 4. **[AJAN] Doğrulama**: Bölüm 5'teki komutları çalıştır, gerçek çıktıyı rapora işle.
 
@@ -75,6 +90,7 @@ Bu prompt hedef durumu tarif eder. Hedefin bir parçası zaten varsa yeniden yaz
 |---|---|---|---|
 | K1 | 1–2 | `flutter analyze` | `No issues found!` |
 | K2 | 2 | `flutter test` | Başarısız 0; toplam ve yeni test sayısı raporda |
+| K3 | 1–2 | `docs/prompts/README.md` 3.5'teki ortak denetim | 1–7 beklenen sonuçta |
 
 Çalıştırılamayan komut için "çalıştırılmadı" yaz.
 
@@ -94,6 +110,9 @@ Prompt'ların içeriği farklı, iskeleti aynıdır:
 3. Bölüm 3'ün en son alt başlığı her zaman "YAPMA listesi"dir. Gereksiz alt başlık yazılmaz, kalanlar yeniden numaralanır.
 4. Bölüm 4'te doğrulama adımı bulunur, bölüm 5 tek tablodur.
 5. Kabul kriteri ölçülebilir olur ve bir komuta bağlanır. Komutla denenemeyen kriter **[İNSAN]** adımına bağlanır: "İzleyici ile girişte 'Al' butonu görünmez". "Doğru çalışır" yazılmaz.
+6. "Öncekinden gelir / Sonrakine kalır", "Dosyalar" ve "Uç durumlar" her kod prompt'unda bulunur. Adlar tahminle değil koddan yazılır: prompt'un taslağı, bir önceki prompt çalıştırıldıktan sonra gerçek dosya ve sınıf adlarıyla karşılaştırılır.
+7. Kod değiştiren her [AJAN] adımı tek satırlık bir "Kontrol" ile biter. Kontrol geçmeden sonraki adıma geçilmez, böylece hata çıktığı adımda bulunur.
+8. Bir prompt yaklaşık 1.200–2.500 kelimedir. Modül dokümanında yazan kural kopyalanmaz, bölüm numarasıyla atıf verilir. Daha uzunu genellikle bölünmesi gereken bir iştir.
 
 Hızlı denetim (her dosya için sonuç `7` olmalı):
 
@@ -114,7 +133,7 @@ Aşağıdakiler `docs/modules/<modül>.md`'de 11 başlıkla tanımlıdır. Promp
 
 ### 3.3 Ajan için sabit kurallar (her prompt'ta geçerli)
 
-1. Prompt'ta yazmayan dosya, paket veya özellik ekleme.
+1. Prompt'ta yazmayan dosya, paket veya özellik ekleme (tek istisna kural 11).
 2. Sürümleri projedeki gibi kullan, kendi seçtiğin sürüme geçme.
 3. Belirsiz bir nokta varsa tahmin etme, kullanıcıya sor. Cevap gelmediyse en dar yorumu uygula ve raporda "açık soru" olarak yaz.
 4. Gerçek şifre, anahtar veya token'ı koda, loga ya da rapora yazma.
@@ -123,6 +142,50 @@ Aşağıdakiler `docs/modules/<modül>.md`'de 11 başlıkla tanımlıdır. Promp
 7. Prompt hedef durumu tarif eder. Hedefin bir parçası zaten varsa yeniden yazma, kriteri çalıştırıp doğrula, yalnızca farkı düzelt.
 8. Çalışırken prompt'u ve girdi dokümanlarını değiştirme. Hata veya çelişki bulursan söyle; önce doküman güncellenir, sonra kod. İş bitince güncellenen kayıtlar: bitiş raporu, bu indeks, `docs/10-traceability.md`, `docs/PLAN.md` kutusu.
 9. Gereken alan veya endpoint API'de yoksa kod yazma, `docs/PLAN.md` "Backend istekleri"ne ekle ve kullanıcıya söyle. 🔗
+10. "Öncekinden gelir" listesindeki bir şey kodda yoksa veya adı farklıysa ikinci bir kopyasını yazma. Adı farklıysa koddakini kullan; hiç yoksa en küçük çalışan hâlini ait olduğu klasörde kur. İkisini de raporda sapma olarak yaz.
+11. "Dosyalar" tablosunda olmayan küçük bir ortak yardımcı gerçekten gerekiyorsa eklenebilir, raporda sebebiyle sapma olarak yazılır. Yeni paket bu istisnaya girmez.
+
+### 3.4 Uç durum listesi
+
+Prompt yazılırken bu listeden ilgili olanlar "Uç durumlar" tablosuna alınır, ekrana özel olanlar eklenir. Her satır bir teste veya bir **[İNSAN]** adımına bağlanır.
+
+| # | Durum | Beklenen | Kaynak |
+|---|---|---|---|
+| 1 | Aynı anda birkaç istek 401 alır | Oturum bir kez kapanır, tek SnackBar çıkar | FR-MOB-04 |
+| 2 | Çıkıştan veya yeni girişten sonra eski istek cevap verir | Önceki kullanıcının verisi görünmez, eski token'ın 401'i yeni oturumu kapatmaz | FR-MOB-07 |
+| 3 | Ekran kapandıktan sonra cevap gelir | Hata oluşmaz (`context.mounted`), timer durmuştur | FR-MOB-10 |
+| 4 | Sunucu uyuyor, ilk cevap yaklaşık 2 dakika sürer | 10 saniyeden sonra "Sunucu uyanıyor" metni, 150 saniyelik zaman aşımı | FR-MOB-03, NFR-MOB-03 |
+| 5 | Yazma isteğine cevap gelmez | İşlem yapılmış olabilir: otomatik tekrar gönderilmez, kullanıcı ilgili listeye yönlendirilir (öneri, web emir formu da böyle) | M27 |
+| 6 | Butona iki kez basılır | İstek bir kez gider, buton cevap gelene kadar kapalıdır | 02 ortak kurallar |
+| 7 | Periyodik yenileme hata alır | Son veri ekranda kalır, küçük uyarı görünür | FR-MOB-10 |
+| 8 | Eski arama veya filtrenin cevabı yenisinden sonra gelir | Ekranda son seçimin sonucu kalır | FR-MOB-14 |
+| 9 | Ekran açıkken yetki kalkar veya kayıt silinir | 403'te mesaj ve yetki yenileme, 404'te "Kayıt bulunamadı" | FR-MOB-05, 06 |
+| 10 | 360 dp ekran, büyük sistem yazısı, uzun ad | Taşma uyarısı yoktur | NFR-MOB-01 |
+| 11 | Backend bilinmeyen bir sabit değer veya yeni alan gönderir | Kod olduğu gibi gösterilir, uygulama çökmez | NFR-API-03 |
+| 12 | Cihazın saat dilimi UTC | Zaman dönüştürülmeden gösterilir | NFR-API-08, M27 |
+
+### 3.5 Ortak denetim
+
+Her kod prompt'unun kriterlerinden biri budur. Bash aracında, proje kökünden:
+
+```bash
+# 1 Sabit renk sadece temada → boş
+grep -rnE "Colors\.|Color\(0x" lib --include=*.dart | grep -vE "^lib/core/theme/|Colors\.transparent"
+# 2 Rol adıyla karar yok (M6) → sadece rol etiketlerinin tanımlandığı dosya
+grep -rnE "['\"](ADMIN|MARKET_MANAGER|INVESTOR|VIEWER)['\"]" lib --include=*.dart
+# 3 Loglama yok (NFR-MOB-04) → boş
+grep -rnE "\b(print|debugPrint)\(|LogInterceptor|dart:developer" lib --include=*.dart
+# 4 Adres koda yazılmamış (NFR-MOB-05) → boş
+grep -rnE "https?://" lib --include=*.dart
+# 5 Ekran ve widget'lar servise veya repository'ye doğrudan gitmiyor (03 bölüm 3) → boş
+grep -rnE "^import .*(services|repositories)/" lib/screens lib/widgets --include=*.dart
+# 6 Her Dart dosyasının ilk satırı prompt numarası (NFR-MOB-10) → boş
+for f in $(find lib test -name "*.dart"); do head -1 "$f" | grep -qE "^// P[0-9]{2}[A-Z]? " || echo "$f"; done
+# 7 Paket listesi değişmemiş → boş (prompt'un 3.1 tablosunda yazan paket hariç)
+git diff --stat HEAD -- pubspec.yaml
+```
+
+`pubspec.yaml` veya `android/` değiştiyse ek kriter: `flutter build apk --debug --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1` hatasız biter.
 
 ## 4. Bitiş raporu şablonu
 
@@ -159,7 +222,7 @@ Tarih: … · Prompt sürümü: v1 · Model / araç: … · Commit: (commit'ten 
 | Dosya | İçerik | Durum |
 |---|---|---|
 | [01-project-setup.md](01-project-setup.md) | `PLAN.md`, `AGENTS.md`, `CLAUDE.md` (P-1.1, P-1.2) | ✅ 17 Ara |
-| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01, 02, 03, 04, 06 ve 10 iskeleti ✅ · 05, 07, 08, 09 ⏳ Faz 2 |
+| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01–09 ve 10 iskeleti ✅ (05, 07, 08, 09: P-2.11–P-2.14, 30 Ara) |
 
 ### Kod prompt'ları
 
@@ -181,6 +244,26 @@ Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşi
 | P14 | Raporlar (`reporting`) | 6 | 20 İstatistikler ve raporlar | P04 | RPT | Planlandı |
 | P15 | Test (`testing`) | 7 | `test/`, `docs/test-plan.md` | P03–P14 | INV, NFR-MOB | Planlandı |
 | P16 | Yayın (`release`) | 7 | Release APK, kök `README.md` | P15 | NFR-MOB | Planlandı |
+
+### Birden çok prompt'a bölünen işler
+
+Bir işin hangi parçasının hangi prompt'ta yapılacağı burada durur; prompt'ların "Bu prompt'ta yoktur" ve "Sonrakine kalır" satırları buna uyar. Bölünme plandır, ilgili prompt yazılınca kesinleşir.
+
+| İş | İlk prompt | Sonraki prompt'lar |
+|---|---|---|
+| Route'lar ve menü | P03 router iskeleti · P04 `redirect`, yetki koruması, alt menü, Menü sayfası | Her ekran prompt'u kendi route'unu ve menü öğesini ekler. Ekranı henüz olmayan öğe menüde görünmez |
+| Ana sayfa (3) | P04 basit hâli (ad ve çıkış) | P10 tam hâli (M31) |
+| Girişten ana sayfaya geçiş (FR-MOB-16) | P04 geçişsiz açılış | P10, çubuğun oturacağı satır orada oluşur |
+| `/users/me` yenileme (FR-MOB-06) | P04 403 sonrası ve öne gelince | P10 ad değişince · P12 kendi rolü kaydedilince |
+| Ayarlar (19) | P03 `SettingsStorage` ve varsayılanlar | P05 yenileme aralığını okur · P10 ekranı |
+| Geliştirici modu (FR-MOB-13) | P03 `PermissionGate` desteği · P04 route korumasında | P10 anahtarı (sadece debug) |
+| Periyodik yenileme (FR-MOB-10) | P05 ortak kalıp, ekran 4 ve 5 | P06 portföy · P07 lig detayı |
+| Tablet düzeni (NFR-MOB-01) | P04 yan menü | P05 4 → 5 · P07 9 → 11 · P11 kullanıcı listesi ve detayı |
+| Varlık detayı (5) butonları | P05 ekranın kendisi | P06 "Al" ve "Sat" · P08 "Takip listesine ekle" ve "Alarm kur" |
+| Üst çubuk simgeleri | P04 üst çubuk | P08 alarm ve takip kısayolları · P09 zil ve rozet (FR-MOB-11) |
+| Duyurular | P10 gösterim | P13 yönetim (ekran 16) |
+| `modules/user-management.md` | P04 kayıt ve giriş | P10 profil · P11 yönetim |
+| `modules/market.md` | P05 piyasa ve varlık | P13 yönetim |
 
 ## 6. Koda ve teste atıf, kalite kapısı
 

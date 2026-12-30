@@ -171,11 +171,11 @@ Demo 4–8 Ocak 2027 arasında. Ayrıntı ve kayma planı `PLAN.md` "Takvim"de.
 | [02 – Fonksiyonel gereksinimler](02-functional-requirements.md) | Web gereksinimlerinin mobilde nasıl göründüğü ve mobile özel gereksinimler (`FR-MOB`) |
 | [03 – Teknik mimari](03-technical-architecture.md) | Flutter katmanları, Riverpod, router, ApiClient, klasör yapısı |
 | [04 – Veritabanı tasarımı](04-database-design.md) | 20 tablo, kolonlar, kısıtlar, ilişkiler, silme davranışı, başlangıç verisi |
-| 05 – UI/UX kuralları (`05-ui-ux-guidelines.md`) | Tema, ekran düzenleri, responsive kurallar, Loading/Error/Empty (Faz 2'de yazılacak) |
+| 05 – UI/UX kuralları (`05-ui-ux-guidelines.md`) | Tema, ekran düzenleri, responsive kurallar, Loading/Error/Empty |
 | [06 – Kimlik doğrulama ve yetki](06-authentication-authorization.md) | Akışlar, token, HTTP durumları, yetki kodları, ekran ve buton eşlemesi |
-| 07 – Kodlama standartları (`07-coding-standards.md`) | Adlandırma, kod kalıpları, test ve güvenlik kuralları (Faz 2'de yazılacak) |
-| 08 – Yayın ve işletim (`08-deployment.md`) | Canlı ortam, release APK, yayın kontrolü (Faz 2'de yazılacak) |
-| 09 – API şartnamesi (`09-api-specification.md`) | Mobilin kullandığı endpoint'ler, istek ve cevap alanları (Faz 2'de yazılacak) |
+| 07 – Kodlama standartları (`07-coding-standards.md`) | Adlandırma, kod kalıpları, test ve güvenlik kuralları |
+| 08 – Yayın ve işletim (`08-deployment.md`) | Canlı ortam, release APK, yayın kontrolü |
+| 09 – API şartnamesi (`09-api-specification.md`) | Mobilin kullandığı endpoint'ler, istek ve cevap alanları |
 | [10 – İzlenebilirlik](10-traceability.md) | Gereksinim → modül → prompt → kod → test tablosu |
 | [Prompt kuralları](prompts/README.md) | Prompt yazım standardı, şablonlar, numaralama, Flutter sistem bağlamı, prompt indeksi |
 | [PLAN](PLAN.md) | Fazlar, görevler, mobil kararları (M1…), backend istekleri (B1…) |

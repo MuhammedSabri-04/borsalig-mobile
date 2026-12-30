@@ -8,7 +8,7 @@ tags: [borsalig, mobil, pdd, plan]
 > Ödev metni: `Mobil.txt` · Kod ve çalışma kuralları: [[AGENTS]] · Projenin bütün kararları: [BorsaLig.md (web reposu)](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md) · Web planı: [web PLAN.md](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/docs/PLAN.md)
 > Bu plan sadece **borsalig-mobile** (Flutter uygulaması + PDD dokümantasyonu). Backend ve web arayüzü `borsalig-web` reposunda.
 
-**Şu an:** Faz 1 (G1, 21 Ara). 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34), 05'e Faz 2'de girer. 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Sıradaki: Faz 2
+**Şu an:** Faz 2 (G2, 30 Ara). Faz 1'de (G1, 21 Ara) 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34). 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Web tarafı 28 Ara'da bitti (web Faz 10), 30 Ara'da mobile geçildi ve prompt şablonu genişletildi (M37). Aynı gün Faz 2'de 05, 07, 08 ve 09 yazıldı (P-2.11–P-2.14), API'de eksik çıkmadı. Sıradaki: Faz 2'nin kalanı (dört rolle canlı giriş, 05'teki açık noktalar, commit), sonra Faz 3
 
 **İşaretler:** `- [ ]` yapılacak · `- [x]` bitti · #birlikte = birlikte, adım adım yapılır · 🔗 = web projesini etkiler
 
@@ -61,9 +61,10 @@ Kod, modül ve prompt dokümanı commit'lendikten sonra yazılır. Commit sıras
 | M31 | Ana sayfa düzeni | ✅ Kaydırmalı | 24 Ara. Üst çubuk ve alt menü sabit, içerik kayar. Yatırımcı'da sıra: lig sırası, kişisel portföy, takip ettikleri, diğer ligleri, piyasalar, duyurular. Takip bölümü için `GET /watchlists` çağrılır (`WATCHLIST_MANAGE`). |
 | M32 | "Takip ettiklerim" | ✅ | 24 Ara. Ekran 17'nin arayüzdeki adı "Takip ettiklerim"dir. Dokümanlarda, kodda ve gereksinimlerde adı "İzleme listesi" (WCH) kalır. |
 | M33 | Yükleme göstergesi ve giriş geçişi | ✅ | 24 Ara. Tek gösterge: sırası değişen üç çubuk (NFR-MOB-11). Giriş başarılı olunca kullanıcının çubuğu ekranı kaplar ve ana sayfadaki satırına oturur (FR-MOB-16). Flutter'ın kendi animasyonlarıyla yapılır, yeni paket yok. |
-| M34 | Hitap dili | ⏳ | Tasarımda "sen", 02'deki metinlerde ve backend mesajlarında "siz" var. Biri seçilince 02'deki metinler veya tasarım buna göre düzeltilir. |
+| M34 | Hitap dili | ✅ "sen" | 30 Ara, kullanıcı kararı. Mobilin kendi metinleri "sen" dilindedir (tasarım ve web arayüzü gibi). Backend'den gelen mesajlar değiştirilmeden gösterilir ve "siz" kalır ("Emriniz gerçekleşti", "Hesabınız pasif"). 02, 03 ve 06'daki mobil metinler düzeltildi. |
 | M35 | Temel dokümanların yeri ve numarası | ✅ `docs/` | 25 Ara, kullanıcı kararı. Örnek: [Yakıt Pusulası](https://github.com/Baki187/Yakit-Pusulasi/tree/main/docs) doküman yapısı. Temel dokümanlar `docs/01…10-*.md`, prompt'lar `docs/prompts/` altında. 01–06 aynı kalır, `07-coding-standards.md` ve `08-deployment.md` eklenir (Faz 2), API şartnamesi 09, izlenebilirlik 10 olur. 25 Ara'dan önceki kayıtlarda "07" API şartnamesi, "08" izlenebilirliktir. 🔗 B20 |
 | M36 | Kod prompt'larının biçimi | ✅ `P<nn>_<ad>.md` | 25 Ara, kullanıcı kararı. Örnek M35'teki repo. Her dosyada tek prompt: özet tablo, altı bölüm (amaç, girdi dokümanları, kısıtlar ve YAPMA listesi, **[AJAN]** / **[İNSAN]** adımları, komutlu `K1…` kriterleri, bitiş raporu) ve sürüm notları. Rapor `prompts/raporlar/P<nn>_rapor.md`. Dart dosyasının ilk satırı `// P05 – …`. Numaralar P03'ten başlar; 01 ve 02 eski biçimde kayıt olarak kalır, doküman prompt'ları (P-2.x) orada sürer. Kurallar ve indeks `docs/prompts/README.md`. |
+| M37 | Prompt şablonuna eklemeler | ✅ | 30 Ara, kullanıcı isteği: [SahaBul](https://github.com/eneshasanbese/SahaBul/tree/main/docs) ve Yakıt Pusulası'ndan bize uyanlar. M36'nın altı bölümü değişmez, içine girer: önceki/sonraki prompt'la bağlantı, dosya tablosu, uç durumlar, adım sonu kontrolü, `grep`'li ortak denetim. İndekse bölünen işler tablosu eklendi. Alınmayanlar: bütün prompt'ları baştan yazmak (biz faz faz yazarız), backend prompt'ları (backend ayrı repoda ve tek), prompt'u koda göre sonradan değiştirmek (biz `v2` notu ve rapor tutarız). |
 
 **Web'den gelen kararlar (G1, 21 Ara):** Mobil ekranlar şu web kararlarına göre yazılır, burada tekrar tartışılmaz: K9 (web prompt şablonu; mobilde M36), K10 (kapalı piyasada emir kuyruğa girer, dört emir durumu), S2 (para 2, fiyat 4 hane), S3 (lig başlamadan emir yok), S4 (reddedilen emir saklanır), S5 (blokaj, kullanılabilir nakit ve adet), S6 (lig bitince bekleyen emirler iptal), S7 (çıkışta token sadece cihazdan silinir), S8 (geçmişi olan kullanıcı silinmez, pasifleşir), S9 (roller sabit, sadece yetki listesi değişir), S10 (tek sanal para birimi), S11 (hafta sonu kapalı, CRYPTO açık), S12 (kişisel portföy 100.000), S13 (ligden ayrılma, OWNER başlamamış ligi siler). 24 Ara'da eklenenler (web Faz 8): S15 (pasif varlığa alarm kurulamaz, izleme listesine eklenebilir), S16 (son aktif Admin pasifleştirilemez, silinemez, rolü değiştirilemez), S17 (canlıda ilk Admin veritabanında sorguyla yapılır, diğer rollerin hesaplarını Admin `POST /admin/users` ile açar). Ayrıntı: web `docs/requirements.md` "Açık sorular" ve web `PLAN.md`.
 
@@ -125,17 +126,17 @@ Yükleniyor, boş ve hata durumları ayrı ekran değildir, ortak widget'lardır
 
 ## Takvim (demo: 4–8 Ocak 2027)
 
-| Tarih        | İş                                                                                        |
-| ------------ | ----------------------------------------------------------------------------------------- |
-| 17 Ara (Per) | Faz 0 – Plan ve kurallar                                                                  |
+| Tarih        | İş                                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| 17 Ara (Per) | Faz 0 – Plan ve kurallar                                                                        |
 | 21 Ara (Pzt) | 🔗 **G1** · Faz 1 – PDD temel dokümanları 01–04, 06, izlenebilirlik (web Faz 2 21 Ara'da bitti) |
-| 22–30 Ara    | Sadece web. Mobilde iş yok.                                                               |
-| 31 Ara (Per) | 🔗 **G2** · Faz 2 – 05, 07, 08, 09, API kontrolü ve hazırlık (web Faz 11 bitince)       |
-| 1 Oca (Cum)  | Faz 3 – İskelet + auth #birlikte                                                          |
-| 2 Oca (Cmt)  | Faz 4 – Piyasa, emir, portföy. **Akşam web `main` donar:** bundan sonra backend değişmez. |
-| 3 Oca (Paz)  | Faz 5 – Lig, izleme listesi, alarm, bildirim                                              |
-| 4 Oca (Pzt)  | Faz 6 – Dashboard, profil, ayarlar, yönetim ekranları                                     |
-| 5 Oca (Sal)  | Faz 7 – Test, izlenebilirlik, teslim                                                      |
+| 22–30 Ara    | Sadece web. Mobilde iş yok.                                                                     |
+| 31 Ara (Per) | 🔗 **G2** · Faz 2 – 05, 07, 08, 09, API kontrolü ve hazırlık (web Faz 11 bitince)               |
+| 1 Oca (Cum)  | Faz 3 – İskelet + auth #birlikte                                                                |
+| 2 Oca (Cmt)  | Faz 4 – Piyasa, emir, portföy. **Akşam web `main` donar:** bundan sonra backend değişmez.       |
+| 3 Oca (Paz)  | Faz 5 – Lig, izleme listesi, alarm, bildirim                                                    |
+| 4 Oca (Pzt)  | Faz 6 – Dashboard, profil, ayarlar, yönetim ekranları                                           |
+| 5 Oca (Sal)  | Faz 7 – Test, izlenebilirlik, teslim                                                            |
 
 > [!warning] Takvim sıkı
 > G1 planlanandan 2 gün geç yapıldı (19 Ara yerine 21 Ara), çünkü web 2 gün geride. Web bu farkı kapatamazsa G2 de kayar; o durumda Faz 2 kısalır, mobil fazların tarihleri değişmez.
@@ -226,19 +227,30 @@ Web `docs/requirements.md` commit'lendi (21 Ara). Kod yok, sadece doküman. Dok�
 
 ---
 
-## Faz 2 – API kontrolü ve hazırlık 🔗 G2 (31 Ara)
+## Faz 2 – API kontrolü ve hazırlık 🔗 G2 (30–31 Ara)
 
-Faz 1'den buraya taşınanlar: 05 ve 09 (web `PLAN.md`, 21 Ara kararı; 09'un o günkü numarası 07). 07 ve 08, M35 ile eklendi. Prompt'ları `prompts/02-documentation.md`'nin sonuna eklenir (P-2.10 ve sonrası).
+Faz 1'den buraya taşınanlar: 05 ve 09 (web `PLAN.md`, 21 Ara kararı; 09'un o günkü numarası 07). 07 ve 08, M35 ile eklendi. Prompt'ları `prompts/02-documentation.md`'dedir: 05 → P-2.11, 07 → P-2.12, 08 → P-2.13, 09 → P-2.14.
 
+Sıra önemlidir: önce API (eksik çıkarsa web'in 2 Ocak akşamına kadar düzeltmesi gerekir), sonra ekran kuralları, sonra kod ve yayın kuralları.
+
+**Hazırlık**
 - [x] Doküman yapısı (25 Ara, P-2.9): temel dokümanlar `docs/` altında, 08 → `10-traceability.md` (M35); `prompts/README.md` yeni yazım standardı ve indeks (M36); bu plan, `AGENTS.md`, `CLAUDE.md` ve bağlantılar güncellendi
-- [ ] `05-ui-ux-guidelines.md`: tasarım tuvalinden (M29) renk, tipografi, ortak widget'lar, Loading/Error/Empty, responsive kuralları, 20 ekran ve navigasyon akışı (Mermaid), yetki koduna göre alt menü
-- [ ] `07-coding-standards.md` (M35): dil, sürümler, klasör yapısı ve adlandırma, kod kalıpları, test ve güvenlik kuralları. Kaynak: `AGENTS.md`, 03 bölüm 3, 9 ve 10, `prompts/README.md` bölüm 7
-- [ ] `08-deployment.md` (M35): canlı ortam (Render, Neon), `API_BASE_URL`, release APK ve imza, sunucunun uyanması, yayın kontrolü. Kaynak: 03 bölüm 8, M20, web `PLAN.md`
-- [ ] `09-api-specification.md`: Swagger'dan tek seferde; her ekranın endpoint'i, istek ve cevap örnekleri, `ApiError` kodları
-- [ ] Swagger üzerinden her ekranın endpoint'i var mı, alanlar 09 ile aynı mı (B1–B13, B17 kontrolü). Eksik varsa hemen web'e bildirilir (2 Ocak akşamına kadar düzeltilebilir).
-- [ ] Canlı adreste her rolden demo kullanıcısıyla giriş denendi (Swagger veya curl)
-- [ ] Web'in değiştirdiği bir şey 01–04 ve 06'yı etkiliyorsa dokümanlar güncellenir
-- [ ] Commit: 05, 07, 08, 09
+- [x] Prompt şablonuna eklemeler ve bölünen işler tablosu (30 Ara, P-2.10, M37)
+- [x] Hitap dili "sen" (M34): 02, 03 ve 06'daki mobil metinler düzeltildi (30 Ara)
+
+**API**
+- [x] 1. `09-api-specification.md`: canlı şemadan; her ekranın endpoint'i, istek ve cevap örnekleri, `ApiError` kodları
+- [x] 2. Her ekranın endpoint'i şemada var mı, alanlar 02 ile aynı mı (B1–B13, B17). Eksik varsa "Backend istekleri"ne yazılır ve hemen web'e bildirilir 🔗
+- [ ] 3. **[İNSAN]** Canlı adreste dört rolle giriş (Swagger). Adımlar 09'un son bölümünde
+
+**Ekran, kod ve yayın kuralları**
+- [x] 4. `05-ui-ux-guidelines.md`: tasarım tuvalinden (M29) renk, tipografi, ortak widget'lar, Loading/Error/Empty, responsive kuralları, 20 ekran ve navigasyon akışı (Mermaid)
+- [x] 5. `07-coding-standards.md` (M35): dil, sürümler, adlandırma, kod kalıpları, test ve güvenlik kuralları
+- [x] 6. `08-deployment.md` (M35): canlı ortam, `API_BASE_URL`, release APK ve imza, sunucunun uyanması, yayın kontrolü
+
+**Kapanış**
+- [x] 7. Web'in değiştirdiği veya 09'da farklı çıkan bir şey 01–04 ve 06'yı etkiliyorsa dokümanlar güncellenir
+- [x] 8. Commit: 05, 07, 08, 09 ve güncellenen dokümanlar
 
 **Bitti sayılır:** 05, 07, 08 ve 09 commit'lendi, her P1 ekranın endpoint'i canlıda çalışıyor.
 
@@ -248,7 +260,9 @@ Faz 1'den buraya taşınanlar: 05 ve 09 (web `PLAN.md`, 21 Ara kararı; 09'un o 
 
 Önce: `modules/user-management.md` (kayıt/giriş kısmı), `prompts/P03_mobile-skeleton.md` (iskelet ve ortak widget'lar), `prompts/P04_authentication.md`.
 
-- [ ] Paket: `shared_preferences`. Android emülatör (telefon + tablet) hazır.
+- [x] **[İNSAN]** `PUB_CACHE` ayarı (08 bölüm 6, 30 Ara). Yapılmazsa `flutter test` bu bilgisayarda başlamıyor
+- [ ] Paket: `shared_preferences`. Android emülatör (telefon + tablet) hazır. Telefon `Pixel_8` var, tablet eklenecek
+- [ ] Android: `INTERNET` izni `android/app/src/main/AndroidManifest.xml`'e (şimdi sadece debug ve profile'da var, release APK ağa çıkamaz), uygulama adı "BorsaLig"
 - [ ] `core/`: `AppConfig` (`API_BASE_URL`), tema, sabitler (yetki kodları), `ApiException`
 - [ ] `services/`: `ApiClient` (dio, token ekleyen interceptor, `RootEntity`/`ApiError` çözümleme, 401'de çıkış), `TokenStorage` (flutter_secure_storage), `SettingsStorage`
 - [ ] `widgets/`: `LoadingView`, `ErrorView` (Tekrar dene), `EmptyState`, `PermissionGate`
@@ -267,7 +281,7 @@ Faz 1'den buraya taşınanlar: 05 ve 09 (web `PLAN.md`, 21 Ara kararı; 09'un o 
 
 - [ ] Piyasalar #birlikte (ilk tam ekran, sonrakilerin kalıbı): arama, piyasa/sektör filtresi, Loading/Error/Empty
 - [ ] Varlık detayı: fl_chart fiyat grafiği, ekran açıkken `Timer.periodic` ile yenileme (ekrandan çıkınca durur)
-- [ ] Emir ver: portföy seçimi, adet validasyonu, kullanılabilir nakit/adet ve tahmini tutar (M24), piyasa kapalıysa "emriniz piyasa açılınca gerçekleşecek" bilgisi (K10), sonuca göre mesaj (`FILLED` / `PENDING` / 422 ret nedeni)
+- [ ] Emir ver: portföy seçimi, adet validasyonu, kullanılabilir nakit/adet ve tahmini tutar (M24), piyasa kapalıysa "emrin piyasa açılınca gerçekleşecek" bilgisi (K10), sonuca göre mesaj (`FILLED` / `PENDING` / 422 ret nedeni)
 - [ ] Emirlerim / işlem geçmişi: sayfalama, dört durum, `REJECTED` için ret nedeni, `PENDING` için bloke tutar ve iptal (`ORDER_CANCEL`), işlem geçmişi sekmesi
 - [ ] Portföy: lig seçimi, nakit / bloke / kullanılabilir nakit, pozisyonda bloke adet, kâr/zarar (backend'den, B11)
 - [ ] Testler: model `fromJson`, sahte repository ile Piyasalar Empty/Error, İzleyici'de "Al" butonu yok

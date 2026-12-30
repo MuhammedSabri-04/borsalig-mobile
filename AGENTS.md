@@ -14,7 +14,7 @@ Değerlendirmenin merkezi **PDD**'dir. Çalışan uygulama tek başına yetmez. 
 |---|---|
 | `docs/PLAN.md` | Fazlar, görevler, kararlar (M1…), Backend istekleri (B1…). **Sıradaki iş buradan seçilir.** |
 | `Mobil.txt` | Hocanın ödev metni. Şartların asıl kaynağı. |
-| `docs/01…10-*.md` | PDD temel dokümanları: genel bakış, gereksinimler, mimari, veritabanı, UI/UX, auth, kodlama standartları, yayın, API, izlenebilirlik (M35). 05, 07, 08 ve 09 Faz 2'de yazılır |
+| `docs/01…10-*.md` | PDD temel dokümanları: genel bakış, gereksinimler, mimari, veritabanı, UI/UX, auth, kodlama standartları, yayın, API, izlenebilirlik (M35) |
 | `docs/modules/*.md` | Modül dokümanları (11 başlık) |
 | `docs/prompts/README.md` | Prompt yazım standardı ve şablonlar (M36), Flutter genel sistem bağlamı, prompt indeksi |
 | `docs/prompts/P<nn>_*.md` | Kod prompt'ları (P03 ve sonrası): adımlar ve `K` kabul kriterleri |
@@ -130,8 +130,9 @@ flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender
    10. Beklenen test senaryoları
    11. Kodlama standartları ve mimari kurallar
    ```
-3. **Prompt dokümanı şablonu (M36):** Her kod prompt'u ayrı dosyadır: `P<nn>_<ad>.md`. Kurallar, boş şablon, rapor şablonu ve indeks `docs/prompts/README.md`'de.
+3. **Prompt dokümanı şablonu (M36, M37):** Her kod prompt'u ayrı dosyadır: `P<nn>_<ad>.md`. Kurallar, boş şablon, rapor şablonu ve indeks `docs/prompts/README.md`'de.
    - Başlıklar: özet tablo; 1. Amaç ve kapsam, 2. Girdi dokümanları, 3. Kısıtlar (sonda YAPMA listesi), 4. Adımlar (**[AJAN]** / **[İNSAN]**), 5. Kabul kriterleri (`K1…`, komut ve beklenen çıktı), 6. Bitiş raporu; Sürüm notları.
+   - Bu bölümlerin içinde her kod prompt'unda bulunur (M37): önceki ve sonraki prompt'la bağlantı, dosya tablosu, uç durumlar, her [AJAN] adımının sonunda kısa kontrol, README 3.5'teki ortak denetim. Birden çok prompt'a bölünen işlerin tablosu README bölüm 5'tedir.
    - Bitiş raporu: `docs/prompts/raporlar/P<nn>_rapor.md`. Model, komutların gerçek çıktısı, sapmalar, elle yapılan düzeltmeler ve commit orada durur.
    - Dosya adı ve numarası commit'lendikten sonra değişmez, numara yeniden kullanılmaz. Prompt düzeltilirse aynı dosyada "Sürüm notları"na `v2` yazılır.
    - `01-project-setup.md` ve `02-documentation.md` eski biçimde (web K9: `P-x.y`, `AC-x.y`, kullanım kaydı) kalır. Doküman prompt'ları `02-documentation.md`'ye eklenmeye devam eder.
@@ -172,7 +173,10 @@ flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender
 
 - **Android emülatörde `localhost` emülatörün kendisidir.** Bilgisayardaki backend'e `10.0.2.2` ile gidilir.
 - Android, düz HTTP'yi (cleartext) varsayılan olarak engeller. Yerel `http://` denemesi için izin sadece `android/app/src/debug/AndroidManifest.xml`'e verilir. Canlı adres HTTPS'tir.
+- Flutter şablonu `INTERNET` iznini sadece debug ve profile manifest'ine koyar. `android/app/src/main/AndroidManifest.xml`'e eklenmezse debug çalışır ama release APK ağa çıkamaz (P03).
 - **Riverpod 3** hata veren provider'ı varsayılan olarak otomatik yeniden dener. Bu, Error ekranının geç görünmesine ve sunucuya gereksiz istek gitmesine yol açabilir. Yeniden deneme `ProviderScope`'ta bilinçli olarak ayarlanır.
+- **`ref.onDispose` periyodik yenilemeyi durdurmaya yetmez.** Alt menüde sekme değişince ekran bellekte kalır, Timer istek atmaya devam eder. `ref.onCancel` ve `ref.onResume` da kullanılır (07 bölüm 5.8).
+- **Bu bilgisayarda kullanıcı klasörünün adında "İ" var.** `PUB_CACHE` kısa yola (`HUAWE~1`) ayarlı değilse `flutter test` "PathNotFoundException … objective_c" ile başlamadan durur (08 bölüm 6).
 - Paket sürümleri yeni (Riverpod 3, go_router 18, flutter_secure_storage 11). Eski örneklerden kopyalama. Emin değilsen `$env:LOCALAPPDATA\Pub\Cache\hosted\pub.dev\` altındaki paket kaynağına bak, tahmin etme.
 - Ücretsiz sunucu (Render) 15 dk istek gelmezse uyur, açılışı yaklaşık 2 dk sürer (M20). dio zaman aşımı buna göre ayarlanır, ilk açılışta anlamlı bir yükleme mesajı gösterilir.
 - Backend para alanları `BigDecimal` (para 2 hane, fiyat 4 hane, NFR-API-07). Mobilde sadece gösterim için `double`'a çevrilir, hesap yapılmaz.

@@ -178,7 +178,7 @@ stateDiagram-v2
 
 | Ekran | Gösterilen |
 |---|---|
-| 6 Emir ver | Piyasa kapalıysa "Piyasa kapalı, emriniz açılışta sırayla, açılış fiyatından gerçekleşir" uyarısı; kullanılabilir nakit (alım) veya adet (satış); "≈ adet × son fiyat (komisyon hariç)" (M24). Cevaptaki durum: `FILLED` ise "Gerçekleşti", `PENDING` ise "Kuyruğa alındı", 422 ise ret nedeni |
+| 6 Emir ver | Piyasa kapalıysa "Piyasa kapalı, emrin açılışta sırayla, açılış fiyatından gerçekleşir" uyarısı; kullanılabilir nakit (alım) veya adet (satış); "≈ adet × son fiyat (komisyon hariç)" (M24). Cevaptaki durum: `FILLED` ise "Gerçekleşti", `PENDING` ise "Kuyruğa alındı", 422 ise ret nedeni |
 | 7 Emirlerim | 4 durum rozetle, `REJECTED`'de ret nedeni, `PENDING`'de bloke tutar ve "İptal et" (`ORDER_CANCEL`), gerçekleşenlerde fiyat ve komisyon (FR-TRD-18) |
 | 8 Portföy | Nakit, bloke nakit, kullanılabilir nakit; pozisyonlarda adet, bloke adet, kullanılabilir adet (FR-PRT-05) |
 | 12 Bildirimler | Bekleyen emir gerçekleşince veya reddedilince bildirim (FR-NTF-06) |
@@ -196,6 +196,7 @@ WebSocket yoktur. Fiyatlar ekran açıkken periyodik istekle yenilenir.
 | Bildirim rozeti (AppBar) | `GET /notifications/unread-count` | 30 sn ve uygulama öne gelince (öneri) |
 
 - Timer provider'ın içindedir ve `ref.onDispose` ile iptal edilir. Ekran kapanınca (provider `autoDispose`) istek durur (AGENTS "Ekran kuralları").
+- Alt menüde başka sekmeye geçince veya üste sayfa açılınca ekran bellekte kalır, provider silinmez. Timer bu yüzden `ref.onCancel`'da da durur, `ref.onResume`'da yeniden başlar (30 Ara'da denendi; kalıp 07 bölüm 5.8).
 - Uygulama arka plandayken yenileme durur, öne gelince bir kez yenilenir (öneri).
 - Yenileme hatası veriyi silmez: son veri ekranda kalır, hata küçük bir uyarı olarak gösterilir. İlk yüklemedeki hata `ErrorView` olur (öneri).
 - Emirlerim ekranı periyodik yenilenmez; açılınca ve aşağı çekerek yenilenir (öneri).
@@ -221,7 +222,7 @@ WebSocket yoktur. Fiyatlar ekran açıkken periyodik istekle yenilenir.
 | `dio` | 5.11 | Interceptor (Bearer ekleme, 401 / 403), zaman aşımı ayarı, hata türleri |
 | `flutter_secure_storage` | 11.2 | Token'ı Android Keystore tabanlı şifreli saklama (kesin kural 2) |
 | `fl_chart` | 1.3 | Fiyat grafiği (ekran 5), rapor grafikleri (ekran 20, M10) |
-| `shared_preferences` | — | Ayarlar: tema, yenileme aralığı, geliştirici modu (M4). Henüz eklenmedi, Faz 6'da eklenecek |
+| `shared_preferences` | — | Ayarlar: tema, yenileme aralığı, geliştirici modu (M4). Henüz eklenmedi, Faz 3'te eklenecek (P03); Ayarlar ekranı Faz 6'da |
 | `flutter_lints` | — | Statik analiz kuralları (`flutter analyze`) |
 
 - **Kod üretimi yok (M2):** freezed, json_serializable, riverpod_generator, build_runner kullanılmaz. Modeller ve Notifier'lar elle yazılır.

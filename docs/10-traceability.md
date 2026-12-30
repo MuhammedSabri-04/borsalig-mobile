@@ -208,13 +208,13 @@ Temel dokümanların (M35) hangi prompt'la yazıldığı. Commit sütunu commit'
 | `02-functional-requirements.md` | `prompts/02-documentation.md` (P-2.7) | ✅ 21 Ara | `b4eeefd` |
 | `03-technical-architecture.md` | `prompts/02-documentation.md` (P-2.6) | ✅ 21 Ara | `b4eeefd` |
 | `04-database-design.md` | `prompts/02-documentation.md` (P-2.3) | ✅ 21 Ara | `1f0a763` |
-| `05-ui-ux-guidelines.md` | `prompts/02-documentation.md` (P-2.10 ve sonrası, Faz 2) | ⏳ | |
+| `05-ui-ux-guidelines.md` | `prompts/02-documentation.md` (P-2.11) | ✅ 30 Ara | |
 | `06-authentication-authorization.md` | `prompts/02-documentation.md` (P-2.4) | ✅ 21 Ara | `1f0a763` |
-| `07-coding-standards.md` | `prompts/02-documentation.md` (P-2.10 ve sonrası, Faz 2) | ⏳ | |
-| `08-deployment.md` | `prompts/02-documentation.md` (P-2.10 ve sonrası, Faz 2) | ⏳ | |
-| `09-api-specification.md` | `prompts/02-documentation.md` (P-2.10 ve sonrası, Faz 2) | ⏳ | |
+| `07-coding-standards.md` | `prompts/02-documentation.md` (P-2.12) | ✅ 30 Ara | |
+| `08-deployment.md` | `prompts/02-documentation.md` (P-2.13) | ✅ 30 Ara | |
+| `09-api-specification.md` | `prompts/02-documentation.md` (P-2.14) | ✅ 30 Ara | |
 | `10-traceability.md` (bu dosya, iskelet) | `prompts/02-documentation.md` (P-2.8) | ✅ 21 Ara | `b4eeefd` |
-| `PLAN.md`, `AGENTS.md`, `CLAUDE.md`, `prompts/README.md` | `prompts/01-project-setup.md`, `prompts/02-documentation.md` (P-2.2; yapı ve prompt biçimi P-2.9) | ✅ | `f690c08`, `7bc8b17` |
+| `PLAN.md`, `AGENTS.md`, `CLAUDE.md`, `prompts/README.md` | `prompts/01-project-setup.md`, `prompts/02-documentation.md` (P-2.2; yapı ve prompt biçimi P-2.9, şablon eklemeleri P-2.10) | ✅ | `f690c08`, `7bc8b17` |
 | `docs/modules/*.md` | İlgili modül prompt dosyası (Faz 3–6) | ⏳ | |
 
 ## 7. Doğrulama

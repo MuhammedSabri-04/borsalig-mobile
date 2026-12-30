@@ -170,7 +170,7 @@ sequenceDiagram
     P->>A: PUT /users/me/password (Bearer)
     A->>B: istek
     alt 200
-        E-->>K: "Şifreniz değiştirildi" (oturum açık kalır)
+        E-->>K: "Şifren değiştirildi" (oturum açık kalır)
     else 422 (eski şifre yanlış)
         E-->>K: eski şifre alanında ApiError mesajı, oturum kapanmaz
     else 400
@@ -207,7 +207,7 @@ sequenceDiagram
 |---|---|---|
 | 200 | Başarılı, `RootEntity` (NFR-API-01) | `data` modele çevrilir. `POST /auth/logout`, `PUT /users/me/password`, `DELETE /admin/instruments/{id}`, `DELETE /leagues/{id}`, `DELETE /leagues/{id}/members/{userId}`, `POST /leagues/{id}/leave`, `PUT /notifications/read-all`, `DELETE /watchlists/{id}`, `DELETE /watchlists/{id}/items/{instrumentId}`, `DELETE /alerts/{id}`, `DELETE /announcements/{id}` ve `DELETE /admin/users/{id}` cevabında `data` null'dır, modele çevrilmez. Yazma işleminden sonra ilgili liste yenilenir |
 | 400 | Validasyon: eksik alan, yanlış tip, aralık dışı değer; okunamayan JSON | `exception.message` iki tipte gelebilir, `ApiClient` ikisini de çözer. **Liste** `[{field, message}]` (alan hatası): formda ilgili alanların altında gösterilir (NFR-API-05); aynı alanda birden fazla hata tek satırda ", " ile birleşik gelir. Alan eşleşmezse veya form yoksa mesaj SnackBar'da. **Düz metin** (ör. "İstek gövdesi okunamadı"): SnackBar'da |
-| 401 | `exception.code` üç değerden biri (web Faz 4, 22 Ara): `1005` token yok, geçersiz, oynanmış, süresi dolmuş veya kullanıcı silinmiş (FR-AUTH-08…11) · `1007` hesap pasif, login'de ve eldeki token'la atılan istekte (FR-AUTH-07, 11) · `1008` e-posta veya şifre hatalı, sadece login (FR-AUTH-06) | Davranış HTTP 401'e göredir, kod sadece SnackBar metnini seçer. Login ve register cevabında: form hatası (backend mesajı), oturum zaten yok (M27). Diğer bütün isteklerde: token silinir, provider'lar temizlenir, Login'e gidilir. SnackBar: `1007`'de backend mesajı ("Hesabınız pasif"), `1005`'te ve kod okunamazsa mobilin kendi metni "Oturumunuz sona erdi, tekrar giriş yapın" (karar 7, 22 Ara'da güncellendi: backend'in `1005` mesajı "Kimlik doğrulaması gerekli" kullanıcıya nedeni anlatmıyor) |
+| 401 | `exception.code` üç değerden biri (web Faz 4, 22 Ara): `1005` token yok, geçersiz, oynanmış, süresi dolmuş veya kullanıcı silinmiş (FR-AUTH-08…11) · `1007` hesap pasif, login'de ve eldeki token'la atılan istekte (FR-AUTH-07, 11) · `1008` e-posta veya şifre hatalı, sadece login (FR-AUTH-06) | Davranış HTTP 401'e göredir, kod sadece SnackBar metnini seçer. Login ve register cevabında: form hatası (backend mesajı), oturum zaten yok (M27). Diğer bütün isteklerde: token silinir, provider'lar temizlenir, Login'e gidilir. SnackBar: `1007`'de backend mesajı ("Hesabınız pasif"), `1005`'te ve kod okunamazsa mobilin kendi metni "Oturumun sona erdi, yeniden giriş yap" (karar 7, 22 Ara'da güncellendi: backend'in `1005` mesajı "Kimlik doğrulaması gerekli" kullanıcıya nedeni anlatmıyor) |
 | 403 | Gerekli yetki kodu yok **ya da kayıt başkasına ait** | `ApiError` mesajı SnackBar'da (ör. "Bu işlem için yetkiniz yok"). Oturum kapanmaz. `/users/me` yenilenir, menü ve butonlar yeni yetki listesine göre güncellenir (M27, FR-ROLE-04). Ekranın kendi yetkisi kalktıysa router kullanıcıyı Dashboard'a çıkarır (bölüm 6) |
 | 404 | Kayıt yok | Detay ekranında `ErrorView` ("Kayıt bulunamadı", geri butonu). İşlemde mesaj SnackBar'da ve liste yenilenir (kayıt başka biri tarafından silinmiş olabilir) |
 | 409 | Benzersizlik ihlali, eşzamanlı güncelleme (FR-AUTH-03, FR-TRD-19, FR-WCH-01 …) | `ApiError` mesajı formda veya SnackBar'da. Emirde backend'in "tekrar deneyin" mesajı gösterilir ve portföy yenilenir; emir kendiliğinden yeniden gönderilmez |
@@ -316,7 +316,7 @@ Router `AuthNotifier`'ı dinler ve her durum değişikliğinde (giriş, çıkı�
 1. Auth durumu **bilinmiyor** → açılış ekranı.
 2. **Girişsiz** ve hedef Login veya Register değil → Login.
 3. **Girişli** ve hedef Login, Register veya açılış → Dashboard.
-4. Hedefin gereken kodu kullanıcının `permissions[]`'ında yok → Dashboard ve "Bu sayfaya erişim yetkiniz yok" SnackBar'ı. Geliştirici modu açıkken bu kural atlanır (bölüm 7).
+4. Hedefin gereken kodu kullanıcının `permissions[]`'ında yok → Dashboard ve "Bu sayfaya erişim yetkin yok" SnackBar'ı. Geliştirici modu açıkken bu kural atlanır (bölüm 7).
 5. Diğer durumlarda hedefe gidilir.
 
 - Menü dışı bir yoldan (geri tuşu, eski bir route) yetkisiz ekrana gidilmesi 4. kuralla engellenir.
@@ -386,7 +386,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | 11 Lig detayı | Düzenle | `LEAGUE_CREATE` | `myRole` = `OWNER` ve `status` = `PENDING` | FR-LGE-07, 08 |
 | 11 Lig detayı | Üye çıkar | `LEAGUE_CREATE` | `myRole` = `OWNER`, `status` = `PENDING`, kendi satırında yok | FR-LGE-09 |
 | 11 Lig detayı | Ligi sil | `LEAGUE_CREATE` | `myRole` = `OWNER` ve `status` = `PENDING`. Onay diyaloğu | FR-LGE-21 |
-| 11 Lig detayı | Ligden ayrıl | `LEAGUE_JOIN` | `myRole` = `MEMBER`, `leftAt` boş, `status` = `PENDING` veya `ACTIVE`. `myRole` ayrılan üyede de `MEMBER` kalır, bu yüzden `leftAt`'e de bakılır. `ACTIVE`'de onay diyaloğu "Sıralamadan çıkarsınız, tekrar katılamazsınız" | FR-LGE-22…24 |
+| 11 Lig detayı | Ligden ayrıl | `LEAGUE_JOIN` | `myRole` = `MEMBER`, `leftAt` boş, `status` = `PENDING` veya `ACTIVE`. `myRole` ayrılan üyede de `MEMBER` kalır, bu yüzden `leftAt`'e de bakılır. `ACTIVE`'de onay diyaloğu "Sıralamadan çıkarsın, tekrar katılamazsın" | FR-LGE-22…24 |
 | 11 Lig detayı | Davet kodu, kopyala | `LEAGUE_READ` | `inviteCode` doluysa (backend sadece ayrılmamış üyeye gönderir, diğerlerine null) | FR-LGE-11 |
 | 12 Bildirimler | Okundu yap, Tümünü okundu yap | Herkes | Kendi bildirimi | FR-NTF-02, 03 |
 | 13 Profil | Adı kaydet | Herkes | — | FR-AUTH-13 |
@@ -459,7 +459,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | Admin bir rolün yetki listesini değiştirir | Yetkiler her istekte veritabanından okunur; değişiklik o roldeki kullanıcıların bir sonraki isteğinde geçerli, yeniden giriş gerekmez (FR-ROLE-04, B3) | Etkilenen kullanıcının sıradaki yetkisiz isteği 403 alır → `/users/me` yenilenir → menü ve butonlar güncellenir. Uygulama öne gelince de `/users/me` yenilenir (M27). Kod geri eklenince bir sonraki yenilemede menü geri gelir |
 | Admin bir kullanıcının rolünü değiştirir | Bir sonraki istekte geçerli (FR-USR-04) | Yukarıdakiyle aynı |
 | Admin kendi rolünün yetkilerini değiştirir | Aynı | Kaydetten sonra `/users/me` hemen yenilenir (öneri) |
-| Admin bir kullanıcıyı pasifleştirir veya siler | O kullanıcının elindeki token hemen geçersiz, sıradaki istek 401; yeniden giriş de 401 (FR-AUTH-11, FR-AUTH-07). Pasifleştirmede 401 mesajı "hesabınız pasif" (FR-AUTH-07 ile aynı), silinmede genel 401 mesajı | 401 yolu: token silinir, Login açılır, SnackBar'da pasifleştirmede (`1007`) backend'in mesajı, silinmede (`1005`) mobilin "Oturumunuz sona erdi, tekrar giriş yapın" metni görünür; böylece kullanıcı neden çıkış yapıldığını görür (karar 7) |
+| Admin bir kullanıcıyı pasifleştirir veya siler | O kullanıcının elindeki token hemen geçersiz, sıradaki istek 401; yeniden giriş de 401 (FR-AUTH-11, FR-AUTH-07). Pasifleştirmede 401 mesajı "hesabınız pasif" (FR-AUTH-07 ile aynı), silinmede genel 401 mesajı | 401 yolu: token silinir, Login açılır, SnackBar'da pasifleştirmede (`1007`) backend'in mesajı, silinmede (`1005`) mobilin "Oturumun sona erdi, yeniden giriş yap" metni görünür; böylece kullanıcı neden çıkış yapıldığını görür (karar 7) |
 | Admin rolünden `ROLE_MANAGE` çıkarılmaya çalışılır | 422 (FR-ROLE-05) | Kutu kilitli (öneri); yine de istek giderse 422 mesajı |
 | Admin kendini pasifleştirmeye veya rolünü değiştirmeye çalışır | 422 (FR-USR-06) | Kendi satırında buton yok; istek giderse 422 mesajı |
 | Sistemdeki son aktif Admin pasifleştirilmeye, silinmeye veya rolü değiştirilmeye çalışılır (ör. `USER_UPDATE` verilmiş başka bir rol tarafından) | 422 "Sistemde en az bir aktif Admin kalmalı" (FR-USR-06, S16) | Mesaj olduğu gibi gösterilir |
@@ -569,7 +569,7 @@ Test adı gereksinim numarasıyla başlar (AGENTS PDD kuralı 4). Mobil testlerd
 | FR-AUTH-06 Login cevabındaki 401 form hatasıdır, oturum kapatma yoluna girmez | Provider | Mesaj formda, `TokenStorage.delete` çağrılmaz, route Login'de kalır |
 | FR-AUTH-12 Açılışta token varsa `/users/me` ile otomatik giriş yapılır | Provider + router | Route `/dashboard`, `permissions[]` bellekte |
 | FR-AUTH-12 Açılışta ağ hatası token'ı silmez | Provider | Hata durumu, "Tekrar dene"; token duruyor |
-| FR-AUTH-10 Korunan istekte 401 token'ı siler ve Login'e götürür | ApiClient + provider | Token silindi, route `/login`. SnackBar: `1005`'te "Oturumunuz sona erdi, tekrar giriş yapın", `1007`'de backend mesajı |
+| FR-AUTH-10 Korunan istekte 401 token'ı siler ve Login'e götürür | ApiClient + provider | Token silindi, route `/login`. SnackBar: `1005`'te "Oturumun sona erdi, yeniden giriş yap", `1007`'de backend mesajı |
 | FR-AUTH-14 Şifre değiştirmede 422 oturumu kapatmaz | Widget | Eski şifre alanında mesaj, token duruyor |
 | FR-AUTH-15 Çıkış, logout isteği başarısız olsa da token'ı siler | Provider | Token silindi, provider'lar temizlendi, route `/login` |
 | FR-TRD-17 Yetkisiz kullanıcı emir ekranına route'tan giremez | Router | İzleyici `/orders/new` → `/dashboard` + SnackBar |
