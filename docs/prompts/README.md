@@ -258,7 +258,7 @@ Bir işin hangi parçasının hangi prompt'ta yapılacağı burada durur; prompt
 | Ayarlar (19) | P03 `SettingsStorage` ve varsayılanlar | P05 yenileme aralığını okur · P10 ekranı |
 | Geliştirici modu (FR-MOB-13) | P03 `PermissionGate` desteği · P04 route korumasında | P10 anahtarı (sadece debug) |
 | Periyodik yenileme (FR-MOB-10) | P05 ortak kalıp, ekran 4 ve 5 | P06 portföy · P07 lig detayı |
-| Tablet düzeni (NFR-MOB-01) | P04 yan menü | P05 4 → 5 · P07 9 → 11 · P11 kullanıcı listesi ve detayı |
+| Tablet düzeni (NFR-MOB-01), ertelendi (M40) | P04 yan menü | P05 4 → 5 · P07 9 → 11 · P11 kullanıcı listesi ve detayı |
 | Varlık detayı (5) butonları | P05 ekranın kendisi | P06 "Al" ve "Sat" · P08 "Takip listesine ekle" ve "Alarm kur" |
 | Üst çubuk simgeleri | P04 üst çubuk | P08 alarm ve takip kısayolları · P09 zil ve rozet (FR-MOB-11) |
 | Duyurular | P10 gösterim | P13 yönetim (ekran 16) |

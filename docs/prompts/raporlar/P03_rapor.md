@@ -1,6 +1,6 @@
 # P03 raporu
 
-Tarih: 30 Ara 2026 · Prompt sürümü: v2 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: (commit'ten sonra)
+Tarih: 30 Ara 2026 · Prompt sürümü: v2 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: `de1448b` (kod), `5caf059` (doküman)
 
 ## Adım sonuçları
 

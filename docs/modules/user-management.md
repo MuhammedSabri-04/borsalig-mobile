@@ -124,7 +124,7 @@ Başarıda ayrıca giriş istenmez, Dashboard açılır.
 - Bölümler ve öğeler 06 bölüm 6'daki tablodandır: İşlemler, Yönetim, Hesap. Öğesi kalmayan bölümün başlığı da görünmez.
 - Ekranı henüz yazılmamış öğe ne alt menüde ne Menü'de bulunur. Bu parçada alt menü "Ana sayfa" ve "Menü"den oluşur.
 
-**Tablet ve yatay telefon:** 600 dp ve üstünde alt menü yerine yan menü gelir. Formlar en fazla 560 dp genişliktedir ve ortada durur. Yükseklik 480 dp'den azsa Login bandı küçülür, sadece uygulama adı kalır. Bütün formlar kaydırılabilir.
+**Yatay telefon** (tablet ertelendi, M40): 600 dp ve üstünde alt menü yerine yan menü gelir. Formlar en fazla 560 dp genişliktedir ve ortada durur. Yükseklik 480 dp'den azsa Login bandı küçülür, sadece uygulama adı kalır. Bütün formlar kaydırılabilir.
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
 
@@ -233,7 +233,7 @@ Test adı gereksinim numarasıyla başlar. Testler sahte repository kullanır, c
 | FR-MOB-09 | Menü öğeleri koda göre süzülür, boş bölümün başlığı yok | Birim |
 | FR-MOB-13 | Geliştirici modu yetki kuralını atlar, giriş kuralını atlamaz | Birim |
 | NFR-API-03 | Bilinmeyen rol ve bilinmeyen alan uygulamayı çökertmez | Birim |
-| NFR-MOB-01 | 360×640, 390×844, 800×1280, 844×390 ve 1,3 kat yazıda taşma yok; 600 dp'de yan menü | Widget |
+| NFR-MOB-01 | 360×640, 390×844, 844×390 ve 1,3 kat yazıda taşma yok; 600 dp'de yan menü | Widget |
 
 **Emülatörde, canlı backend'le [İNSAN]:** kayıt, giriş, uygulamayı kapatıp açma, uçak modunda açılış, çıkış, başka hesapla giriş. Adımları P04'tedir.
 

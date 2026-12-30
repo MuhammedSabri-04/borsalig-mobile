@@ -127,7 +127,7 @@ Yeni paket yoktur, `pubspec.yaml` ve `android/` değişmez. Zaman aşımları mo
    Kontrol: `flutter test test/core/utils test/screens/auth` → hepsi geçer
 7. **[AJAN] Uçtan uca oturum testi**: `test/session_flow_test.dart`: kullanıcı A girer, çıkar, kullanıcı B girer. A'nın adı hiçbir karede görünmez (FR-MOB-07), B her zaman Ana sayfa'dan başlar.
    Kontrol: `flutter test test/session_flow_test.dart` → geçer
-8. **[AJAN] Ölçü testleri**: Beş ekran 360×640, 390×844, 800×1280, 844×390 boyutlarında ve 360 dp'de 1,3 kat yazıyla taşma vermez (NFR-MOB-01). Dokunma alanı ve kontrast iki temada denetlenir. Dosya `test/screens/layout_test.dart`.
+8. **[AJAN] Ölçü testleri**: Beş ekran 360×640, 390×844, 844×390 boyutlarında ve 360 dp'de 1,3 kat yazıyla taşma vermez (NFR-MOB-01). Dokunma alanı ve kontrast iki temada denetlenir. Dosya `test/screens/layout_test.dart`.
    Kontrol: `flutter test test/screens/layout_test.dart` → hepsi geçer
 9. **[İNSAN] Emülatör denemesi**, canlı backend'le:
    1. Yeni bir örnek e-postayla kayıt ol. Ana sayfada adın ve "Yatırımcı" görünür.
@@ -189,3 +189,4 @@ done
 
 - v1 (30 Ara 2026): ilk yazım. Oturum, 401/403 ve yönlendirme önce git'e girmeyen geçici bir projede 36 testle denendi. Deneme, `push` ile açılmış sayfanın yetki kalkınca kapanmadığını gösterdi; 3.2'deki "Üstteki sayfa" kararı bundan çıktı.
 - v2 (30 Ara 2026): adım 9.7'den tablet denemesi çıkarıldı (M40). Yan menü yatay telefon için kalır.
+- v3 (30 Ara 2026): adım 8'deki 800×1280 tablet ölçüsü çıkarıldı (M40). Kodlamadan önce düzeltildi.
