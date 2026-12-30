@@ -122,7 +122,7 @@ Sıra, ekranın çağırdığı sıradır. "→" bir öncekinin sonucuna bağlı
 | 8 Portföy | `GET /portfolios` → `GET /portfolios/{id}` | — |
 | 9 Ligler | `GET /leagues?scope=mine` (`LEAGUE_JOIN` yoksa `all`) | Sekme değişince `GET /leagues?scope=all` |
 | 9 Koduyla katıl | — | `POST /leagues/join` |
-| 10 Lig oluştur / düzenle | `GET /markets`, düzenlemede ayrıca `GET /leagues/{id}` | `POST /leagues`, `PUT /leagues/{id}` |
+| 10 Lig oluştur / düzenle | `GET /markets`, düzenlemede ayrıca `GET /leagues/{id}` | `POST /leagues`, `PUT /leagues/{id}`, düzenlemede `DELETE /leagues/{id}/members/{userId}` |
 | 11 Lig detayı ve sıralama (başlamamış ve biten lig dahil) | `GET /leagues/{id}` + `GET /leagues/{id}/ranking` | `DELETE /leagues/{id}/members/{userId}`, `DELETE /leagues/{id}`, `POST /leagues/{id}/leave` |
 | 12 Bildirimler | `GET /notifications?page=` | `PUT /notifications/{id}/read`, `PUT /notifications/read-all` → `GET /notifications/unread-count` |
 | 13 Profil | `GET /users/me` | `PUT /users/me` → `GET /users/me`; `POST /auth/logout` |

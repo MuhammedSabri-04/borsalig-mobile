@@ -383,6 +383,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | 9 Ligler | Koduyla katıl | `LEAGUE_JOIN` | — | FR-LGE-03…06 |
 | 9 Ligler | "Liglerim" sekmesi | `LEAGUE_JOIN` | Kod yoksa sadece "Tüm ligler" (`scope=all`) | FR-LGE-10, M8 |
 | 10 Lig oluştur / düzenle | Kaydet | `LEAGUE_CREATE` | Düzenlemede: `myRole` = `OWNER` ve `status` = `PENDING`. `startingBalance` düzenlemede kilitli | FR-LGE-01, 02, 07, 08 |
+| 10 Lig düzenle | Üye çıkar; davet kodu, kopyala | `LEAGUE_CREATE` | 11'deki koşullarla aynı (M38) | FR-LGE-09, 11 |
 | 11 Lig detayı | Düzenle | `LEAGUE_CREATE` | `myRole` = `OWNER` ve `status` = `PENDING` | FR-LGE-07, 08 |
 | 11 Lig detayı | Üye çıkar | `LEAGUE_CREATE` | `myRole` = `OWNER`, `status` = `PENDING`, kendi satırında yok | FR-LGE-09 |
 | 11 Lig detayı | Ligi sil | `LEAGUE_CREATE` | `myRole` = `OWNER` ve `status` = `PENDING`. Onay diyaloğu | FR-LGE-21 |

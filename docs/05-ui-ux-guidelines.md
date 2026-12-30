@@ -60,6 +60,7 @@ Renkler `lib/core/theme/` altındadır. Ekran ve widget kodunda `Color(0x…)` v
 | `#2E6C7A` · `#3A7A88` · `#245E6B` · `#33717F` | Giriş ekranındaki 1., 2., 4. ve 5. çubuk (3. çubuk `accent`) | `rankBars` (liste) |
 | `#0B4A58` · `#E08A1E` · `#8FB6BE` | Hacim grafiğinde BIST · CRYPTO · FX | `marketColor(code)` |
 | `#8A5A1F` | Hacim grafiğinde NASDAQ. Tuvalde yok, web'in değeri | `marketColor(code)` |
+| `#E3B341` · `#C3CCD0` · `#D19A66` | Sıralamada 1., 2. ve 3. madalya (M38; renkler öneri, tuvalde yok). Kenarı ve içindeki numara `#0C2127`, iki temada aynı | `medalColor(rank)` |
 
 `#07343F` web'de üstüne gelince kullanılır. Mobilde fare yoktur, sadece koyu temanın bandı olur.
 
@@ -103,9 +104,11 @@ WCAG formülüyle hesaplandı. Metin için sınır 4,5, form kenarı ve grafik i
 | Zarar / zemin · soluk zemin | 7,19 · 6,23 | 8,62 · 7,31 |
 | Rozet yeşil · sarı · kırmızı · gri | 5,59 · 6,41 · 5,88 · 5,35 | 8,12 · 8,78 · 8,23 · 6,27 |
 | Form kenarı / zemin | 3,11 | 4,64 |
+| Madalya numarası / altın · gümüş · bronz | 8,55 · 10,19 · 6,75 | aynı |
 | En açık giriş çubuğu (`#3A7A88`) / beyaz | 4,86 | 4,86 |
 
 - Kendi satırında zarar, iki temada da `#A8231C` ile yazılır (`lossOnAccent`, öneri). Koyu temanın açık kırmızısı kehribarda okunmaz.
+- Madalya beyaz zeminde ve kehribar satırda dolgusuyla değil, `#0C2127` kenarıyla ayrılır (16,63 ve 10,51). Sıra bilgisi zaten içindeki numaradadır.
 - Sınırın altında kalanlar metin değildir ve tek bilgi taşımaz: göstergenin orta çubuğu `#D9820F` (2,94; yanında metin var), grafikte CRYPTO `#E08A1E` (2,68) ve FX `#8FB6BE` (2,19; her dilimin adı ve tutarı yanında yazar).
 
 ## 3. Yazı
@@ -161,7 +164,7 @@ Form etiketi 15 / 600'dür (`bodyMedium`, `w600`). Alan içi ipucu metni `onSurf
 | İkon | üst bantta 26, menüde ve satırda 24, ok 18, çizgi kalınlığı 1,8 |
 | Bildirim rozeti | 18 yüksek, en az 18 geniş |
 
-**Dokunma alanı:** Tıklanan her şey en az 48×48'dir. Tuvalde bazı ikon ve satır içi butonlar 44'tür; görünen boy aynı kalır, dokunma alanı 48'e çıkarılır (öneri).
+**Dokunma alanı:** Tıklanan her şey en az 48×48'dir. Tuvalde bazı ikon ve satır içi butonlar 44'tür; görünen boy aynı kalır, dokunma alanı 48'e çıkarılır (M38).
 
 **İkonlar:** Tuvaldeki ince çizgi ikonlara en yakın Material simgeleri (`Icons.…_outlined`) kullanılır, ikon paketi eklenmez (öneri).
 
@@ -184,7 +187,8 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `StatusBadge` | `status_badge.dart` | `label`, `tone` (`green`, `yellow`, `red`, `gray`) | Emir, lig, alarm, kullanıcı ve varlık durumu |
 | `PriceText` | `price_text.dart` | `price`, `direction` (yukarı, aşağı, yok) | 3, 4, 5, 6, 17 (FR-MOB-15) |
 | `ProfitLossText` | `profit_loss_text.dart` | `amount`, `percent` (isteğe bağlı), `onAccent` | 3, 8, 11 |
-| `RankRow` | `rank_row.dart` | `rank`, `name`, `totalValue`, `profitLoss`, `isMe`, `large` | 3, 11 |
+| `RankRow` | `rank_row.dart` | `rank`, `name`, `totalValue`, `profitLoss`, `isMe`, `large`, `medal` (sadece 11'de açık) | 3, 11 |
+| `LeagueMembersSection` | `league_members_section.dart` | lig detayı, `onRemove` | 10 (sadece düzenlemede), 11: davet kodu, "Kopyala", üyeler ve "Çıkar" |
 | `InstrumentRow` | `instrument_row.dart` | sembol, ad, piyasa, fiyat, `trailing` | 3, 4, 16, 17 |
 | `InfoRow` | `info_row.dart` | `label`, `value` | 5, 6, 8, 11, 14, 19 |
 | `PortfolioPicker` | `portfolio_picker.dart` | portföyler, seçili id, `onChanged` | 6, 7, 8 |
@@ -288,9 +292,9 @@ Bildirimler her ekranın üst bandındaki zilden açılır. Menü öğeleri yetk
 | 8 Portföy | Portfoy | Bantta portföy ve toplam; bilgi satırları; pozisyonlar | `PortfolioPicker`, `ProfitLossText`, `InfoRow`, `InfoBox` | — |
 | 9 Ligler | Ligler | Sekme (Liglerim / Tüm ligler), lig satırları, altta iki buton | `AppTabs`, `StatusBadge`, `PagedListView`, `PermissionGate` | Lig oluştur (yanında Koduyla katıl) |
 | 9 Koduyla katıl | KoduylaKatil | Açıklama, kod alanı | `AppTextField`, `SubmitButton` | Lige katıl |
-| 10 Lig oluştur / düzenle | LigOlustur | Form: ad, bakiye, tarihler, piyasalar | `AppTextField`, `SubmitButton` | Lig oluştur / Kaydet |
+| 10 Lig oluştur / düzenle | LigOlustur | Form: ad, bakiye, tarihler, piyasalar. Düzenlemede butonun altında davet kodu ve üyeler | `AppTextField`, `SubmitButton`, `LeagueMembersSection` | Lig oluştur / Kaydet |
 | 11 Lig detayı | LigDetayi | Bantta ad ve durum, sekme (Sıralama / Bilgi) | `AppTabs`, `RankRow`, `InfoRow` | — |
-| 11 Başlamamış lig | LigBaslamadi | Davet kodu üstte, bilgiler, üyeler | `InfoRow`, `showConfirmDialog` | Düzenle (yanında Ligi sil) |
+| 11 Başlamamış lig | LigBaslamadi | Davet kodu üstte, bilgiler, üyeler | `LeagueMembersSection`, `InfoRow`, `showConfirmDialog` | Düzenle (yanında Ligi sil) |
 | 11 Biten lig | LigBitti | Kazanan bandı, sabit sıralama | `RankRow`, `InfoBox` | — |
 | 12 Bildirimler | Bildirimler | Güne göre gruplu; okunmamış satırda nokta | `PagedListView` | Tümünü okundu yap (metin buton) |
 | Menü | Menu, MenuAdmin | Bantta ad ve rol; bölümlü menü satırları | `PermissionGate` | — |
@@ -369,23 +373,24 @@ Hepsi Flutter'ın kendi animasyonlarıyla yapılır, paket eklenmez (M33). Süre
 | Loading, Error, Empty ve veri görünüşleri (NFR-MOB-02) | Widget testi, sahte repository ile |
 | Yazma sürerken buton kilitli, ikinci dokunuş istek göndermez | Widget testi |
 | Tıklanan öğeler 48 dp, metin kontrastı | Widget testi: `androidTapTargetGuideline`, `textContrastGuideline` |
-| Rozet, kâr/zarar ve fiyat biçimleri | Widget testi |
+| Rozet, kâr/zarar ve fiyat biçimleri; madalya sadece ilk üç sırada | Widget testi |
+| Düzenleme formunda üye çıkarılınca kod yenilenir, yazılan alanlar silinmez | Widget testi |
 | Animasyon kapalıyken geçişsiz açılış | Widget testi |
 | Koyu tema, giriş geçişinin akıcılığı, klavye açıkken form, ekran okuyucu | Emülatörde elle (`docs/test-plan.md`) |
 
-## 14. Açık noktalar
+## 14. Tuvalden ayrılan yerler ve açık noktalar
 
-**Tuval ile 02 veya 06 arasında fark olanlar.** Tuval düzeltilmedi. Kod "Öneri" sütununa göre yazılır, kullanıcı değiştirebilir.
+**Tuval ile 02 veya 06 arasında fark olanlar.** Kararları kullanıcı 30 Ara'da verdi (M38). Tuval düzeltilmedi, kod "Karar" sütununa göre yazılır.
 
-| # | Tuvalde | Dokümanda | Öneri |
+| # | Tuvalde | Dokümanda | Karar |
 |---|---|---|---|
-| 1 | Emir süzgeci: Tümü, Bekleyen, Gerçekleşen, Red | Dört durum var, "İptal edildi" süzgeçte yok (FR-TRD-18) | Beşinci seçenek "İptal" eklenir, sığmazsa yatay kayar |
-| 2 | Sıralamada madalya yok | 02 ekran 11: ilk üç madalyalı (öneri) | Madalya konmaz. Kehribar satır ve büyük numara yeterli |
+| 1 | Emir süzgeci: Tümü, Bekleyen, Gerçekleşen, Red | Dört durum var, "İptal edildi" süzgeçte yok (FR-TRD-18) | Beş seçenek: Tümü, Bekleyen, Gerçekleşen, Reddedilen, İptal. Sığmazsa yatay kayar |
+| 2 | Sıralamada madalya yok | 02 ekran 11: ilk üç madalyalı (öneri) | İlk üç sıraya madalya konur (ekran 11). Numara madalyanın içindedir, kendi satırın yine kehribardır. Ana sayfadaki sırada madalya yoktur (öneri) |
 | 3 | Pasta grafikte "%53" yazıyor | API yüzde göndermez, mobil değer hesaplamaz | Yüzde yazılmaz, piyasa adı ve tutar yazılır |
-| 4 | Piyasa olayında etkilenecek varlıklar sembolle sayılıyor (AKBNK, GARAN) | 02 FR-SIM-08'de sadece "sektöründeki bütün varlıkların fiyatı" var | Semboller yazılmaz: ek istek gerektirir ve liste sayfalıdır |
+| 4 | Piyasa olayında etkilenecek varlıklar sembolle sayılıyor (AKBNK, GARAN) | 02 FR-SIM-08'de sadece "sektöründeki bütün varlıkların fiyatı" var | Semboller yazılmaz, genel cümle kullanılır: ek istek gerektirir ve liste sayfalıdır |
 | 5 | Geliştirici modunda "Sadece test sürümünde görünür" | "Debug derleme" (FR-MOB-13) | Metin aynen kalır, kural 02'deki gibidir |
 | 6 | Bazı dokunma alanları 44 dp | NFR yok, Android önerisi 48 dp | 48 dp |
-| 7 | Davet kodu, lig bilgileri ve "Çıkar"lı üye listesi "Lig oluştur" ekranında (`LigOlustur`), "Başlamamış lig" ekranının gövdesi boş (`LigBaslamadi`) | Bunlar lig detayındadır, oluşturma formunda yoktur (02 ekran 10 ve 11, FR-LGE-09) | Tuvalde yanlış ekrana konmuş. Blok "Başlamamış lig"e yazılır, form sadece alanlardan oluşur |
+| 7 | Davet kodu, lig bilgileri ve "Çıkar"lı üye listesi "Lig oluştur" ekranında (`LigOlustur`), "Başlamamış lig" ekranının gövdesi boş (`LigBaslamadi`) | Bunlar lig detayındadır, oluşturma formunda yoktur (02 ekran 10 ve 11, FR-LGE-09) | Davet kodu ve üyeler hem "Başlamamış lig"de hem **düzenleme** formunda, "Kaydet"in altında görünür. Yeni lig formunda yoktur: lig kurulmadan kod ve üye olmaz |
 | 8 | Lig formunun butonu "Oluştur" | Bölüm 10: sayfayı açan buton ile aynı fiil ve ad | "Lig oluştur" |
 
 **Diğer:**
