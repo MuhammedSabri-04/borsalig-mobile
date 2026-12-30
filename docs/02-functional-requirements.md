@@ -87,7 +87,7 @@ Admin'in kullanıcıları listelemesi, oluşturması, rolünü ve aktifliğini d
 
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
-| FR-USR-01 | Kullanıcılar listelenir | 14 Kullanıcılar | Sayfalı liste: görünen ad, e-posta, rol etiketi, pasifse "Pasif" rozeti. Üstte arama kutusu (e-posta ve ad, yazmayı bıraktıktan kısa süre sonra istek, öneri) ve rol filtresi. Liste yeniden eskiye gelir. Filtre isteğe rol koduyla gider (`role=VIEWER`), seçim yoksa gönderilmez; bilinmeyen rol 400. Boşta: "Aramanıza uyan kullanıcı yok" | `USER_READ` |
+| FR-USR-01 | Kullanıcılar listelenir | 14 Kullanıcılar | Sayfalı liste: görünen ad, e-posta, rol etiketi, pasifse "Pasif" rozeti. Üstte arama kutusu (e-posta ve ad, yazmayı bıraktıktan kısa süre sonra istek, öneri) ve rol filtresi. Liste yeniden eskiye gelir. Filtre isteğe rol koduyla gider (`role=VIEWER`), seçim yoksa gönderilmez; bilinmeyen rol 400. Boşta: "Aramana uyan kullanıcı yok" | `USER_READ` |
 | FR-USR-02 | Kullanıcı detayı görülür | 14 Kullanıcılar | Satıra dokununca detay: e-posta, ad, rol, durum, kayıt zamanı ve yetkiye göre işlem butonları. Telefonda ayrı sayfa, tablette liste ve detay yan yana (05). 404'te "Kullanıcı bulunamadı" ve liste yenilenir | `USER_READ` |
 | FR-USR-03 | Herhangi bir rolle kullanıcı oluşturulur | 14 Kullanıcılar | "Kullanıcı ekle": e-posta, şifre, görünen ad ve rol seçimi (4 rol). Validasyon FR-AUTH-04 ile aynı: e-posta biçimi ve en fazla 254 karakter (gönderilmeden önce trim edilir, şifre edilmez), şifre en az 8 karakter ve en fazla 72 bayt (`utf8.encode`, "Şifre çok uzun (en fazla 72 bayt)"), görünen ad 1–50 karakter. Rol istekte metin olarak gider (`"VIEWER"`), olmayan rol 404 "Rol bulunamadı". 409 e-posta alanının altında. Başarıda "Kullanıcı oluşturuldu" ve liste yenilenir | `USER_CREATE` |
 | FR-USR-04 | Kullanıcının rolü değişir | 14 Kullanıcılar | Detayda "Rolü değiştir": 4 rolden seçim, onay. Rol metin olarak gider (`{"role": "VIEWER"}`), olmayan rol 404 "Rol bulunamadı". Başarıda yeni rol görünür. Etkilenen kullanıcının menüsü bir sonraki 403'te veya uygulama öne gelince değişir (FR-MOB-06) | `USER_UPDATE`, kendi satırında yok |
@@ -121,7 +121,7 @@ Piyasaların, sektörlerin ve varlıkların listelenmesi, aranması, fiyat geçm
 |---|---|---|---|---|
 | FR-MKT-01 | Piyasalar listelenir | 4 Piyasalar | Üstte piyasa seçici (yatay çipler: Tümü, BIST, NASDAQ, CRYPTO, FX). Her piyasanın yanında "Açık" / "Kapalı" rozeti (`open` alanından, FR-SIM-01) ve işlem saatleri. Mobil saati kendisi hesaplamaz. `GET /markets` sayfasız listedir. Pasif piyasa (`active` = false) sadece `MARKET_MANAGE` yetkisi olana gelir, yanında "Pasif" rozeti olur (öneri) | Herkes |
 | FR-MKT-02 | Sektörler listelenir | 4 Piyasalar, 16 Yönetim | Sektör filtresi (açılır liste, "Tüm sektörler"). Varlık ekleme ve düzenleme formunda sektör seçimi. `GET /sectors` sayfasız listedir (`id`, `name`); filtre ve formlar sektörün `id`'sini gönderir | Herkes |
-| FR-MKT-03 | Varlıklar aranır ve süzülür | 4 Piyasalar | Arama kutusu (sembol veya ad, yazmayı bıraktıktan kısa süre sonra istek, öneri) + piyasa ve sektör filtresi birlikte uygulanır: `market` piyasa **kodu**, `sector` sektör **id**'sidir. Arama büyük-küçük harf ve ı/i ayırmaz, bunu backend yapar. Sayfalı liste sembole göre sıralı gelir: sembol, ad, piyasa kodu, güncel fiyat; fiyat periyodik yenilenir (FR-MOB-10). Satıra dokununca 5 Varlık detayı. Boşta: "Aramanıza uyan varlık yok" ve "Filtreleri temizle". Yönetim ekranı (16) aynı endpoint'i `includeInactive=true` ile çağırır, `active` = false olanlar "Pasif" rozetiyle görünür (B19) | Herkes |
+| FR-MKT-03 | Varlıklar aranır ve süzülür | 4 Piyasalar | Arama kutusu (sembol veya ad, yazmayı bıraktıktan kısa süre sonra istek, öneri) + piyasa ve sektör filtresi birlikte uygulanır: `market` piyasa **kodu**, `sector` sektör **id**'sidir. Arama büyük-küçük harf ve ı/i ayırmaz, bunu backend yapar. Sayfalı liste sembole göre sıralı gelir: sembol, ad, piyasa kodu, güncel fiyat; fiyat periyodik yenilenir (FR-MOB-10). Satıra dokununca 5 Varlık detayı. Boşta: "Aramana uyan varlık yok" ve "Filtreleri temizle". Yönetim ekranı (16) aynı endpoint'i `includeInactive=true` ile çağırır, `active` = false olanlar "Pasif" rozetiyle görünür (B19) | Herkes |
 | FR-MKT-04 | Varlık detayı görülür | 5 Varlık detayı | Sembol, ad, piyasa (para birimi etiketiyle, S10), sektör, güncel fiyat, piyasa açık/kapalı rozeti. Fiyat periyodik yenilenir. Butonlar: Al, Sat (`ORDER_CREATE`), İzleme listesine ekle (`WATCHLIST_MANAGE`), Alarm kur (`ALERT_MANAGE`). Varlık cevabında sadece `marketCode` vardır; para birimi, saatler ve `open` `GET /markets` listesinden bu kodla bulunur, kod listede yoksa (pasif piyasa) rozet ve saatler gösterilmez (öneri). Pasif varlık da 200 döner, "Pasif" rozetiyle görünür (öneri). 404'te "Varlık bulunamadı" ve geri | Herkes (butonlar kendi koduyla) |
 | FR-MKT-05 | Fiyat geçmişi görülür | 5 Varlık detayı | `fl_chart` çizgi grafiği, eskiden yeniye. Aralık seçici: son 60, 240, 1.000 kayıt (öneri); `limit` 1–1.000, verilmezse 100. Etiketler "Son 60 kayıt" gibidir, saat yazmaz: dakikada bir kayıt, ayrıca her piyasa olayında bir kayıt yazılır ve canlı sunucu uyurken kayıt yazılmaz. Zaman ekseni bu yüzden kayıt sırasından değil `recordedAt`'ten çizilir. Grafikte dokunulan noktanın fiyatı ve zamanı görünür. Kayıt yoksa "Henüz fiyat geçmişi yok" | Herkes |
 | FR-MKT-07 | Pasif piyasanın varlıklarına emir verilemez | 6 Emir ver, 7 Emirlerim | 422 mesajı emir ekranında; emir `REJECTED` olarak ret nedeniyle Emirlerim'de görünür (S4). Pasif piyasa ve varlıkları normal kullanıcının listesinde yer almaz (backend süzer). Piyasa pasifleşince bekleyen emirler reddedilmez: Emirlerim'de "Bekliyor" olarak kalır ve iptal edilebilir | `ORDER_CREATE` |
@@ -441,7 +441,7 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 - **İşlemler:** Arama (yazmayı bırakınca), filtreleme, varlığa dokunma → 5. Satırda hızlı Al (`ORDER_CREATE`, öneri: sadece detayda olabilir).
 - **API:** `GET /markets`, `GET /sectors`, `GET /instruments?market=<kod>&sector=<id>&q=&page=0&size=20`.
 - **Yenileme:** Fiyatlar ayardaki aralıkla (3/5 sn), ekran açıkken (FR-MOB-10); değişen fiyatın yönü okla (FR-MOB-15). Sonsuz kaydırma (FR-MOB-14).
-- **Boş:** "Aramanıza uyan varlık yok" + "Filtreleri temizle".
+- **Boş:** "Aramana uyan varlık yok" + "Filtreleri temizle".
 - **Tablet:** Liste solda, seçilen varlığın detayı sağda.
 - **Gereksinimler:** FR-MKT-01, FR-MKT-02, FR-MKT-03, FR-SIM-01, FR-TRD-17, FR-MOB-10, FR-MOB-14, FR-MOB-15, NFR-MOB-01.
 
@@ -452,7 +452,7 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 - **Görünen:** Sembol, ad, piyasa (para birimi etiketi), sektör, güncel fiyat (büyük), piyasa açık/kapalı rozeti ve saatleri, fiyat grafiği (aralık seçici 60 / 240 / 1.000 kayıt), kullanıcının bu varlıktaki pozisyonu varsa adedi (öneri, portföyden).
 - **İşlemler:** Al, Sat (`ORDER_CREATE` → 6), İzleme listesine ekle (`WATCHLIST_MANAGE`, liste seçim sayfası; varlığın zaten bulunduğu liste seçilemez), Alarm kur (`ALERT_MANAGE`, alarm sayfası; pasif varlıkta gösterilmez, öneri).
 - **API:** `GET /instruments/{id}`, `GET /markets` (para birimi, saatler, `open`), `GET /instruments/{id}/prices?limit=`, `GET /watchlists` (liste seçimi), `POST /watchlists/{id}/items`, `POST /watchlists`, `POST /alerts`.
-- **Yenileme:** Fiyat ve grafik ekran açıkken periyodik (FR-MOB-10).
+- **Yenileme:** Ekran açıkken fiyat ayardaki aralıkla, grafik 60 sn'de bir (FR-MOB-10, 03 bölüm 7).
 - **Hata:** 404 "Varlık bulunamadı" ve geri. Grafik boşsa "Henüz fiyat geçmişi yok".
 - **Gereksinimler:** FR-MKT-04, FR-MKT-05, FR-SIM-01, FR-WCH-01, FR-WCH-05, FR-ALR-01, FR-ALR-05, FR-TRD-17, FR-MOB-10, NFR-MOB-01.
 
@@ -549,7 +549,7 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 - **Görünen:** Arama kutusu, rol filtresi, sayfalı liste (ad, e-posta, rol, "Pasif" rozeti), altta "Kullanıcı ekle" (ayrı sayfa). Detay: e-posta, ad, rol, durum, kayıt zamanı, işlem butonları.
 - **İşlemler:** Kullanıcı ekle formu (e-posta, şifre, ad, rol). Rolü değiştir (4 rolden seçim, onay). Pasifleştir / aktifleştir (onay). Sil (onay; 422'de backend mesajı olduğu gibi).
 - **API:** `GET /admin/users?q=&role=&page=`, `GET /admin/users/{id}`, `POST /admin/users`, `PUT /admin/users/{id}/role`, `PUT /admin/users/{id}/active`, `DELETE /admin/users/{id}`.
-- **Boş:** "Aramanıza uyan kullanıcı yok".
+- **Boş:** "Aramana uyan kullanıcı yok".
 - **Tablet:** Liste solda, detay sağda.
 - **Gereksinimler:** FR-USR-01, FR-USR-02, FR-USR-03, FR-USR-04, FR-USR-05, FR-USR-06, FR-USR-07, FR-USR-08, FR-MOB-14, NFR-MOB-01.
 

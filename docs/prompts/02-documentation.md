@@ -599,6 +599,69 @@ Onaylanan plan:
 5. Üç düzeltme: 06'ya token şifreleme ayarı, 08 ve P03'e allowBackup="false", 07'de 401/403 mesajını tek yerin göstermesi. Kayıtlar: bu dosya, README indeksi, PLAN.md, 10.
 ```
 
+### P-2.16 – Faz 4 dokümanları: market, trading, portfolio, P05 ve P06 (30 Ara 2026)
+
+Kullanıcının mesajı (aynen). Mesaj bütün Faz 4'ü anlatır; bu kayıt sadece birinci aşamasıdır (dokümanlar). Kod aşamaları P05 ve P06 ile yürür.
+
+```text
+Faz 4'e başlıyoruz: Piyasalar, varlık detayı, emir verme, emirlerim ve portföy.
+
+DURUM
+- Faz 3 bitti ve GitHub'da (main, 0e25f21). P03 iskeleti ve P04 giriş, kayıt, sayfa koruması, alt menü hazır. 180 test geçiyor. Canlı sunucuda kayıt ve girişi emülatörde denedim, çalıştı.
+- docs/prompts/raporlar/P04_rapor.md'de commit numaralarını yazan tek satır commit'siz duruyor. İlk doküman commit'ine kat.
+
+ÖNCE OKU
+- CLAUDE.md, AGENTS.md
+- docs/PLAN.md: "Şu an" satırı, kararlar, Backend istekleri, Faz 4 bölümü
+- docs/prompts/README.md: şablonlar, bölüm 3 ve 5
+- docs/09-api-specification.md
+- Örnek olarak: docs/modules/user-management.md, docs/prompts/P04_authentication.md, docs/prompts/raporlar/P04_rapor.md
+- docs/02, 03, 05, 06, 07'den sadece ilgili bölümler
+
+SIRA (her aşamanın sonunda dur, bana göster, onayımı bekle)
+1. Dokümanlar:
+   - docs/modules/market.md, trading.md, portfolio.md (11 başlık)
+   - docs/prompts/P05_market.md (ekran 4 ve 5), P06_trading.md (ekran 6, 7 ve 8)
+   Başlamadan önce 3–5 maddelik kısa plan sun.
+   Bitince README 3.1'deki hızlı denetimi çalıştır, indeksi ve PLAN'ı güncelle, 02-documentation.md kullanım kaydına satır ekle. Bu mesajın tam metnini ana prompt olarak oraya yaz.
+2. Doküman commit'i (ben isteyince).
+3. P05'in kodu ve testleri, rapor, izlenebilirlik satırları. Piyasalar ilk tam ekran, sonraki ekranların kalıbı olacak: #birlikte, önce plan.
+4. P06'nın kodu ve testleri, rapor, izlenebilirlik satırları.
+Bir prompt'un emülatör denemesi bitmeden sonrakinin koduna geçme.
+
+DİKKAT
+- Sınıf, dosya ve provider adlarını tahmin etme, lib/ ve test/ altındaki gerçek koddan al. Hazır olanları kullan, kopyasını yazma: ApiClient, AppShell ve shellTabs, menuItems, appRoutes, RouteMeta.anyOf, AppTopBar, PermissionGate, LoadingView, ErrorView, EmptyState, SubmitButton, AppTextField, InfoBox, showConfirmDialog, messageProvider, appActiveProvider. Testte: pumpSession, pumpApp, FakeAuthRepository.
+- Endpoint ve alanları docs/09 ile c:\borsalig-web kaynağından doğrula. O depo sadece okunur. Eksik bulursan PLAN "Backend istekleri"ne yaz ve bana söyle.
+- Fiyatlar sadece ekran açıkken yenilenir. ref.onDispose yetmez, ref.onCancel ve ref.onResume da gerekir (07 bölüm 5.8).
+- Bakiye, komisyon, kâr/zarar mobilde hesaplanmaz, backend'in değeri gösterilir (B11). Emir ekranındaki tahmini tutar için M24'e bak.
+- Backend zamanları ofsetsiz İstanbul saatidir, dönüştürmeden göster (M27).
+- "Al", "Sat" ve "Emri iptal et" yetki koduna göre görünür. İzleyici "Al"ı görmemeli.
+- fl_chart zaten kurulu. Başka paket gerekirse önce sor.
+- Yazı tiplerinde "₺" yok, Android kendi yazı tipiyle çiziyor. Testte kutu görünmesi hata değil.
+- Ekranları commit'ten önce açık ve koyu temada, dikey ve yatayda görüntüsüne bakarak da kontrol et.
+
+KURALLAR
+- Kod hocanın klasör yapısında. Şimdilik sadece telefon, tablet yok (M40). Kod üretimi yok (M2).
+- Önce doküman commit'i, sonra kod commit'i. Commit ve push sadece ben isteyince. Mesajlar kısa ve Türkçe, Co-Authored-By satırı yok.
+- Şifre, token veya e-posta hiçbir dosyaya yazılmaz. Canlıda hesap açma ve giriş benim işim.
+- Java ve Spring Boot biliyorum, Flutter'ı yeni öğreniyorum. Türkçe, kısa ve sade anlat; yeni Flutter kavramlarını bir iki cümleyle açıkla.
+
+BİTTİ SAYILIR
+Yatırımcı canlıda hisse alıp satıyor, portföy ve bakiye güncelleniyor. İzleyici "Al"ı görmüyor. flutter analyze temiz, bütün testler geçiyor.
+
+ başlayalım önce promptsşarı oluştur sonra implementasyona geçecez
+```
+
+Sunulan plan:
+
+```text
+1. Üç modül dokümanı: market.md, trading.md, portfolio.md.
+2. P05: Piyasalar ve varlık detayı. Sonraki ekranların da kullanacağı kalıplar burada kurulur: periyodik yenileme, sayfalı liste, biçimlendirme.
+3. P06: emir verme, Emirlerim, portföy.
+4. Yenileme ve sayfalama kalıbı dokümana girmeden önce geçici bir testle denenir.
+5. Kayıtlar ve denetim: indeks, PLAN, kullanım kaydı, izlenebilirlik, README 3.1 denetimi. Kod yazılmaz.
+```
+
 ## Kabul kriterleri
 
 - **AC-2.1** (P-2.1) Plan, çelişkiler ve sorular dosya yazılmadan sunuldu; her soruda gerekçe ve öneri var.
@@ -616,6 +679,7 @@ Onaylanan plan:
 - **AC-2.13** (P-2.13) 08'deki her komut denendi veya "denenmedi" yazıyor; `INTERNET` izni, uygulama adı ve imzanın şu anki hâli doğru; şifre veya bağlantı dizesi yok.
 - **AC-2.14** (P-2.14) Şemadaki her endpoint 09'da ya bölüm 5'te ya bölüm 7'de; alan adları şemayla aynı; her ekranın endpoint'i yazılı; `MessageType`'taki 9 kodun hepsi var; B1–B13 ve B17'nin sonucu yazılı.
 - **AC-2.15** (P-2.15) Modül dokümanında 11 başlık, P03 ve P04'te altı bölüm ve sürüm notları var; her `K` satırının komutu veya [İNSAN] adımı ve beklenen sonucu var; üç dosyadaki her FR, NFR ve INV numarası 02'de geçiyor; endpoint ve alan adları 09 bölüm 5.1 ile aynı; `lib/`, `android/`, `pubspec.yaml` ve `c:\borsalig-web` değişmedi.
+- **AC-2.16** (P-2.16) Üç modül dokümanında 11 başlık, P05 ve P06'da altı bölüm ve sürüm notları var; her `K` satırının komutu veya [İNSAN] adımı ve beklenen sonucu var; beş dosyadaki her FR, NFR ve INV numarası 02'de geçiyor; endpoint ve alan adları 09 bölüm 5.4, 5.6 ve 5.7 ile aynı; 07 bölüm 5'in değişen örnekleri `flutter analyze`'dan hatasız geçti; `lib/`, `test/`, `android/`, `pubspec.yaml` ve `c:\borsalig-web` değişmedi.
 
 ## Kapsam dışı
 
@@ -632,6 +696,7 @@ Onaylanan plan:
 - P-2.10: `docs/prompts/README.md`, `docs/PLAN.md` (M37), `AGENTS.md`, `docs/03-technical-architecture.md` (bölüm 9), `docs/10-traceability.md` (bölüm 6), bu dosya
 - P-2.11…P-2.14: `docs/05-ui-ux-guidelines.md`, `docs/07-coding-standards.md`, `docs/08-deployment.md`, `docs/09-api-specification.md`
 - P-2.15: `docs/modules/user-management.md`, `docs/prompts/P03_mobile-skeleton.md`, `docs/prompts/P04_authentication.md`
+- P-2.16: `docs/modules/market.md`, `docs/modules/trading.md`, `docs/modules/portfolio.md`, `docs/prompts/P05_market.md`, `docs/prompts/P06_trading.md`
 
 ## Doğrulama
 
@@ -757,3 +822,10 @@ grep -cE "^### [0-9]+\. " docs/04-database-design.md                            
 | 30 Ara | P-2.13 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 08 §6: Android Studio'dan emülatör ve kablolu telefonla çalıştırma; §4 ve komut tablosu P03'ten sonraki hâle göre | Kullanıcı isteği. Alan adları kurulu Flutter eklentisinden okundu, telefonla denenmedi | `5caf059` |
 | 30 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: M40, Faz 3 kutuları. README 3.5 denetim 1: desen `AppColors.` ile de eşleşiyordu, düzeltildi | Hata P03 çalıştırılırken görüldü | `5caf059` |
 | 30 Ara | P-2.15 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | P04 v3 ve `modules/user-management.md`: 800×1280 tablet ölçüsü çıkarıldı | M40'tan kalan yer, P04'e başlamadan görüldü | `bf8d54f` |
+| 30 Ara | P-2.16 | Claude Code (masaüstü), Claude Opus 5.6 | `docs/modules/market.md`, `trading.md`, `portfolio.md` (11'er başlık), `docs/prompts/P05_market.md` (10 adım, 11 kriter), `docs/prompts/P06_trading.md` (10 adım, 10 kriter) | Canlı API şeması 09 ile karşılaştırıldı, fark ve yeni backend isteği yok. Kalıplar `build/` altında 10 testle denendi. Deneme, sayfa numarasının satır sayısından hesaplanamayacağını gösterdi. Plan metni `market.md` yazıldıktan sonra sunuldu, onay beklenmedi; kullanıcı dosyaları commit'ten önce görecek | ⏳ |
+| 30 Ara | P-2.12 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 07 §5.8: `PeriodicRefresh`, yeni §5.9: `PagedNotifier`; §5.6: mesaj `messageProvider` ile; §9: örnek test `pumpApp` ile; §10: ilk satır kuralı README ile aynı | İlk satır çelişkisi P04 raporunda yazılıydı. §5.6 ve §9 örnekleri P04'ten sonraki koda uymuyordu; düzeltilen örnekler derlendi, üç örnek test geçti | ⏳ |
+| 30 Ara | P-2.7 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 02: "Aramanıza uyan" → "Aramana uyan" (4 yer), ekran 5'in yenileme aralığı | Hitap "sen" (M34) | ⏳ |
+| 30 Ara | P-2.6 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 03 §7: ekran 5 ve 6'nın fiyatı, grafik ve piyasa durumu 60 sn, portföy listesi 60 sn | Fiyat geçmişi dakikada bir yazılır, 5 saniyede bir istemek boşuna veri indirir | ⏳ |
+| 30 Ara | P-2.11 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 05 §5: `StaleBar`, `SelectMenu`, `AppTabs`'ın 5'teki kullanımı | P05'in ortak widget'ları listeye eklendi | ⏳ |
+| 30 Ara | P-2.4 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 06 §7: İzleyici'nin geliştirici modunda gönderdiği emrin portföyü | İzleyici'de `PORTFOLIO_READ` olmadığı backend kaynağından görüldü | ⏳ |
+| 30 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: "Şu an" ve Faz 4 doküman satırı; README indeksinde P05 ve P06 taslak; 10 §6; P04 raporuna commit numaraları | — | ⏳ |

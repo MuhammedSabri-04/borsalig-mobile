@@ -324,6 +324,7 @@ class OrdersNotifier extends AsyncNotifier<PageResult<Order>> {
 // P06 – Emirlerim ekranı
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
 import 'package:borsalig_mobile/models/order.dart';
+import 'package:borsalig_mobile/providers/app_providers.dart';
 import 'package:borsalig_mobile/providers/order_providers.dart';
 import 'package:borsalig_mobile/widgets/confirm_dialog.dart';
 import 'package:borsalig_mobile/widgets/empty_state.dart';
@@ -350,7 +351,10 @@ class OrdersScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(ordersProvider(portfolioId)),
         ),
         data: (page) => page.content.isEmpty
-            ? const EmptyState(title: 'Bu portföyde henüz emir yok')
+            ? EmptyState(
+                title: 'Bu portföyde henüz emir yok',
+                message: 'Piyasalar\'dan bir varlık seçip emir verebilirsin.',
+              )
             : ListView(
                 children: [
                   for (final order in page.content)
@@ -372,13 +376,13 @@ class OrdersScreen extends ConsumerWidget {
       confirmLabel: 'Emri iptal et',
     );
     if (!confirmed || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
+    final messages = ref.read(messageProvider.notifier);
     try {
       await ref.read(ordersProvider(portfolioId).notifier).cancel(order.id);
-      messenger.showSnackBar(const SnackBar(content: Text('İptal edildi')));
+      messages.show('İptal edildi');
     } on ApiException catch (e) {
       if (e.handledBySession) return;
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      messages.show(e.message);
     }
   }
 }
@@ -401,7 +405,8 @@ class _OrderRow extends StatelessWidget {
 ```
 
 - Üç durum her zaman yazılır. `skipError: true`, yenileme hata alınca eski veriyi ekranda tutar; hiç veri yoksa `ErrorView` görünür.
-- Uzun ve sayfalı listelerde `ListView` yerine `PagedListView` kullanılır (05 bölüm 5).
+- Örnek kısadır. Uzun ve sayfalı listelerde `ListView` yerine `PagedListView`, provider'da 5.9'daki `PagedNotifier` kullanılır.
+- Mesaj `messageProvider` ile verilir, `showSnackBar` sadece `app.dart`'tadır (P04).
 - `handledBySession`: 401 ve 403'ün SnackBar'ını `AuthNotifier` gösterir (P04). Ekran da gösterirse aynı mesaj iki kez çıkar. Login ve register'daki 401'de yanlıştır, form hatası olarak ekranda gösterilir.
 - İptal örneğinde iki dokunuşu onay diyaloğu önler. Diyalogsuz butonlarda 5.7'deki `_busy` kullanılır.
 
@@ -496,39 +501,29 @@ class _JoinLeagueScreenState extends ConsumerState<JoinLeagueScreen> {
 
 ### 5.8 Periyodik yenileme
 
-**`lib/providers/instrument_providers.dart`**
+**`lib/providers/periodic_refresh.dart`**
 
 ```dart
-// P05 – Varlık detayı provider'ı
+// P05 – Periyodik yenileme kalıbı
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
-import 'package:borsalig_mobile/models/instrument.dart';
-import 'package:borsalig_mobile/providers/core_providers.dart';
-import 'package:borsalig_mobile/repositories/impl/instrument_repository_impl.dart';
-import 'package:borsalig_mobile/repositories/instrument_repository.dart';
+import 'package:borsalig_mobile/providers/app_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final instrumentRepositoryProvider = Provider<IInstrumentRepository>(
-  (ref) => InstrumentRepositoryImpl(ref.watch(apiClientProvider)),
-);
-
-final instrumentProvider = AsyncNotifierProvider.autoDispose
-    .family<InstrumentNotifier, Instrument, int>(InstrumentNotifier.new);
-
-class InstrumentNotifier extends AsyncNotifier<Instrument> {
-  InstrumentNotifier(this.id);
-
-  final int id;
+/// Ekran görünürken veriyi belirli aralıkla yeniden okur (FR-MOB-10).
+mixin PeriodicRefresh<T> on AsyncNotifier<T> {
   Timer? _timer;
-  bool _busy = false;
+  Future<void>? _running;
 
-  @override
-  Future<Instrument> build() {
-    final interval = Duration(seconds: ref.watch(refreshSecondsProvider));
+  /// Ekrandaki verinin yeni hâlini okur.
+  Future<T> fetch();
+
+  /// `build` içinden bir kez çağrılır.
+  void refreshEvery(Duration interval) {
     void start() {
       _timer?.cancel();
-      _timer = Timer.periodic(interval, (_) => _refresh());
+      _timer = Timer.periodic(interval, (_) => refresh());
     }
 
     start();
@@ -537,37 +532,197 @@ class InstrumentNotifier extends AsyncNotifier<Instrument> {
     ref.onCancel(() => _timer?.cancel());
     ref.onResume(() {
       start();
-      Future.microtask(_refresh);
+      Future.microtask(refresh);
     });
     // Uygulama öne gelince bir kez hemen yenilenir.
     ref.listen(appActiveProvider, (_, active) {
-      if (active) _refresh();
+      if (active) refresh();
     });
-    return ref.watch(instrumentRepositoryProvider).getInstrument(id);
   }
 
+  /// Süren bir yenileme varsa ikinci istek atılmaz, onun bitmesi beklenir.
+  Future<void> refresh() =>
+      _running ??= _refresh().whenComplete(() => _running = null);
+
   Future<void> _refresh() async {
-    if (_busy || !ref.mounted || !ref.read(appActiveProvider)) return;
-    _busy = true;
+    // İlk yükleme bitmediyse veya hata aldıysa kendiliğinden denenmez.
+    if (!ref.mounted || !state.hasValue || !ref.read(appActiveProvider)) return;
     try {
-      final fresh = await ref
-          .read(instrumentRepositoryProvider)
-          .getInstrument(id);
+      final fresh = await fetch();
       if (ref.mounted) state = AsyncData(fresh);
-    } on ApiException {
-      // Son fiyat ekranda kalır (FR-MOB-10).
-    } finally {
-      _busy = false;
+    } on ApiException catch (e, stack) {
+      if (!ref.mounted) return;
+      // Yetki kalkmış veya kayıt silinmiş: her turda aynı hata gelirdi.
+      if (e.status == 403 || e.status == 404) _timer?.cancel();
+      // Riverpod eski değeri saklar: `hasValue` ve `hasError` birlikte doğru.
+      state = AsyncError(e, stack);
     }
   }
 }
 ```
 
+**Kullanımı, `lib/providers/instrument_providers.dart`** (importlar kısaltıldı):
+
+```dart
+final instrumentProvider = AsyncNotifierProvider.autoDispose
+    .family<InstrumentNotifier, Instrument, int>(InstrumentNotifier.new);
+
+class InstrumentNotifier extends AsyncNotifier<Instrument>
+    with PeriodicRefresh<Instrument> {
+  InstrumentNotifier(this.id);
+
+  final int id;
+
+  @override
+  Future<Instrument> build() {
+    refreshEvery(Duration(seconds: ref.watch(refreshSecondsProvider)));
+    return fetch();
+  }
+
+  @override
+  Future<Instrument> fetch() =>
+      ref.read(instrumentRepositoryProvider).getInstrument(id);
+}
+```
+
+- **mixin:** `with` ile sınıfa eklenen hazır kod, Java'daki `default` metotlu arayüz gibi. Farkı, alan da tutabilmesidir (`_timer`).
 - **`onDispose` tek başına yetmez.** Alt menüde başka sekmeye geçince ekran bellekte kalır (`StatefulShellRoute`), provider silinmez ve Timer görünmeyen ekran için istek atmaya devam eder. Riverpod 3 görünmeyen ekranın dinlemesini duraklatır ve `onCancel`'ı, ekran geri gelince `onResume`'u çağırır.
-- `onResume`, `onCancel` ve `onDispose` içinde `ref` kullanılamaz, Riverpod hata verir. `_refresh` bu yüzden `Future.microtask` ile hemen sonraya bırakılır.
-- `_busy`: Önceki cevap gelmeden yenisi istenmez. Uyuyan sunucuda istekler birikmez.
-- `appActiveProvider` uygulamanın önde olup olmadığını tutar (P04). `refreshSecondsProvider` ayardaki 3 veya 5 saniyedir (M4).
-- "Fiyatlar güncellenemiyor" şeridinin (05 bölüm 6) durumu ilk kullanıldığı P05'te bu kalıba eklenir.
+- `onResume`, `onCancel` ve `onDispose` içinde `ref` kullanılamaz, Riverpod hata verir. `refresh` bu yüzden `Future.microtask` ile hemen sonraya bırakılır.
+- `_running`: Önceki cevap gelmeden yenisi istenmez. Uyuyan sunucuda istekler birikmez.
+- **Yenileme hatası:** `state = AsyncError(…)` eski değeri silmez. Ekran `when(skipError: true, …)` ile eski veriyi çizer, `hasValue && hasError` ise "Fiyatlar güncellenemiyor" şeridini (`StaleBar`) gösterir.
+- `appActiveProvider` uygulamanın önde olup olmadığını tutar (P04). `refreshSecondsProvider` ayardaki 3 veya 5 saniyedir (M4). Her verinin aralığı 03 bölüm 7'dedir.
+
+### 5.9 Sayfalı liste
+
+**`lib/providers/paged_notifier.dart`**
+
+```dart
+// P05 – Sonsuz kaydırmalı liste kalıbı
+import 'dart:math';
+
+import 'package:borsalig_mobile/core/errors/api_exception.dart';
+import 'package:borsalig_mobile/models/page_result.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Şimdiye kadar yüklenen satırlar ve listenin altındaki durum.
+class PagedState<T> {
+  const PagedState({
+    required this.items,
+    required this.pages,
+    required this.hasMore,
+    this.isLoadingMore = false,
+    this.moreError,
+  });
+
+  final List<T> items;
+
+  /// Yüklenen sayfa sayısı, aynı zamanda sıradaki sayfanın numarası.
+  final int pages;
+  final bool hasMore;
+  final bool isLoadingMore;
+
+  /// Sonraki sayfa okunamadı. Liste durur, altında "Tekrar dene" görünür.
+  final ApiException? moreError;
+}
+
+abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
+  static const pageSize = 20;
+
+  /// Backend'in izin verdiği en büyük sayfa.
+  static const maxPageSize = 100;
+
+  /// Liste baştan yüklendikçe artar. Öncesinde istenmiş sayfa böyle elenir.
+  int _generation = 0;
+
+  Future<PageResult<T>> fetchPage(int page, int size);
+
+  Object idOf(T item);
+
+  @override
+  Future<PagedState<T>> build() => _firstPage();
+
+  Future<PagedState<T>> _firstPage() async {
+    final result = await fetchPage(0, pageSize);
+    return PagedState(items: result.content, pages: 1, hasMore: result.hasMore);
+  }
+
+  /// Aşağı çekince: ilk sayfadan yeniden okur. Hata yüklü satırları silmez.
+  Future<void> reload() async {
+    try {
+      final fresh = await _firstPage();
+      if (!ref.mounted) return;
+      _generation++;
+      state = AsyncData(fresh);
+    } on ApiException catch (e, stack) {
+      if (ref.mounted) state = AsyncError(e, stack);
+    }
+  }
+
+  /// Son satır görününce veya "Tekrar dene"de: sıradaki sayfayı ekler.
+  Future<void> loadMore() async {
+    final before = state.value;
+    if (before == null || !before.hasMore || before.isLoadingMore) return;
+    final generation = _generation;
+    state = AsyncData(
+      PagedState(
+        items: before.items,
+        pages: before.pages,
+        hasMore: true,
+        isLoadingMore: true,
+      ),
+    );
+    try {
+      final result = await fetchPage(before.pages, pageSize);
+      if (!ref.mounted || generation != _generation) return;
+      state = AsyncData(
+        PagedState(
+          items: _append(state.requireValue.items, result.content),
+          pages: before.pages + 1,
+          hasMore: result.hasMore,
+        ),
+      );
+    } on ApiException catch (e) {
+      if (!ref.mounted || generation != _generation) return;
+      state = AsyncData(
+        PagedState(
+          items: state.requireValue.items,
+          pages: before.pages,
+          hasMore: true,
+          moreError: e,
+        ),
+      );
+    }
+  }
+
+  /// Yüklü satırları tek istekle yeniden okur (en fazla ilk 100 satır).
+  /// Bu sırada eklenen sayfa ve listenin altındaki durum korunur.
+  Future<PagedState<T>> refetchLoaded() async {
+    final size = min(state.requireValue.pages * pageSize, maxPageSize);
+    final result = await fetchPage(0, size);
+    final now = state.requireValue;
+    final tail = now.items.skip(size).toList();
+    return PagedState(
+      items: _append(result.content, tail),
+      pages: max(now.pages, size ~/ pageSize),
+      hasMore: tail.isEmpty ? result.hasMore : now.hasMore,
+      isLoadingMore: now.isLoadingMore,
+      moreError: now.moreError,
+    );
+  }
+
+  /// Araya kayıt girince sayfalar kayar, aynı satır iki kez gelebilir.
+  List<T> _append(List<T> items, List<T> more) {
+    final known = items.map(idOf).toSet();
+    return [...items, ...more.where((item) => !known.contains(idOf(item)))];
+  }
+}
+```
+
+- Alt sınıf sadece `fetchPage` ve `idOf` yazar. Süzgeç `family` parametresidir: süzgeç değişince yeni provider başlar, eskisinin geç gelen cevabı ekrana ulaşmaz (FR-MOB-14).
+- Fiyatı yenilenen liste ayrıca `PeriodicRefresh`'i ekler ve `fetch()` içinde `refetchLoaded()`'ı çağırır. Emirlerim gibi periyodik olmayan liste eklemez.
+- Sıradaki sayfa `pages`'ten okunur, satır sayısından hesaplanmaz: araya kayıt girince tekrarlanan satırlar elenir, sayı 20'nin katı olmaz ve aynı sayfa sürekli istenirdi.
+- `_generation` sadece liste gerçekten baştan yüklenince artar. Aşağı çekme hata alırsa bekleyen sayfa atılmaz, yoksa liste "yükleniyor"da takılırdı.
+- Ekranda `PagedListView` kullanılır: son satır çizilince `loadMore`, aşağı çekince `reload`.
 
 ## 6. Hata yönetimi
 
@@ -656,11 +811,10 @@ import 'package:borsalig_mobile/core/errors/api_exception.dart';
 import 'package:borsalig_mobile/models/order.dart';
 import 'package:borsalig_mobile/providers/order_providers.dart';
 import 'package:borsalig_mobile/screens/trading/orders_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_order_repository.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   Order order(String status) => Order.fromJson({
@@ -674,12 +828,10 @@ void main() {
   Future<void> pumpScreen(
     WidgetTester tester,
     FakeOrderRepository repository,
-  ) => tester.pumpWidget(
-    ProviderScope(
-      retry: (_, _) => null,
-      overrides: [orderRepositoryProvider.overrideWithValue(repository)],
-      child: const MaterialApp(home: OrdersScreen(portfolioId: 20)),
-    ),
+  ) => pumpApp(
+    tester,
+    const OrdersScreen(portfolioId: 20),
+    overrides: [orderRepositoryProvider.overrideWithValue(repository)],
   );
 
   testWidgets('FR-TRD-18 emir listesi boşsa açıklama görünür', (tester) async {
@@ -724,7 +876,7 @@ void main() {
 
 ## 10. Yorumlar
 
-- Her Dart dosyasının **ilk satırı** onu üreten prompt'tur: `// P06 – Emirlerim ekranı` (NFR-MOB-10). Dosyayı sonradan başka bir prompt değiştirirse ilk satır değişmez, değişiklik o prompt'un raporuna yazılır (öneri).
+- Her Dart dosyasının **ilk satırı** onu üreten prompt'tur: `// P06 – Emirlerim ekranı` (NFR-MOB-10). Dosyayı sonradan başka bir prompt da değiştirirse aynı satıra eklenir: `// P03 – Yönlendirme, P04 – sayfa koruması ve sekmeler` (README bölüm 6).
 - Yorum kodun ne yaptığını değil, **neden** öyle yapıldığını anlatır: sınır durumu, backend davranışı, beklenmeyen bir Flutter ayrıntısı. Gerekiyorsa gereksinim numarası yazılır.
 - Yorumlar Türkçe ve kısadır. Yorum satırına alınmış kod ve sahipsiz `TODO` bırakılmaz.
 - Prompt numarası `prompts/README.md` indeksinden alınır.

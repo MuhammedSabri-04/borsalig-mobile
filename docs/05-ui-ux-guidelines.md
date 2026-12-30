@@ -179,7 +179,7 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `SkeletonRow` | `skeleton_row.dart` | — | `LoadingView`'ın liste hâli |
 | `ErrorView` | `error_view.dart` | `error` (`Object`; `ApiException` değilse genel mesaj, 07 bölüm 6), `onRetry` | Bütün veri ekranları |
 | `EmptyState` | `empty_state.dart` | `title`, `message`, `actions` (en fazla iki) | Boş listeler |
-| `RefreshBar` | `refresh_bar.dart` | `message` | Aşağı çekince üstte açılan şerit |
+| `RefreshBar`, `StaleBar` | `refresh_bar.dart` | `message` | Aşağı çekince üstte açılan şerit · "Fiyatlar güncellenemiyor" şeridi |
 | `PagedListView` | `paged_list_view.dart` | sayfalı durum, `itemBuilder`, `onLoadMore`, `onRefresh`, `empty` | 3 (duyurular), 4, 7, 9, 12, 14, 18 (FR-MOB-14) |
 | `PermissionGate` | `permission_gate.dart` | `permission` (yetki kodu), `child` | Yetkili buton ve menü öğeleri (06 bölüm 7) |
 | `AppTopBar` | `app_top_bar.dart` | `title`, `subtitle`, `showBack`, `actions` | Girişli bütün ekranlar. Zil ve rozet içindedir |
@@ -191,8 +191,9 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `LeagueMembersSection` | `league_members_section.dart` | lig detayı, `onRemove` | 10 (sadece düzenlemede), 11: davet kodu, "Kopyala", üyeler ve "Çıkar" |
 | `InstrumentRow` | `instrument_row.dart` | sembol, ad, piyasa, fiyat, `trailing` | 3, 4, 16, 17 |
 | `InfoRow` | `info_row.dart` | `label`, `value` | 5, 6, 8, 11, 14, 19 |
+| `SelectMenu` | `select_menu.dart` | seçenekler, seçili değer (null olabilir), `onChanged` | 4 (sektör) ve `PortfolioPicker` |
 | `PortfolioPicker` | `portfolio_picker.dart` | portföyler, seçili id, `onChanged` | 6, 7, 8 |
-| `AppTabs` | `app_tabs.dart` | etiketler, seçili sıra, `onBand` | 6, 7, 9, 11, 16, 17 |
+| `AppTabs` | `app_tabs.dart` | etiketler, seçili sıra, `onBand` | 5 (grafik aralığı), 6, 7, 9, 11, 16, 17 |
 | `AppTextField` | `app_text_field.dart` | `label`, `helper`, `errorText`, `obscure` | Bütün formlar |
 | `SubmitButton` | `submit_button.dart` | `label`, `busyLabel`, `busy`, `onPressed`, `danger` | Bütün formlar |
 | `InfoBox` | `info_box.dart` | `message`, `tone` | 1 ve 2 (form hatası, kırmızı), 6 (kapalı piyasa), 8 (biten lig), 11 |

@@ -189,9 +189,12 @@ WebSocket yoktur. Fiyatlar ekran açıkken periyodik istekle yenilenir.
 
 | Ekran | Yenilenen | Aralık |
 |---|---|---|
-| 4 Piyasalar | Görünen sayfadaki varlıkların fiyatları | Ayar: 3 veya 5 sn (M4) |
-| 5 Varlık detayı | Güncel fiyat ve grafik | Ayar: 3 veya 5 sn |
-| 8 Portföy | Portföy değerleri (güncel fiyatla, FR-PRT-04) | Ayar: 3 veya 5 sn |
+| 4 Piyasalar | Yüklü satırların fiyatları, tek istekle (en fazla ilk 100 satır) | Ayar: 3 veya 5 sn (M4) |
+| 5 Varlık detayı, 6 Emir ver | Güncel fiyat | Ayar: 3 veya 5 sn |
+| 5 Varlık detayı | Grafik. Fiyat geçmişi dakikada bir yazılır (FR-SIM-06) | 60 sn |
+| 4, 5, 6 | Piyasaların açık/kapalı durumu | 60 sn |
+| 8 Portföy, 5'teki pozisyon, 6'daki nakit ve adet | Seçili portföy (güncel fiyatla, FR-PRT-04) | Ayar: 3 veya 5 sn |
+| 5, 6, 7, 8 | Portföy listesi (lig durumu için) | 60 sn |
 | 11 Lig detayı | Sadece `ACTIVE` ligde: sıralama (FR-LGE-13) ve onunla birlikte lig detayı (`status` için, öneri) | Ayar: 3 veya 5 sn (öneri) |
 | Bildirim rozeti (AppBar) | `GET /notifications/unread-count` | 30 sn ve uygulama öne gelince (öneri) |
 

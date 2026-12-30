@@ -1,6 +1,6 @@
 # P04 raporu
 
-Tarih: 30 Ara 2026 · Prompt sürümü: v3 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: (commit'ten sonra)
+Tarih: 30 Ara 2026 · Prompt sürümü: v3 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: `0e25f21` (kod), `4d429e6` (doküman)
 
 ## Adım sonuçları
 

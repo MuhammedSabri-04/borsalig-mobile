@@ -222,7 +222,7 @@ Tarih: … · Prompt sürümü: v1 · Model / araç: … · Commit: (commit'ten 
 | Dosya | İçerik | Durum |
 |---|---|---|
 | [01-project-setup.md](01-project-setup.md) | `PLAN.md`, `AGENTS.md`, `CLAUDE.md` (P-1.1, P-1.2) | ✅ 17 Ara |
-| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01–09 ve 10 iskeleti ✅ (05, 07, 08, 09: P-2.11–P-2.14, 30 Ara). Faz 3 dokümanları ✅ (P-2.15, 30 Ara) |
+| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01–09 ve 10 iskeleti ✅ (05, 07, 08, 09: P-2.11–P-2.14, 30 Ara). Faz 3 dokümanları ✅ (P-2.15, 30 Ara). Faz 4 dokümanları ✅ (P-2.16, 30 Ara) |
 
 ### Kod prompt'ları
 
@@ -232,8 +232,8 @@ Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşi
 |---|---|---|---|---|---|---|
 | [P03](P03_mobile-skeleton.md) | Mobil iskelet ve ortak widget'lar (`mobile-skeleton`) | 3 | Açılış (sadece ad), ortak widget'lar | yok | FR-MOB-01, 12, 13 · NFR-MOB-02…08, 10, 11 | Çalıştırıldı (30 Ara, [rapor](raporlar/P03_rapor.md)). [İNSAN] 11.4 kaldı |
 | [P04](P04_authentication.md) | Kimlik doğrulama (`authentication`) | 3 | Açılış, 1 Login, 2 Register, 3 Dashboard (basit hâli), Menü | P03 | FR-AUTH-01…07, 11, 12, 15 · FR-MOB-01…09, 13 · NFR-MOB-01…04, 06, 09…11 | Çalıştırıldı (30 Ara, [rapor](raporlar/P04_rapor.md)). [İNSAN] 9.2 ve 9.6–9.9 kaldı |
-| P05 | Piyasa (`market`) | 4 | 4 Piyasalar, 5 Varlık detayı | P04 | MKT, SIM | Planlandı |
-| P06 | Emir ve portföy (`trading`) | 4 | 6 Emir ver, 7 Emirlerim, 8 Portföy | P05 | TRD, PRT | Planlandı |
+| [P05](P05_market.md) | Piyasa (`market`) | 4 | 4 Piyasalar, 5 Varlık detayı | P04 | FR-MKT-01…05 · FR-SIM-01 · FR-MOB-10, 14, 15 · NFR-MOB-01, 02, 11 · NFR-API-03, 07, 08 | Taslak (30 Ara) |
+| [P06](P06_trading.md) | Emir ve portföy (`trading`) | 4 | 6 Emir ver, 7 Emirlerim, 8 Portföy, 5'teki "Al" ve "Sat" | P05 | FR-TRD-01…15, 17, 18, 22, 23, 25, 26, 29 · FR-PRT-01…05, 07, 08 · FR-MKT-07 · FR-LGE-09, 16, 18, 21, 23, 25 (portföye etkisi) · FR-MOB-08, 10, 13, 14 · INV-01, 02, 03, 06, 07, 08 | Taslak (30 Ara) |
 | P07 | Ligler (`league`) | 5 | 9 Ligler, 10 Lig oluştur/düzenle, 11 Lig detayı | P06 | LGE | Planlandı |
 | P08 | İzleme listesi ve alarm (`watchlist-alerts`) | 5 | 17 İzleme listesi, 18 Fiyat alarmları | P05 | WCH, ALR | Planlandı |
 | P09 | Bildirim (`notification`) | 5 | 12 Bildirimler, rozet | P06, P07, P08 | NTF | Planlandı |
@@ -256,8 +256,9 @@ Bir işin hangi parçasının hangi prompt'ta yapılacağı burada durur; prompt
 | Girişten ana sayfaya geçiş (FR-MOB-16) | P04 geçişsiz açılış | P10, çubuğun oturacağı satır orada oluşur |
 | `/users/me` yenileme (FR-MOB-06) | P04 403 sonrası ve öne gelince | P10 ad değişince · P12 kendi rolü kaydedilince |
 | Ayarlar (19) | P03 `SettingsStorage` ve varsayılanlar | P05 yenileme aralığını okur · P10 ekranı |
-| Geliştirici modu (FR-MOB-13) | P03 `PermissionGate` desteği · P04 route korumasında | P10 anahtarı (sadece debug) |
-| Periyodik yenileme (FR-MOB-10) | P05 ortak kalıp, ekran 4 ve 5 | P06 portföy · P07 lig detayı |
+| Geliştirici modu (FR-MOB-13) | P03 `PermissionGate` desteği · P04 route korumasında | P06 İzleyici'nin 403 denemesi, testle · P10 anahtarı (sadece debug) ve aynı denemenin emülatörde yapılması |
+| Periyodik yenileme (FR-MOB-10) | P05 ortak kalıp, ekran 4 ve 5 | P06 emir formu ve portföy · P07 lig detayı |
+| Sayfalı liste (FR-MOB-14) | P05 ortak kalıp, ekran 4 | P06 emirler ve işlemler · P07 ligler · P08 alarmlar · P09 bildirimler · P10 duyurular · P11 kullanıcılar |
 | Tablet düzeni (NFR-MOB-01), ertelendi (M40) | P04 yan menü | P05 4 → 5 · P07 9 → 11 · P11 kullanıcı listesi ve detayı |
 | Varlık detayı (5) butonları | P05 ekranın kendisi | P06 "Al" ve "Sat" · P08 "Takip listesine ekle" ve "Alarm kur" |
 | Üst çubuk simgeleri | P04 üst çubuk | P08 alarm ve takip kısayolları · P09 zil ve rozet (FR-MOB-11) |

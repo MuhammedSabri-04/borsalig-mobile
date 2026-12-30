@@ -421,7 +421,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
   - `PermissionGate` yetki kodu eksik olan butonları ve menü öğelerini de çizer, üzerlerinde küçük bir "geliştirici" işareti olur.
   - Router bölüm 6'daki 4. kuralı atlar, sadece giriş yapılmış mı diye bakar.
 - **Sadece yetki kodu kontrolünü etkiler.** Ek koşullar (OWNER, lig durumu, emir durumu, kendi satırı) geliştirici modunda da uygulanır (öneri). Amaç yetkisiz rolün backend'den 403 aldığını göstermektir (INV-08, NFR-SEC-05).
-- Demo örneği: İzleyici geliştirici modunu açar, varlık detayında "Al"a basar, emir ekranı açılır, emri gönderir → backend 403 → SnackBar'da `ApiError` mesajı, emir oluşmaz.
+- Demo örneği: İzleyici geliştirici modunu açar, varlık detayında "Al"a basar, emir ekranı açılır, emri gönderir → backend 403 → SnackBar'da `ApiError` mesajı, emir oluşmaz. İzleyici portföylerini de okuyamadığı için istek `portfolioId: 0` ile gider; backend yetkiyi portföyden önce kontrol eder (modules/trading.md bölüm 7).
 - Ayar `shared_preferences`'ta tutulur (M4), çıkışta kapanmaz.
 
 ## 8. Sahiplik ve lig içi roller
