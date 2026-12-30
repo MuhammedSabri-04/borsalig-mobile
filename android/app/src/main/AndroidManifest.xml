@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Flutter bu izni sadece debug ve profile'a koyar; olmazsa release APK ağa çıkamaz. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- allowBackup kapalı: yedekten dönen şifreli token okunamaz (docs/06 bölüm 3). -->
     <application
-        android:label="borsalig_mobile"
+        android:label="BorsaLig"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
