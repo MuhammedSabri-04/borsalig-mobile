@@ -232,8 +232,8 @@ Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşi
 |---|---|---|---|---|---|---|
 | [P03](P03_mobile-skeleton.md) | Mobil iskelet ve ortak widget'lar (`mobile-skeleton`) | 3 | Açılış (sadece ad), ortak widget'lar | yok | FR-MOB-01, 12, 13 · NFR-MOB-02…08, 10, 11 | Çalıştırıldı (30 Ara, [rapor](raporlar/P03_rapor.md)). [İNSAN] 11.4 kaldı |
 | [P04](P04_authentication.md) | Kimlik doğrulama (`authentication`) | 3 | Açılış, 1 Login, 2 Register, 3 Dashboard (basit hâli), Menü | P03 | FR-AUTH-01…07, 11, 12, 15 · FR-MOB-01…09, 13 · NFR-MOB-01…04, 06, 09…11 | Çalıştırıldı (30 Ara, [rapor](raporlar/P04_rapor.md)). [İNSAN] 9.2 ve 9.6–9.9 kaldı |
-| [P05](P05_market.md) | Piyasa (`market`) | 4 | 4 Piyasalar, 5 Varlık detayı | P04 | FR-MKT-01…05 · FR-SIM-01 · FR-MOB-10, 14, 15 · NFR-MOB-01, 02, 11 · NFR-API-03, 07, 08 | Taslak (30 Ara) |
-| [P06](P06_trading.md) | Emir ve portföy (`trading`) | 4 | 6 Emir ver, 7 Emirlerim, 8 Portföy, 5'teki "Al" ve "Sat" | P05 | FR-TRD-01…15, 17, 18, 22, 23, 25, 26, 29 · FR-PRT-01…05, 07, 08 · FR-MKT-07 · FR-LGE-09, 16, 18, 21, 23, 25 (portföye etkisi) · FR-MOB-08, 10, 13, 14 · INV-01, 02, 03, 06, 07, 08 | Taslak (30 Ara) |
+| [P05](P05_market.md) | Piyasa (`market`) | 4 | 4 Piyasalar, 5 Varlık detayı | P04 | FR-MKT-01…05 · FR-SIM-01 · FR-MOB-10, 14, 15 · NFR-MOB-01, 02, 11 · NFR-API-03, 07, 08 | Çalıştırıldı (31 Ara, [rapor](raporlar/P05_rapor.md)) |
+| [P06](P06_trading.md) | Emir ve portföy (`trading`) | 4 | 6 Emir ver, 7 Emirlerim, 8 Portföy, 5'teki "Al" ve "Sat" | P05 | FR-TRD-01…15, 17, 18, 22, 23, 25, 26, 29 · FR-PRT-01…05, 07, 08 · FR-MKT-07 · FR-LGE-09, 16, 18, 21, 23, 25 (portföye etkisi) · FR-MOB-08, 10, 13, 14 · INV-01, 02, 03, 06, 07, 08 | Çalıştırıldı (31 Ara, [rapor](raporlar/P06_rapor.md)) |
 | P07 | Ligler (`league`) | 5 | 9 Ligler, 10 Lig oluştur/düzenle, 11 Lig detayı | P06 | LGE | Planlandı |
 | P08 | İzleme listesi ve alarm (`watchlist-alerts`) | 5 | 17 İzleme listesi, 18 Fiyat alarmları | P05 | WCH, ALR | Planlandı |
 | P09 | Bildirim (`notification`) | 5 | 12 Bildirimler, rozet | P06, P07, P08 | NTF | Planlandı |

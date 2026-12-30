@@ -8,7 +8,7 @@ tags: [borsalig, mobil, pdd, plan]
 > Ödev metni: `Mobil.txt` · Kod ve çalışma kuralları: [[AGENTS]] · Projenin bütün kararları: [BorsaLig.md (web reposu)](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md) · Web planı: [web PLAN.md](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/docs/PLAN.md)
 > Bu plan sadece **borsalig-mobile** (Flutter uygulaması + PDD dokümantasyonu). Backend ve web arayüzü `borsalig-web` reposunda.
 
-**Şu an:** Faz 4 sürüyor (30 Ara). Faz 1'de (G1, 21 Ara) 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34). 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Web tarafı 28 Ara'da bitti (web Faz 10), 30 Ara'da mobile geçildi ve prompt şablonu genişletildi (M37). Aynı gün Faz 2'de 05, 07, 08 ve 09 yazıldı (P-2.11–P-2.14), API'de eksik çıkmadı; Faz 3'ün dokümanları da yazıldı (P-2.15). P03'ün kodu da aynı gün yazıldı; uygulama emülatörde açıldı, kablolu telefon denemesi kaldı. P04'ün kodu da yazıldı (giriş, kayıt, otomatik giriş, çıkış, sayfa koruması, alt menü). Kullanıcı canlı sunucuda kayıt, giriş, oturumun sürmesi ve çıkışı emülatörde doğruladı, Faz 3 bitti (30 Ara). Faz 4'ün dokümanları yazıldı (P-2.16): üç modül dokümanı, P05 ve P06; API'de eksik çıkmadı. Sıradaki: kullanıcının dokümanları onaylaması ve doküman commit'i, ardından P05'in kodu (#birlikte). Kalan **[İNSAN]** denemeleri kodu engellemez: P04 9.2 ve 9.6–9.9 (Faz 2'den kalan dört rolle giriş 9.8'dir), P03 11.4 ve kablolu telefon
+**Şu an:** Faz 4 bitti (31 Ara), sıradaki Faz 5. Faz 1'de (G1, 21 Ara) 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34). 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Web tarafı 28 Ara'da bitti (web Faz 10), 30 Ara'da mobile geçildi ve prompt şablonu genişletildi (M37). Aynı gün Faz 2'de 05, 07, 08 ve 09 yazıldı (P-2.11–P-2.14), API'de eksik çıkmadı; Faz 3'ün dokümanları da yazıldı (P-2.15). P03'ün kodu da aynı gün yazıldı; uygulama emülatörde açıldı, kablolu telefon denemesi kaldı. P04'ün kodu da yazıldı (giriş, kayıt, otomatik giriş, çıkış, sayfa koruması, alt menü). Kullanıcı canlı sunucuda kayıt, giriş, oturumun sürmesi ve çıkışı emülatörde doğruladı, Faz 3 bitti (30 Ara). Faz 4'ün dokümanları yazıldı (P-2.16): üç modül dokümanı, P05 ve P06; API'de eksik çıkmadı. Dokümanlar commit'lendi (`9934477`). P05'in kodu 31 Ara'da yazıldı: Piyasalar ve varlık detayı. Kullanıcı ikisini emülatörde canlı sunucuyla denedi, sekiz madde de çalıştı. P06'nın kodu da 31 Ara'da yazıldı: emir verme, Emirlerim, işlem geçmişi, portföy (428 test geçiyor). Kullanıcı on maddeyi canlı sunucuyla denedi, hepsi çalıştı; Faz 4 bitti (31 Ara). Sıradaki: Faz 5'in dokümanları (lig, izleme listesi, alarm, bildirim). Kalan **[İNSAN]** denemeleri kodu engellemez: P04 9.2 ve 9.6–9.9 (Faz 2'den kalan dört rolle giriş 9.8'dir), P03 11.4 ve kablolu telefon
 
 **İşaretler:** `- [ ]` yapılacak · `- [x]` bitti · #birlikte = birlikte, adım adım yapılır · 🔗 = web projesini etkiler
 
@@ -286,14 +286,15 @@ Sıra önemlidir: önce API (eksik çıkarsa web'in 2 Ocak akşamına kadar düz
 
 Önce: `modules/market.md`, `modules/trading.md`, `modules/portfolio.md`, `prompts/P05_market.md`, `prompts/P06_trading.md`.
 
-- [x] Dokümanlar yazıldı (30 Ara, P-2.16). Kullanıcı onayı ve commit bekliyor
-- [ ] Piyasalar #birlikte (ilk tam ekran, sonrakilerin kalıbı): arama, piyasa/sektör filtresi, Loading/Error/Empty
-- [ ] Varlık detayı: fl_chart fiyat grafiği, ekran açıkken `Timer.periodic` ile yenileme (ekrandan çıkınca durur)
-- [ ] Emir ver: portföy seçimi, adet validasyonu, kullanılabilir nakit/adet ve tahmini tutar (M24), piyasa kapalıysa "emrin piyasa açılınca gerçekleşecek" bilgisi (K10), sonuca göre mesaj (`FILLED` / `PENDING` / 422 ret nedeni)
-- [ ] Emirlerim / işlem geçmişi: sayfalama, dört durum, `REJECTED` için ret nedeni, `PENDING` için bloke tutar ve iptal (`ORDER_CANCEL`), işlem geçmişi sekmesi
-- [ ] Portföy: lig seçimi, nakit / bloke / kullanılabilir nakit, pozisyonda bloke adet, kâr/zarar (backend'den, B11)
-- [ ] Testler: model `fromJson`, sahte repository ile Piyasalar Empty/Error, İzleyici'de "Al" butonu yok
-- [ ] Bitiş raporları, 10'a satırlar
+- [x] Dokümanlar yazıldı (30 Ara, P-2.16) ve commit'lendi (`9934477`)
+- [x] Piyasalar #birlikte (ilk tam ekran, sonrakilerin kalıbı): arama, piyasa/sektör filtresi, Loading/Error/Empty (P05, 31 Ara)
+- [x] Varlık detayı: fl_chart fiyat grafiği, ekran açıkken `Timer.periodic` ile yenileme (ekrandan çıkınca durur) (P05, 31 Ara)
+- [x] Emir ver: portföy seçimi, adet validasyonu, kullanılabilir nakit/adet ve tahmini tutar (M24), piyasa kapalıysa "emrin piyasa açılınca gerçekleşecek" bilgisi (K10), sonuca göre mesaj (`FILLED` / `PENDING` / 422 ret nedeni) (P06, 31 Ara)
+- [x] Emirlerim / işlem geçmişi: sayfalama, dört durum, `REJECTED` için ret nedeni, `PENDING` için bloke tutar ve iptal (`ORDER_CANCEL`), işlem geçmişi sekmesi (P06, 31 Ara)
+- [x] Portföy: lig seçimi, nakit / bloke / kullanılabilir nakit, pozisyonda bloke adet, kâr/zarar (backend'den, B11) (P06, 31 Ara)
+- [x] Testler: model `fromJson`, sahte repository ile Piyasalar Empty/Error, İzleyici'de "Al" butonu yok
+- [x] Bitiş raporları, 10'a satırlar
+- [x] **[İNSAN]** P06 adım 9: canlı sunucuyla on madde (alım, satım, ret, kuyruk, iptal, İzleyici) (31 Ara)
 
 **Bitti sayılır:** Yatırımcı canlıda hisse alıp satıyor, portföy ve bakiye güncelleniyor. İzleyici "Al"ı görmüyor.
 

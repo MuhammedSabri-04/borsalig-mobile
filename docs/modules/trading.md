@@ -96,11 +96,12 @@ Geri oklu ayrı sayfadır. Başlık "THYAO emri", altında "Son fiyat 318,40 ₺
 | Bunlardan biri okunamadı | `ErrorView`, "Tekrar dene" |
 | Varlık pasif | "Emir verilemez" · "Bu varlık pasif." |
 | Emir verilebilecek portföy yok | "Emir verilemez" · "Emir verebileceğin bir portföyün yok." |
+| Portföyün nakdi veya adedi henüz okunuyor | Sayının yerinde "yükleniyor" |
 | Portföyün nakdi veya adedi okunamadı | Sayının yerinde "okunamadı". Form çalışır, kararı backend verir |
 
 ### Emir sonucu
 
-Formun yerine açılır: geri tuşu forma değil varlık detayına döner.
+Formun yerine açılır: geri tuşu forma değil varlık detayına döner. Bantta "Emir sonucu" yazar.
 
 | Durum | Başlık ve metin | Satırlar |
 |---|---|---|

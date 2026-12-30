@@ -504,7 +504,7 @@ class _JoinLeagueScreenState extends ConsumerState<JoinLeagueScreen> {
 **`lib/providers/periodic_refresh.dart`**
 
 ```dart
-// P05 – Periyodik yenileme kalıbı
+// P05 – Periyodik yenileme kalıbı, P06 – provider'dan provider'a izleme
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -513,6 +513,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Ekran görünürken veriyi belirli aralıkla yeniden okur (FR-MOB-10).
 mixin PeriodicRefresh<T> on AsyncNotifier<T> {
+  /// Bundan kısa kesinti ekranın gizlenmesi sayılmaz. Bu veriyi izleyen bir
+  /// provider yeniden kurulurken dinleme bir kare kesilir; o sırada istek
+  /// atılsaydı cevabı yeni kuruluma, o da yeni isteğe yol açardı.
+  static const _hiddenAfter = Duration(seconds: 1);
+
   Timer? _timer;
   Future<void>? _running;
 
@@ -526,13 +531,23 @@ mixin PeriodicRefresh<T> on AsyncNotifier<T> {
       _timer = Timer.periodic(interval, (_) => refresh());
     }
 
+    var isHidden = false;
+    Timer? hiding;
     start();
-    ref.onDispose(() => _timer?.cancel());
+    ref.onDispose(() {
+      _timer?.cancel();
+      hiding?.cancel();
+    });
     // Ekran görünmüyor (başka sekme veya üstte başka sayfa): istek atılmaz.
-    ref.onCancel(() => _timer?.cancel());
+    ref.onCancel(() {
+      _timer?.cancel();
+      hiding = Timer(_hiddenAfter, () => isHidden = true);
+    });
     ref.onResume(() {
+      hiding?.cancel();
       start();
-      Future.microtask(refresh);
+      if (isHidden) Future.microtask(refresh);
+      isHidden = false;
     });
     // Uygulama öne gelince bir kez hemen yenilenir.
     ref.listen(appActiveProvider, (_, active) {
@@ -588,6 +603,7 @@ class InstrumentNotifier extends AsyncNotifier<Instrument>
 - **mixin:** `with` ile sınıfa eklenen hazır kod, Java'daki `default` metotlu arayüz gibi. Farkı, alan da tutabilmesidir (`_timer`).
 - **`onDispose` tek başına yetmez.** Alt menüde başka sekmeye geçince ekran bellekte kalır (`StatefulShellRoute`), provider silinmez ve Timer görünmeyen ekran için istek atmaya devam eder. Riverpod 3 görünmeyen ekranın dinlemesini duraklatır ve `onCancel`'ı, ekran geri gelince `onResume`'u çağırır.
 - `onResume`, `onCancel` ve `onDispose` içinde `ref` kullanılamaz, Riverpod hata verir. `refresh` bu yüzden `Future.microtask` ile hemen sonraya bırakılır.
+- **`_hiddenAfter`:** Bir provider, periyodik yenilenen başka bir provider'ı `ref.watch` ile izliyorsa (ör. `selectedPortfolioProvider`) her veri geldiğinde yeniden kurulur ve dinleme bir kare kesilir: `onCancel`, ardından `onResume`. 1 saniyeden kısa kesinti bu yüzden ekranın gizlenmesi sayılmaz ve istek atılmaz. Bu ayrım olmadan istek sonsuz döngüye giriyordu (31 Ara'da P06'nın testi yakaladı).
 - `_running`: Önceki cevap gelmeden yenisi istenmez. Uyuyan sunucuda istekler birikmez.
 - **Yenileme hatası:** `state = AsyncError(…)` eski değeri silmez. Ekran `when(skipError: true, …)` ile eski veriyi çizer, `hasValue && hasError` ise "Fiyatlar güncellenemiyor" şeridini (`StaleBar`) gösterir.
 - `appActiveProvider` uygulamanın önde olup olmadığını tutar (P04). `refreshSecondsProvider` ayardaki 3 veya 5 saniyedir (M4). Her verinin aralığı 03 bölüm 7'dedir.
