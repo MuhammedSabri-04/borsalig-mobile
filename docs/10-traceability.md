@@ -215,7 +215,8 @@ Temel dokümanların (M35) hangi prompt'la yazıldığı. Commit sütunu commit'
 | `09-api-specification.md` | `prompts/02-documentation.md` (P-2.14) | ✅ 30 Ara | `6fdffc3` |
 | `10-traceability.md` (bu dosya, iskelet) | `prompts/02-documentation.md` (P-2.8) | ✅ 21 Ara | `b4eeefd` |
 | `PLAN.md`, `AGENTS.md`, `CLAUDE.md`, `prompts/README.md` | `prompts/01-project-setup.md`, `prompts/02-documentation.md` (P-2.2; yapı ve prompt biçimi P-2.9, şablon eklemeleri P-2.10) | ✅ | `f690c08`, `7bc8b17` |
-| `docs/modules/*.md` | İlgili modül prompt dosyası (Faz 3–6) | ⏳ | |
+| `modules/user-management.md` (kayıt, giriş, oturum), `prompts/P03_mobile-skeleton.md`, `prompts/P04_authentication.md` | `prompts/02-documentation.md` (P-2.15) | ✅ 30 Ara | |
+| Diğer `docs/modules/*.md` ve kod prompt'ları | İlgili fazın başında (Faz 4–6) | ⏳ | |
 
 ## 7. Doğrulama
 

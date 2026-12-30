@@ -195,7 +195,9 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `AppTabs` | `app_tabs.dart` | etiketler, seçili sıra, `onBand` | 6, 7, 9, 11, 16, 17 |
 | `AppTextField` | `app_text_field.dart` | `label`, `helper`, `errorText`, `obscure` | Bütün formlar |
 | `SubmitButton` | `submit_button.dart` | `label`, `busyLabel`, `busy`, `onPressed`, `danger` | Bütün formlar |
-| `InfoBox` | `info_box.dart` | `message`, `tone` | 6 (kapalı piyasa), 8 (biten lig), 11 |
+| `InfoBox` | `info_box.dart` | `message`, `tone` | 1 ve 2 (form hatası, kırmızı), 6 (kapalı piyasa), 8 (biten lig), 11 |
+| `RankBarsHeader` | `rank_bars_header.dart` | `busy`, `compact` | Açılış, 1. Beş çubuklu petrol bant (bölüm 11) |
+| `WakeUpHint` | `wake_up_hint.dart` | `active` | Açılış, 1, 2. 10 saniye sonra uyanma metni (FR-MOB-03) |
 | `showConfirmDialog` | `confirm_dialog.dart` | `title`, `message`, `confirmLabel`, `danger` | Geri alınamayan işlemler (02 "Onay diyaloğu") |
 
 Hazır Flutter parçaları (`FilledButton`, `OutlinedButton`, `TextField`, `NavigationBar`) temadan biçim alır, her ekranda yeniden biçimlenmez. Bir widget ilk ihtiyaç duyulduğu prompt'ta yazılır, önceden topluca yazılmaz.

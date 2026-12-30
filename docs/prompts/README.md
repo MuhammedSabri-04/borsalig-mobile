@@ -222,7 +222,7 @@ Tarih: … · Prompt sürümü: v1 · Model / araç: … · Commit: (commit'ten 
 | Dosya | İçerik | Durum |
 |---|---|---|
 | [01-project-setup.md](01-project-setup.md) | `PLAN.md`, `AGENTS.md`, `CLAUDE.md` (P-1.1, P-1.2) | ✅ 17 Ara |
-| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01–09 ve 10 iskeleti ✅ (05, 07, 08, 09: P-2.11–P-2.14, 30 Ara) |
+| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01–09 ve 10 iskeleti ✅ (05, 07, 08, 09: P-2.11–P-2.14, 30 Ara). Faz 3 dokümanları ✅ (P-2.15, 30 Ara) |
 
 ### Kod prompt'ları
 
@@ -230,8 +230,8 @@ Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşi
 
 | ID | Ad | Faz | Ekranlar | Bağımlılık | Gereksinimler | Durum |
 |---|---|---|---|---|---|---|
-| P03 | Mobil iskelet ve ortak widget'lar (`mobile-skeleton`) | 3 | LoadingView, ErrorView, EmptyState, PermissionGate | yok | FR-MOB, NFR-MOB | Planlandı |
-| P04 | Kimlik doğrulama (`authentication`) | 3 | Açılış, 1 Login, 2 Register, 3 Dashboard (basit hâli) | P03 | AUTH, FR-MOB | Planlandı |
+| [P03](P03_mobile-skeleton.md) | Mobil iskelet ve ortak widget'lar (`mobile-skeleton`) | 3 | Açılış (sadece ad), ortak widget'lar | yok | FR-MOB-01, 12, 13 · NFR-MOB-02…08, 10, 11 | Taslak (30 Ara) |
+| [P04](P04_authentication.md) | Kimlik doğrulama (`authentication`) | 3 | Açılış, 1 Login, 2 Register, 3 Dashboard (basit hâli), Menü | P03 | FR-AUTH-01…07, 11, 12, 15 · FR-MOB-01…09, 13 · NFR-MOB-01…04, 06, 09…11 | Taslak (30 Ara) |
 | P05 | Piyasa (`market`) | 4 | 4 Piyasalar, 5 Varlık detayı | P04 | MKT, SIM | Planlandı |
 | P06 | Emir ve portföy (`trading`) | 4 | 6 Emir ver, 7 Emirlerim, 8 Portföy | P05 | TRD, PRT | Planlandı |
 | P07 | Ligler (`league`) | 5 | 9 Ligler, 10 Lig oluştur/düzenle, 11 Lig detayı | P06 | LGE | Planlandı |
@@ -283,7 +283,7 @@ Her kod prompt'uyla birlikte verilir. Kısa bir özettir, çelişirse `AGENTS.md
 
 ```text
 Sen deneyimli bir Flutter geliştiricisisin. Proje: "BorsaLig Mobil" (sanal bakiyeyle hisse alım-satımı ve yatırım ligleri), repo: borsalig-mobil. Backend ayrı bir repoda (borsalig-web, Spring Boot), uygulama onun canlı /api/v1 REST API'sini kullanır.
-- Flutter 3.47, Dart 3, Material 3, Android. Paketler: flutter_riverpod 3, go_router, dio, flutter_secure_storage, fl_chart, shared_preferences. Yeni paket ekleme.
+- Flutter 3.47, Dart 3, Material 3, Android. Paketler: flutter_riverpod 3, go_router, dio, flutter_secure_storage, fl_chart, shared_preferences, flutter_localizations (sadece Türkçe). Yeni paket ekleme.
 - Klasörler: core (config, router, theme, constants, errors), models, services, repositories (+ impl), providers, screens/<modül>, widgets.
 - Her repository için I ön ekli arayüz ve impl/ altında implementasyon. services/ somuttur. Bağımlılıklar arayüz tipinden, provider ile verilir.
 - Kod üretimi yok: fromJson / toJson ve Notifier'lar elle yazılır. fromJson bilinmeyen alanları yok sayar.

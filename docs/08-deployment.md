@@ -32,7 +32,7 @@ Tek canlı backend vardır. Web arayüzü ve mobil uygulama aynı `/api/v1`'i ve
 
 ## 3. Yapılandırma
 
-Tek yapılandırma değeri `API_BASE_URL`'dir. Koda yazılmaz, derlerken `--dart-define` ile verilir ve `AppConfig`'te okunur (P03). Verilmezse uygulama açılışta açık bir hata gösterir.
+Tek yapılandırma değeri `API_BASE_URL`'dir. Koda yazılmaz, derlerken `--dart-define` ile verilir ve `AppConfig`'te okunur (P03). Verilmezse uygulama açılışta açık bir hata gösterir. Release derlemede `https` olmayan adres de aynı hatayı alır: Dart'ın ağ kütüphanesi (`dart:io`, dio bunu kullanır) Android'in cleartext kuralına bakmaz, bu yüzden düz HTTP'yi tek başına manifest engellemez (30 Ara'da kaynağından okundu).
 
 | | Debug (`flutter run`) | Release (APK) |
 |---|---|---|
@@ -50,6 +50,7 @@ Tek yapılandırma değeri `API_BASE_URL`'dir. Koda yazılmaz, derlerken `--dart
 | Görünen ad (`android:label`) | `borsalig_mobile` | `BorsaLig` | P03 |
 | `INTERNET` izni | Sadece debug ve profile manifest'inde | `main` manifest'inde de | P03 |
 | Cleartext izni | Hiçbir manifest'te yok | Sadece debug manifest'inde | P03 |
+| Yedekleme (`android:allowBackup`) | Yazılmamış (Android varsayılanı açık) | `false`: şifreli token yedekten dönünce okunamaz (06 bölüm 3) | P03 |
 | Uygulama simgesi | Flutter'ın varsayılanı | BorsaLig simgesi (öneri) | P16 |
 | Sürüm (`pubspec.yaml`) | `1.0.0+1` | Teslimde `1.0.0+1`. Sonraki her APK'da `+` sonrası bir artar | P16 |
 | Release imzası | Debug anahtarı | Bölüm 5 | P16 |
@@ -120,7 +121,7 @@ Geri almak için aynı komutta yolun yerine `$null` yazılır. Paketler yeniden 
 | Bağlı cihaza kur | `flutter install --release` | Denenmedi |
 | Bağlı cihazlar | `flutter devices` | ✅ Komut çalışıyor. Denendiğinde bağlı Android cihaz yoktu |
 
-"Denenmedi" yazanlar P03'te, uygulama ilk kez emülatörde açılınca denenir ve bu tablo güncellenir. Tablet emülatörü henüz yoktur, Android Studio'nun Device Manager'ından **[İNSAN]** ekler (ör. Pixel Tablet).
+"Denenmedi" yazanlar P03 ve P04'te denenir ve bu tablo güncellenir (bölüm 10). Tablet emülatörü henüz yoktur, Android Studio'nun Device Manager'ından **[İNSAN]** ekler (ör. Pixel Tablet).
 
 **APK'nın yeri:** `build/app/outputs/flutter-apk/app-release.apk`. `build/` git'e girmez.
 
@@ -182,5 +183,5 @@ P16'da çalıştırılır, sonuç bitiş raporuna yazılır.
 ## 10. Açık noktalar
 
 - İmza seçeneği (bölüm 5): P16'dan önce kullanıcı karar verir.
-- Cleartext davranışı ve "Denenmedi" yazan komutlar P03'te denenir.
+- "Denenmedi" yazan emülatör ve çalıştırma komutları P03'te; `flutter install --release` ve yerel `http://` adresiyle istek P04'te denenir (P03 henüz istek atmaz).
 - Uygulama simgesi: tasarımda yok. P16'da üç çubuklu işaretten türetilmesi önerilir.

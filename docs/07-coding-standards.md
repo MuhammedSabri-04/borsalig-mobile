@@ -23,6 +23,7 @@ Kod prompt'larının ortak girdisi. Bu dosyayı okuyan kişi veya ajan, projenin
 | `fl_chart` | 1.3.2 |
 | `flutter_lints` | 6.0.0 |
 | `shared_preferences` | Henüz yok, P03'te eklenir |
+| `flutter_localizations` | Flutter ile gelir, ayrı sürümü yok. P03'te eklenir (M39) |
 
 Sürümler `pubspec.lock`'tandır, paket güncellenirse bu tablo da güncellenir. Kod üretimi yoktur (M2): `part`, `@riverpod`, `@freezed` yazılmaz. Bir paketin API'si tahmin edilmez, `$env:LOCALAPPDATA\Pub\Cache\hosted\pub.dev\` altındaki kaynağa bakılır.
 
@@ -181,6 +182,7 @@ class ApiException implements Exception {
     this.status,
     this.code,
     this.fieldErrors = const {},
+    this.handledBySession = false,
   });
 
   /// HTTP durumu. Cevap hiç gelmediyse (ağ hatası, zaman aşımı) null.
@@ -194,6 +196,10 @@ class ApiException implements Exception {
 
   /// 400 cevabındaki alan hataları: alan adı → mesaj.
   final Map<String, String> fieldErrors;
+
+  /// Token'lı istekte 401 veya 403: mesajı oturum katmanı gösterdi,
+  /// ekran tekrarlamaz. ApiClient doldurur.
+  final bool handledBySession;
 
   bool get isNetwork => status == null;
 
@@ -371,6 +377,7 @@ class OrdersScreen extends ConsumerWidget {
       await ref.read(ordersProvider(portfolioId).notifier).cancel(order.id);
       messenger.showSnackBar(const SnackBar(content: Text('İptal edildi')));
     } on ApiException catch (e) {
+      if (e.handledBySession) return;
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
@@ -395,6 +402,7 @@ class _OrderRow extends StatelessWidget {
 
 - Üç durum her zaman yazılır. `skipError: true`, yenileme hata alınca eski veriyi ekranda tutar; hiç veri yoksa `ErrorView` görünür.
 - Uzun ve sayfalı listelerde `ListView` yerine `PagedListView` kullanılır (05 bölüm 5).
+- `handledBySession`: 401 ve 403'ün SnackBar'ını `AuthNotifier` gösterir (P04). Ekran da gösterirse aynı mesaj iki kez çıkar. Login ve register'daki 401'de yanlıştır, form hatası olarak ekranda gösterilir.
 - İptal örneğinde iki dokunuşu onay diyaloğu önler. Diyalogsuz butonlarda 5.7'deki `_busy` kullanılır.
 
 ### 5.7 Form
@@ -443,7 +451,7 @@ class _JoinLeagueScreenState extends ConsumerState<JoinLeagueScreen> {
           .join(_code.text.trim());
       if (mounted) context.go(Routes.league(leagueId));
     } on ApiException catch (e) {
-      if (mounted) {
+      if (mounted && !e.handledBySession) {
         setState(() => _codeError = e.fieldErrors['inviteCode'] ?? e.message);
       }
     } finally {
@@ -567,12 +575,12 @@ Hangi HTTP durumunda ne yapılacağı [06](06-authentication-authorization.md) b
 
 | Nerede | Ne yapılır |
 |---|---|
-| `ApiClient` | `DioException` yakalanır, `ApiException`'a çevrilir. 401 ve 403'ün ortak davranışı buradadır |
+| `ApiClient` | `DioException` yakalanır, `ApiException`'a çevrilir. Token'lı istekteki 401 ve 403 `onUnauthorized` ve `onForbidden` ile `AuthNotifier`'a bildirilir; mesajı o gösterir, `handledBySession` doğru olur |
 | Repository | Yakalanmaz |
 | Provider, okuma | Yakalanmaz, `AsyncError` olur. Tek istisna periyodik yenilemedir (5.8) |
 | Provider, yazma | Yakalanmaz, ekrana fırlatılır |
 | Ekran, okuma | `ErrorView`. `Object` alır; `ApiException` değilse "Beklenmeyen bir hata oluştu" yazar (öneri) |
-| Ekran, yazma | `on ApiException catch (e)`: alan hatası formda, diğeri `SnackBar`'da |
+| Ekran, yazma | `on ApiException catch (e)`: `handledBySession` ise hiçbir şey yapılmaz; alan hatası formda, diğeri `SnackBar`'da |
 
 - `catch (e)` ile bütün hatalar yutulmaz. Sadece `ApiException` beklenir; başka bir hata programlama hatasıdır ve görünmelidir.
 - Boş `catch` bloğu sadece nedenini yazan bir yorumla kabul edilir (5.8'deki gibi).

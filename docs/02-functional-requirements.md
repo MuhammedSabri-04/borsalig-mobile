@@ -622,7 +622,7 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 | 1 | Yönetim ekranında pasif varlıkların listelenmesi | Kapandı: B19 web'e işlendi (FR-MKT-03, `includeInactive`, `active`; web Faz 5) |
 | 2 | Bildirimde hedef kaydın id'si yok, dokununca sadece türün genel ekranı açılabilir (FR-NTF-02) | Öneriyle kapalı. Gerekirse sonradan `targetId` alanı istenir (yeni alan, sözleşmeyi bozmaz) |
 | 3 | Emir ekranında ligin izinli piyasaları portföy cevabında yok; izinsiz piyasada backend 422 döner (FR-TRD-15) | Öneri: lig detayından okunup bilgi olarak yazılır. Backend isteği gerekmez |
-| 4 | `flutter_secure_storage` 11'in Android şifreleme ayarı | Faz 3'te paket kaynağından okunup 06'ya yazılır |
+| 4 | `flutter_secure_storage` 11'in Android şifreleme ayarı | Kapandı (30 Ara): paketin varsayılanı, 06 bölüm 3 |
 | 5 | Kırılım noktaları, tablet düzenleri, renkler | Kapandı (30 Ara): 05. Yan menü 600 dp'de, liste–detay 720 dp'de |
 | 6 | API alan adlarının kesin hâli (bu dosya web `requirements.md` adlarını kullanır) | Kapandı (30 Ara): 09. Canlı şemayla karşılaştırıldı, fark çıkmadı |
 

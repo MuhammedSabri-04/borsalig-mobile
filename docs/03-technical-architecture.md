@@ -223,6 +223,7 @@ WebSocket yoktur. Fiyatlar ekran açıkken periyodik istekle yenilenir.
 | `flutter_secure_storage` | 11.2 | Token'ı Android Keystore tabanlı şifreli saklama (kesin kural 2) |
 | `fl_chart` | 1.3 | Fiyat grafiği (ekran 5), rapor grafikleri (ekran 20, M10) |
 | `shared_preferences` | — | Ayarlar: tema, yenileme aralığı, geliştirici modu (M4). Henüz eklenmedi, Faz 3'te eklenecek (P03); Ayarlar ekranı Faz 6'da |
+| `flutter_localizations` | SDK | Flutter'ın kendi metinleri (kopyala / yapıştır menüsü, tarih seçici) Türkçe olur (M39, NFR-MOB-06). Çoklu dil desteği değildir. P03'te eklenecek |
 | `flutter_lints` | — | Statik analiz kuralları (`flutter analyze`) |
 
 - **Kod üretimi yok (M2):** freezed, json_serializable, riverpod_generator, build_runner kullanılmaz. Modeller ve Notifier'lar elle yazılır.

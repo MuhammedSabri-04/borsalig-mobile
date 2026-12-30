@@ -568,6 +568,37 @@ Bölümler (Obsidian frontmatter, Türkçe):
 Örnek değerler uydurma ama türü doğru olur ve "örnek" diye işaretlenir; gerçek kullanıcı, token veya e-posta yazılmaz. Null olabilme bilgisi OpenAPI'de yoksa DTO ve servis kodundan okunur, bulunamazsa "belirsiz" yazılır. Fark çıkarsa 02 güncellenir; backend eksikse PLAN "Backend istekleri"ne eklenir ve kullanıcıya söylenir (web 2 Ocak akşamı donar). Canlıda girişle denenecekler [İNSAN] listesi olarak kullanıcıya verilir. Bitince dur.
 ```
 
+### P-2.15 – Faz 3 dokümanları: user-management, P03 ve P04 (30 Ara 2026)
+
+Faz 2'yi yürüten oturumun hazırladığı görev metni (aynen). Kullanıcı önce sunulan 5 maddelik planı onayladı, dosyalar ondan sonra yazıldı.
+
+```text
+Faz 3'ün (iskelet + auth) dokümanlarını yaz. Bu oturumda uygulama kodu yazılmaz, `lib/` ve `android/` değişmez.
+
+Yazılacak dosyalar:
+1. `docs/modules/user-management.md`: `AGENTS.md`'deki 11 başlıklı modül şablonuyla, sadece kayıt, giriş, oturum ve çıkış kısmı (profil P10'da, kullanıcı yönetimi P11'de eklenecek; bunu dosyada belirt).
+2. `docs/prompts/P03_mobile-skeleton.md`: iskelet ve ortak widget'lar.
+3. `docs/prompts/P04_authentication.md`: açılış, Login, Register, Dashboard'un basit hâli, router koruması, alt menü.
+
+Önce oku: `docs/PLAN.md` ("Şu an" satırı, Faz 3 bölümü, M kararları), `docs/prompts/README.md` (prompt şablonu, 3.3 kurallar, 3.4 uç durumlar, 3.5 ortak denetim, bölünen işler tablosu), `docs/02-functional-requirements.md` (FR-AUTH, FR-MOB, NFR-MOB ve ekran 1, 2, 3), `docs/03-technical-architecture.md`, `docs/05-ui-ux-guidelines.md`, `docs/06-authentication-authorization.md`, `docs/07-coding-standards.md`, `docs/08-deployment.md` (bölüm 3, 4, 6), `docs/09-api-specification.md` (auth ve `/users/me`).
+
+Sıra: Faz 3 `#birlikte` işaretli, bu yüzden önce kullanıcıya 3–5 maddelik kısa bir plan sun ve onay al. Sonra modül dokümanını, ardından P03 ve P04'ü yaz.
+
+P03'te mutlaka olması gerekenler: `INTERNET` izninin `android/app/src/main/AndroidManifest.xml`'e eklenmesi, cleartext izninin sadece debug manifest'inde olması, görünen adın "BorsaLig" yapılması, `shared_preferences` paketi, `AppConfig`, tema, `ApiException`, `ApiClient`, `TokenStorage`, `SettingsStorage`, `LoadingView`, `ErrorView`, `EmptyState`, `PermissionGate`, `ProviderScope`'ta yeniden denemenin kapatılması.
+
+Bitti sayılır: üç dosya şablondaki bütün başlıkları içeriyor; her `K` kriterinin komutu ve beklenen çıktısı var; geçen her FR/NFR numarası 02'de tanımlı; endpoint ve alan adları 09 ile aynı; `docs/prompts/README.md` indeksinde P03 ve P04'ün durumu güncel; kullanıcı dosyaları gördü. Commit sadece kullanıcı isteyince atılır, önce doküman commit'i, kod ondan sonra.
+```
+
+Onaylanan plan:
+
+```text
+1. docs/modules/user-management.md: kayıt, giriş, oturum, çıkış.
+2. docs/prompts/P03_mobile-skeleton.md: sonunda uygulama emülatörde "BorsaLig" adıyla açılır, giriş yoktur. İki yazı tipi dosyası kod oturumunda, kullanıcıya sorularak indirilir.
+3. docs/prompts/P04_authentication.md: alt menüde sadece "Ana sayfa" ve "Menü"; ana sayfada ad, rol ve "Çıkış yap".
+4. Yazmadan önce 401/403 davranışı, sayfa yönlendirmesi ve oturum durumu git'e girmeyen geçici bir projede denenir. lib/ ve android/ değişmez.
+5. Üç düzeltme: 06'ya token şifreleme ayarı, 08 ve P03'e allowBackup="false", 07'de 401/403 mesajını tek yerin göstermesi. Kayıtlar: bu dosya, README indeksi, PLAN.md, 10.
+```
+
 ## Kabul kriterleri
 
 - **AC-2.1** (P-2.1) Plan, çelişkiler ve sorular dosya yazılmadan sunuldu; her soruda gerekçe ve öneri var.
@@ -584,6 +615,7 @@ Bölümler (Obsidian frontmatter, Türkçe):
 - **AC-2.12** (P-2.12) 07'deki paket sürümleri `pubspec.lock` ile aynı; bölüm 5'teki örnekler `flutter analyze`'dan hatasız geçti; AGENTS ile çelişen kural yok.
 - **AC-2.13** (P-2.13) 08'deki her komut denendi veya "denenmedi" yazıyor; `INTERNET` izni, uygulama adı ve imzanın şu anki hâli doğru; şifre veya bağlantı dizesi yok.
 - **AC-2.14** (P-2.14) Şemadaki her endpoint 09'da ya bölüm 5'te ya bölüm 7'de; alan adları şemayla aynı; her ekranın endpoint'i yazılı; `MessageType`'taki 9 kodun hepsi var; B1–B13 ve B17'nin sonucu yazılı.
+- **AC-2.15** (P-2.15) Modül dokümanında 11 başlık, P03 ve P04'te altı bölüm ve sürüm notları var; her `K` satırının komutu veya [İNSAN] adımı ve beklenen sonucu var; üç dosyadaki her FR, NFR ve INV numarası 02'de geçiyor; endpoint ve alan adları 09 bölüm 5.1 ile aynı; `lib/`, `android/`, `pubspec.yaml` ve `c:\borsalig-web` değişmedi.
 
 ## Kapsam dışı
 
@@ -599,6 +631,7 @@ Bölümler (Obsidian frontmatter, Türkçe):
 - P-2.9: taşınan altı doküman, `docs/prompts/README.md`, `docs/PLAN.md` (M35, M36, B20), `AGENTS.md`, `CLAUDE.md`, `docs/prompts/01-project-setup.md`, bu dosya
 - P-2.10: `docs/prompts/README.md`, `docs/PLAN.md` (M37), `AGENTS.md`, `docs/03-technical-architecture.md` (bölüm 9), `docs/10-traceability.md` (bölüm 6), bu dosya
 - P-2.11…P-2.14: `docs/05-ui-ux-guidelines.md`, `docs/07-coding-standards.md`, `docs/08-deployment.md`, `docs/09-api-specification.md`
+- P-2.15: `docs/modules/user-management.md`, `docs/prompts/P03_mobile-skeleton.md`, `docs/prompts/P04_authentication.md`
 
 ## Doğrulama
 
@@ -706,8 +739,17 @@ grep -cE "^### [0-9]+\. " docs/04-database-design.md                            
 | 30 Ara | P-2.6 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 03: mobil metinler "sen" dilinde (M34) | Karar: kullanıcı, 30 Ara | `6fdffc3` |
 | 30 Ara | P-2.7 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 02: mobil metinler "sen" dilinde (M34); NFR-MOB-01'de 600 ve 720 dp kırılımı; açık nokta 5 ve 6 kapandı | Karar: kullanıcı, 30 Ara. Backend mesajları "siz" kalır. 720 dp öneridir | `6fdffc3` |
 | 30 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: M34, Faz 2'nin sıralı planı ve kutuları; 01, `prompts/README.md` ve 10 §6'da 05, 07, 08, 09'un durumu | Kullanıcının isteği, 30 Ara | `6fdffc3` |
-| 30 Ara | P-2.11 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 05: §14'teki 8 fark karara bağlandı; madalya renkleri, `LeagueMembersSection`, ekran 10 ve 11 | Karar: kullanıcı, 30 Ara (M38) | |
-| 30 Ara | P-2.7 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 02: FR-TRD-18, FR-LGE-07, 09, 12, FR-RPT-01, ekran 10 ve 11 | Karar: kullanıcı, 30 Ara (M38) | |
-| 30 Ara | P-2.14 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 09: ekran 10'a üye çıkarma isteği | Karar: kullanıcı, 30 Ara (M38) | |
-| 30 Ara | P-2.4 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 06 §7: ekran 10'da üye çıkarma ve davet kodu | Karar: kullanıcı, 30 Ara (M38) | |
-| 30 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: M38, "Şu an" satırı | Karar: kullanıcı, 30 Ara (M38) | |
+| 30 Ara | P-2.11 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 05: §14'teki 8 fark karara bağlandı; madalya renkleri, `LeagueMembersSection`, ekran 10 ve 11 | Karar: kullanıcı, 30 Ara (M38) | `c38405c` |
+| 30 Ara | P-2.7 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 02: FR-TRD-18, FR-LGE-07, 09, 12, FR-RPT-01, ekran 10 ve 11 | Karar: kullanıcı, 30 Ara (M38) | `c38405c` |
+| 30 Ara | P-2.14 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 09: ekran 10'a üye çıkarma isteği | Karar: kullanıcı, 30 Ara (M38) | `c38405c` |
+| 30 Ara | P-2.4 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 06 §7: ekran 10'da üye çıkarma ve davet kodu | Karar: kullanıcı, 30 Ara (M38) | `c38405c` |
+| 30 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: M38, "Şu an" satırı | Karar: kullanıcı, 30 Ara (M38) | `c38405c` |
+| 30 Ara | P-2.15 | Claude Code (masaüstü), Claude Opus 5.6 | `docs/modules/user-management.md` (11 başlık), `docs/prompts/P03_mobile-skeleton.md` (12 adım, 12 kriter), `docs/prompts/P04_authentication.md` (10 adım, 10 kriter) | Kalıplar geçici projede 36 testle denendi, proje silindi. Deneme, `push` ile açılan sayfanın yetki kalkınca kapanmadığını gösterdi; çözümü P04 3.2'de. Görev metnini başlatan oturum yazdı, planı kullanıcı onayladı | |
+| 30 Ara | P-2.4 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 06 §3: şifreleme ayarı ve yedekleme. §6: üstteki sayfanın denetimi | Şifreleme `flutter_secure_storage` 11.2.0 kaynağından okundu. İlk ikisi onaylanan plandan, üçüncüsü denemeden | |
+| 30 Ara | P-2.12 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 07 §5.3, 5.6, 5.7, 6: `handledBySession`, 401/403 mesajını tek yer gösterir | Örnek kod aynı mesajı iki kez gösterecekti (FR-MOB-04 tek istiyor) | |
+| 30 Ara | P-2.13 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 08 §3, 4, 6, 10: `allowBackup`, release'te `https` kontrolü, kalan komutların denenme yeri | `dart:io` Android'in cleartext kuralına bakmıyor, kontrol `AppConfig`'e alındı | |
+| 30 Ara | P-2.11 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 05 §5: `RankBarsHeader`, `WakeUpHint`, `InfoBox`'ın form hatasında kullanımı | P04'ün ortak widget'ları listeye eklendi | |
+| 30 Ara | P-2.7 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 02: açık nokta 4 kapandı | 06 §3'e yazıldı | |
+| 30 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: "Şu an" ve Faz 3 doküman satırı; README indeksinde P03 ve P04 taslak; 10 §6 | — | |
+| 30 Ara | P-2.15 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | P03'e `flutter_localizations` ve Türkçe dil ayarı, P04'e bir elle kontrol | Karar: kullanıcı, 30 Ara (M39). Geçici projede denendi: ayarla "Kes / Kopyala", ayarsız "Cut / Copy" | |
+| 30 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: M39; paket listeleri 03 §9, 07 §2 ve README §7'de | Aynı karar | |

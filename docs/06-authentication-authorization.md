@@ -195,7 +195,8 @@ sequenceDiagram
 | Ekleme | `ApiClient`'ın interceptor'ı token varsa her isteğe `Authorization: Bearer <token>` ekler. `/auth/login` ve `/auth/register`'a eklemez | AGENTS "Backend ile bağlantı" |
 | Loglama | Token, şifre ve `Authorization` başlığı hiçbir yere yazılmaz. dio'nun `LogInterceptor`'ı eklenmez (öneri). Hata mesajlarında ve `ApiException.toString()`'de istek başlıkları yer almaz | Kesin kural 2 |
 | Silme | 401 (login ve register hariç), çıkış, açılış ekranındaki "Çıkış yap". Ağ hatası ve zaman aşımında silinmez | M5, M27 |
-| Şifreleme ayarı | `flutter_secure_storage` 11'in Android'deki şifreleme seçenekleri Faz 3'te paketin kaynağından (`$env:LOCALAPPDATA\Pub\Cache\hosted\pub.dev\flutter_secure_storage-*`) okunup buraya yazılır. Tahmin edilmez | Karar 6 |
+| Şifreleme ayarı | `flutter_secure_storage` 11.2.0'ın varsayılanı kullanılır, ayar verilmez: veri AES/GCM ile, anahtarı Android KeyStore'daki RSA/OAEP (SHA-256) anahtarıyla şifrelenir. Biyometri istenmez. Okunamayan veri silinir (`resetOnError`), kullanıcı yeniden giriş yapar. En düşük Android sürümü 24'tür, Flutter'ın varsayılanıyla aynı | Karar 6. 30 Ara'da paketin kaynağından okundu |
+| Yedekleme | `main` manifest'inde `android:allowBackup="false"`. Başka cihaza dönen yedekteki token'ın anahtarı o cihazda yoktur, okunamaz | Paketin kendi önerisi (08 bölüm 4) |
 
 **Zaman aşımları** (karar 4, M20): açılıştaki `/users/me`, `/auth/login` ve `/auth/register` için 150 saniye; diğer bütün istekler için 30 saniye. Ücretsiz sunucunun uyanması yaklaşık 2 dakika sürer. Bağlantı zaman aşımı da aynı değerlerdir (öneri).
 
@@ -320,6 +321,7 @@ Router `AuthNotifier`'ı dinler ve her durum değişikliğinde (giriş, çıkı�
 5. Diğer durumlarda hedefe gidilir.
 
 - Menü dışı bir yoldan (geri tuşu, eski bir route) yetkisiz ekrana gidilmesi 4. kuralla engellenir.
+- go_router'ın `redirect`'i `push` ile üste açılmış sayfayı yeniden denetlemez (30 Ara'da denendi). Router bu yüzden durum her değiştiğinde en üstteki sayfayı da aynı kurallarla denetler (P04).
 - Ekran açıkken yetki kalkarsa: sıradaki istek 403 alır, `/users/me` yenilenir, router 4. kuralla kullanıcıyı ekrandan çıkarır (karar 1, M27).
 - Route koruması sadece arayüz içindir. Backend her endpoint'te kodu yine kontrol eder (NFR-SEC-05).
 
