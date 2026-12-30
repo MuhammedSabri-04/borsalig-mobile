@@ -1,0 +1,50 @@
+// P04 – Menü öğeleri
+import 'package:borsalig_mobile/core/constants/permissions.dart';
+import 'package:flutter/widgets.dart';
+
+enum MenuSection {
+  operations('İşlemler'),
+  management('Yönetim'),
+  account('Hesap');
+
+  const MenuSection(this.label);
+
+  final String label;
+}
+
+class MenuItem {
+  const MenuItem({
+    required this.section,
+    required this.label,
+    required this.icon,
+    required this.route,
+    this.anyOf = const {},
+  });
+
+  final MenuSection section;
+  final String label;
+  final IconData icon;
+  final String route;
+
+  /// Kodlardan biri yeter. Boşsa herkes görür.
+  final Set<String> anyOf;
+}
+
+/// Menü'nün öğeleri (06 bölüm 6). Her öğe kendi ekranıyla birlikte eklenir.
+const menuItems = <MenuItem>[];
+
+/// Kullanıcının göreceği bölümler ve öğeleri. Öğesi kalmayan bölüm dönmez.
+Map<MenuSection, List<MenuItem>> visibleSections(
+  List<MenuItem> items,
+  Set<String> owned, {
+  required bool developerMode,
+}) {
+  final visible = items.where(
+    (item) => developerMode || Permissions.matches(item.anyOf, owned),
+  );
+  return {
+    for (final section in MenuSection.values)
+      if (visible.any((item) => item.section == section))
+        section: [...visible.where((item) => item.section == section)],
+  };
+}

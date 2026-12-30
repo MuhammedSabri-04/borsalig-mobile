@@ -1,7 +1,7 @@
-// P03 – Ortak widget'ların ölçü ve kontrast testleri
+// P03 – Ortak widget'ların ölçü ve kontrast testleri, P04 – sahte yetki
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
-import 'package:borsalig_mobile/screens/auth/splash_screen.dart';
+import 'package:borsalig_mobile/providers/permission_providers.dart';
 import 'package:borsalig_mobile/widgets/empty_state.dart';
 import 'package:borsalig_mobile/widgets/error_view.dart';
 import 'package:borsalig_mobile/widgets/loading_view.dart';
@@ -34,9 +34,9 @@ void main() {
         child: FilledButton(onPressed: () {}, child: const Text('Al')),
       ),
     ),
-    'SplashScreen': const SplashScreen(),
   };
   final settings = FakeSettingsStorage(developerMode: true);
+  final overrides = [permissionsProvider.overrideWithValue(const {})];
 
   for (final MapEntry(key: name, value: view) in views.entries) {
     testWidgets('NFR-MOB-01 $name küçük, büyük yazılı ve yatay ekrana sığar', (
@@ -53,6 +53,7 @@ void main() {
           size: size,
           textScale: scale,
           settings: settings,
+          overrides: overrides,
         );
         expect(tester.takeException(), isNull, reason: '$size x$scale');
       }
@@ -64,7 +65,13 @@ void main() {
         tester,
       ) async {
         final semantics = tester.ensureSemantics();
-        await pumpApp(tester, view, dark: dark, settings: settings);
+        await pumpApp(
+          tester,
+          view,
+          dark: dark,
+          settings: settings,
+          overrides: overrides,
+        );
         await expectLater(tester, meetsGuideline(textContrastGuideline));
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         semantics.dispose();

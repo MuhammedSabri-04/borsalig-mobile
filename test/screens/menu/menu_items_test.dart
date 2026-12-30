@@ -1,0 +1,106 @@
+// P04 – Menü öğesi testleri
+import 'package:borsalig_mobile/core/constants/permissions.dart';
+import 'package:borsalig_mobile/providers/auth_providers.dart';
+import 'package:borsalig_mobile/providers/permission_providers.dart';
+import 'package:borsalig_mobile/screens/menu/menu_items.dart';
+import 'package:borsalig_mobile/screens/menu/menu_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/fake_settings_storage.dart';
+import '../../support/pump_app.dart';
+import '../../support/test_users.dart';
+
+const _items = [
+  MenuItem(
+    section: MenuSection.management,
+    label: 'Piyasa yönetimi',
+    icon: Icons.tune,
+    route: '/market',
+    anyOf: {Permissions.marketManage, Permissions.announcementCreate},
+  ),
+  MenuItem(
+    section: MenuSection.operations,
+    label: 'Emirlerim',
+    icon: Icons.receipt_long_outlined,
+    route: '/orders',
+    anyOf: {Permissions.portfolioRead},
+  ),
+  MenuItem(
+    section: MenuSection.account,
+    label: 'Profil',
+    icon: Icons.person_outline,
+    route: '/profile',
+  ),
+];
+
+void main() {
+  Map<String, List<String>> visible(
+    Set<String> owned, {
+    bool developerMode = false,
+  }) => {
+    for (final MapEntry(:key, :value) in visibleSections(
+      _items,
+      owned,
+      developerMode: developerMode,
+    ).entries)
+      key.label: [for (final item in value) item.label],
+  };
+
+  Future<void> pumpMenu(
+    WidgetTester tester, {
+    List<MenuItem> items = _items,
+    bool developerMode = false,
+  }) => pumpApp(
+    tester,
+    MenuScreen(items: items),
+    settings: FakeSettingsStorage(developerMode: developerMode),
+    overrides: [
+      currentUserProvider.overrideWithValue(viewer),
+      permissionsProvider.overrideWithValue(viewer.permissions),
+    ],
+  );
+
+  test('FR-MOB-09 öğeler koda göre süzülür, boş bölüm yazılmaz', () {
+    expect(visible({Permissions.portfolioRead}), {
+      'İşlemler': ['Emirlerim'],
+      'Hesap': ['Profil'],
+    });
+    expect(visible({Permissions.announcementCreate}), {
+      'Yönetim': ['Piyasa yönetimi'],
+      'Hesap': ['Profil'],
+    });
+    expect(visible(const {}), {
+      'Hesap': ['Profil'],
+    });
+  });
+
+  test('FR-MOB-13 geliştirici modunda bütün öğeler görünür', () {
+    expect(visible(const {}, developerMode: true).keys, [
+      'İşlemler',
+      'Yönetim',
+      'Hesap',
+    ]);
+  });
+
+  testWidgets('FR-MOB-09 Menü sadece izinli öğeleri çizer', (tester) async {
+    await pumpMenu(tester);
+    expect(find.text('Can Kaya · İzleyici'), findsOneWidget);
+    expect(find.text('Profil'), findsOneWidget);
+    expect(find.text('Yönetim'), findsNothing);
+    expect(find.text('geliştirici'), findsNothing);
+  });
+
+  testWidgets('FR-MOB-13 izinsiz öğe geliştirici modunda işaretlidir', (
+    tester,
+  ) async {
+    await pumpMenu(tester, developerMode: true);
+    expect(find.text('Emirlerim'), findsOneWidget);
+    expect(find.text('geliştirici'), findsNWidgets(2));
+  });
+
+  testWidgets('FR-MOB-09 öğe yokken açıklama görünür', (tester) async {
+    await pumpMenu(tester, items: const []);
+    expect(find.text('Menü henüz boş'), findsOneWidget);
+  });
+}

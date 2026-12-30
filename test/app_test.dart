@@ -1,33 +1,29 @@
-// P03 – Uygulama açılış testleri
+// P03 – Uygulama açılış testleri, P04 – mesajlar
+import 'dart:async';
+
 import 'package:borsalig_mobile/app.dart';
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
-import 'package:borsalig_mobile/providers/core_providers.dart';
+import 'package:borsalig_mobile/providers/app_providers.dart';
 import 'package:borsalig_mobile/screens/auth/splash_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/fake_auth_repository.dart';
 import 'support/fake_settings_storage.dart';
-import 'support/pump_app.dart';
+import 'support/pump_session.dart';
 
 void main() {
+  /// Uygulamayı sunucu henüz cevap vermemişken, yani açılış ekranında bırakır.
   Future<BuildContext> pumpBorsaLig(
     WidgetTester tester, {
     String? themeMode,
   }) async {
-    setDevice(tester);
-    await tester.pumpWidget(
-      ProviderScope(
-        retry: (_, _) => null,
-        overrides: [
-          settingsStorageProvider.overrideWithValue(
-            FakeSettingsStorage(themeMode: themeMode),
-          ),
-        ],
-        child: const BorsaLigApp(),
-      ),
+    await pumpSession(
+      tester,
+      FakeAuthRepository()..gate = Completer(),
+      savedToken: 'token-1',
+      settings: FakeSettingsStorage(themeMode: themeMode),
     );
-    await tester.pumpAndSettle();
     return tester.element(find.byType(SplashScreen));
   }
 
@@ -70,5 +66,19 @@ void main() {
     );
     expect(find.text('API adresi verilmedi'), findsOneWidget);
     expect(find.textContaining('--dart-define=API_BASE_URL'), findsOneWidget);
+  });
+
+  testWidgets('FR-MOB-05 yeni mesaj eskisinin yerine geçer', (tester) async {
+    final container = await pumpSession(tester, FakeAuthRepository());
+    final messages = container.read(messageProvider.notifier);
+    for (final text in ['Birinci', 'Birinci', 'İkinci']) {
+      messages.show(text);
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text(text), findsOneWidget);
+    }
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
   });
 }

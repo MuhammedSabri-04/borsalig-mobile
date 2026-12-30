@@ -1,21 +1,39 @@
-// P03 – Uygulama kökü
+// P03 – Uygulama kökü, P04 – mesajlar
 import 'package:borsalig_mobile/core/router/app_router.dart';
 import 'package:borsalig_mobile/core/theme/app_theme.dart';
 import 'package:borsalig_mobile/models/app_settings.dart';
+import 'package:borsalig_mobile/providers/app_providers.dart';
 import 'package:borsalig_mobile/providers/settings_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class BorsaLigApp extends ConsumerWidget {
+class BorsaLigApp extends ConsumerStatefulWidget {
   const BorsaLigApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BorsaLigApp> createState() => _BorsaLigAppState();
+}
+
+class _BorsaLigAppState extends ConsumerState<BorsaLigApp> {
+  /// Mesaj hangi sayfada olunursa olunsun gösterilsin diye uygulamanın kökünde.
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+  void _showMessage(AppMessage? message) {
+    if (message == null) return;
+    _messenger.currentState
+      ?..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message.text)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(messageProvider, (_, message) => _showMessage(message));
     final theme = ref.watch(settingsProvider.select((s) => s.theme));
     return MaterialApp.router(
       title: 'BorsaLig',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: _messenger,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: switch (theme) {

@@ -1,4 +1,4 @@
-// P03 – Yetkiye göre gösterme
+// P03 – Yetkiye göre gösterme, P04 – etiket Menü'de de kullanılır
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/providers/permission_providers.dart';
 import 'package:borsalig_mobile/providers/settings_providers.dart';
@@ -23,7 +23,18 @@ class PermissionGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(permissionsProvider).contains(permission)) return child;
     if (!ref.watch(developerModeProvider)) return const SizedBox.shrink();
+    return DeveloperBadge(child: child);
+  }
+}
 
+/// Yetkisi olmayan ama geliştirici modunda görünen öğenin işareti.
+class DeveloperBadge extends StatelessWidget {
+  const DeveloperBadge({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     return Badge(
       label: const Text('geliştirici'),
