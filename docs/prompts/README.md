@@ -170,7 +170,7 @@ Her kod prompt'unun kriterlerinden biri budur. Bash aracında, proje kökünden:
 
 ```bash
 # 1 Sabit renk sadece temada → boş
-grep -rnE "Colors\.|Color\(0x" lib --include=*.dart | grep -vE "^lib/core/theme/|Colors\.transparent"
+grep -rnE "\bColors\.|\bColor\(0x" lib --include=*.dart | grep -vE "^lib/core/theme/|Colors\.transparent"
 # 2 Rol adıyla karar yok (M6) → sadece rol etiketlerinin tanımlandığı dosya
 grep -rnE "['\"](ADMIN|MARKET_MANAGER|INVESTOR|VIEWER)['\"]" lib --include=*.dart
 # 3 Loglama yok (NFR-MOB-04) → boş
@@ -230,7 +230,7 @@ Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşi
 
 | ID | Ad | Faz | Ekranlar | Bağımlılık | Gereksinimler | Durum |
 |---|---|---|---|---|---|---|
-| [P03](P03_mobile-skeleton.md) | Mobil iskelet ve ortak widget'lar (`mobile-skeleton`) | 3 | Açılış (sadece ad), ortak widget'lar | yok | FR-MOB-01, 12, 13 · NFR-MOB-02…08, 10, 11 | Taslak (30 Ara) |
+| [P03](P03_mobile-skeleton.md) | Mobil iskelet ve ortak widget'lar (`mobile-skeleton`) | 3 | Açılış (sadece ad), ortak widget'lar | yok | FR-MOB-01, 12, 13 · NFR-MOB-02…08, 10, 11 | Çalıştırıldı (30 Ara, [rapor](raporlar/P03_rapor.md)). [İNSAN] 11.4 kaldı |
 | [P04](P04_authentication.md) | Kimlik doğrulama (`authentication`) | 3 | Açılış, 1 Login, 2 Register, 3 Dashboard (basit hâli), Menü | P03 | FR-AUTH-01…07, 11, 12, 15 · FR-MOB-01…09, 13 · NFR-MOB-01…04, 06, 09…11 | Taslak (30 Ara) |
 | P05 | Piyasa (`market`) | 4 | 4 Piyasalar, 5 Varlık detayı | P04 | MKT, SIM | Planlandı |
 | P06 | Emir ve portföy (`trading`) | 4 | 6 Emir ver, 7 Emirlerim, 8 Portföy | P05 | TRD, PRT | Planlandı |

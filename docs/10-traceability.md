@@ -192,6 +192,21 @@ Web sütunları `—` (M13).
 
 | Gereksinim | Modül | Mobil prompt | Web prompt | Mobil kod | Web kod | Mobil test | Web test |
 |---|---|---|---|---|---|---|---|
+| FR-MOB-01 Token güvenli saklanır | modules/user-management.md | prompts/P03_mobile-skeleton.md (adım 6) | — | lib/services/token_storage.dart · ⏳ giriş ve çıkışta kullanımı P04 | — | test/services/token_storage_test.dart | — |
+| FR-MOB-04 Korunan istekte 401 oturumu kapatır | modules/user-management.md | prompts/P03_mobile-skeleton.md (adım 7) | — | lib/services/api_client.dart (`onUnauthorized`) · ⏳ oturumun kapanması P04 | — | test/services/api_client_test.dart · ⏳ P04 | — |
+| FR-MOB-05 403 oturumu kapatmaz | modules/user-management.md | prompts/P03_mobile-skeleton.md (adım 7) | — | lib/services/api_client.dart (`onForbidden`) · ⏳ mesaj ve yetki yenileme P04 | — | test/services/api_client_test.dart · ⏳ P04 | — |
+| FR-MOB-12 Ayarlar cihazda | Ortak altyapı | prompts/P03_mobile-skeleton.md (adım 6, 8, 10) | — | lib/services/settings_storage.dart · lib/models/app_settings.dart · lib/providers/settings_providers.dart · lib/app.dart · ⏳ Ayarlar ekranı P10 | — | test/services/settings_storage_test.dart · test/providers/settings_providers_test.dart · test/app_test.dart | — |
+| FR-MOB-13 Geliştirici modu | Ortak altyapı | prompts/P03_mobile-skeleton.md (adım 4, 8, 9) | — | lib/widgets/permission_gate.dart · lib/core/constants/permissions.dart · lib/providers/settings_providers.dart · ⏳ route P04, anahtar P10 | — | test/widgets/permission_gate_test.dart · test/core/constants/permissions_test.dart · test/providers/settings_providers_test.dart | — |
+| NFR-MOB-01 Telefon ve tablet düzeni | Ortak altyapı | prompts/P03_mobile-skeleton.md (adım 9) | — | lib/widgets/ (ortak görünümler) · ⏳ ekranlar kendi prompt'unda, tablet M40 | — | test/widgets/layout_test.dart | — |
+| NFR-MOB-02 Loading, Error, Empty | Ortak altyapı | prompts/P03_mobile-skeleton.md (adım 7, 9) | — | lib/widgets/loading_view.dart · error_view.dart · empty_state.dart · skeleton_row.dart · lib/services/api_client.dart | — | test/widgets/error_view_test.dart · test/widgets/loading_view_test.dart · test/services/api_client_test.dart | — |
+| NFR-MOB-03 Zaman aşımları | Ortak altyapı | prompts/P03_mobile-skeleton.md (adım 7) | — | lib/services/api_client.dart (`defaultTimeout`, `wakeUpTimeout`) | — | test/services/api_client_test.dart | — |
+| NFR-MOB-04 Token ve şifre loglanmaz | Ortak altyapı | prompts/P03_mobile-skeleton.md (adım 7) | — | lib/core/errors/api_exception.dart · lib/services/api_client.dart | — | test/services/api_client_test.dart · ortak denetim 3 (README 3.5) | — |
+| NFR-MOB-05 Canlıda HTTPS | Ortak altyapı | prompts/P03_mobile-skeleton.md (adım 1, 4, 10) | — | lib/core/config/app_config.dart · lib/main.dart · android/app/src/debug/AndroidManifest.xml | — | test/core/config/app_config_test.dart · test/app_test.dart · ortak denetim 4 | — |
+| NFR-MOB-06 Türkçe arayüz | Ortak altyapı | prompts/P03_mobile-skeleton.md (adım 10) | — | lib/app.dart (`locale`, M39) · ⏳ ekran metinleri kendi prompt'unda | — | test/app_test.dart | — |
+| NFR-MOB-07 Android | Ortak altyapı | prompts/P03_mobile-skeleton.md (adım 1, 10) | — | android/app/src/main/AndroidManifest.xml · lib/main.dart | — | test/app_test.dart · P03 K4–K6 ve K12 | — |
+| NFR-MOB-08 Statik analiz temiz | Ortak altyapı | prompts/P03_mobile-skeleton.md (adım 12) | — | analysis_options.yaml | — | `flutter analyze` (her prompt'un K1'i) | — |
+| NFR-MOB-10 Kodun prompt'a izlenebilmesi | Ortak altyapı | prompts/P03_mobile-skeleton.md (adım 12) | — | Her Dart dosyasının ilk satırı | — | Ortak denetim 6 (README 3.5) | — |
+| NFR-MOB-11 Tek yükleme göstergesi | Ortak altyapı | prompts/P03_mobile-skeleton.md (adım 9) | — | lib/widgets/rank_bars_indicator.dart | — | test/widgets/loading_view_test.dart · P03 K8 | — |
 
 ### Invariant'lar (INV-01…08)
 
@@ -215,7 +230,7 @@ Temel dokümanların (M35) hangi prompt'la yazıldığı. Commit sütunu commit'
 | `09-api-specification.md` | `prompts/02-documentation.md` (P-2.14) | ✅ 30 Ara | `6fdffc3` |
 | `10-traceability.md` (bu dosya, iskelet) | `prompts/02-documentation.md` (P-2.8) | ✅ 21 Ara | `b4eeefd` |
 | `PLAN.md`, `AGENTS.md`, `CLAUDE.md`, `prompts/README.md` | `prompts/01-project-setup.md`, `prompts/02-documentation.md` (P-2.2; yapı ve prompt biçimi P-2.9, şablon eklemeleri P-2.10) | ✅ | `f690c08`, `7bc8b17` |
-| `modules/user-management.md` (kayıt, giriş, oturum), `prompts/P03_mobile-skeleton.md`, `prompts/P04_authentication.md` | `prompts/02-documentation.md` (P-2.15) | ✅ 30 Ara | |
+| `modules/user-management.md` (kayıt, giriş, oturum), `prompts/P03_mobile-skeleton.md`, `prompts/P04_authentication.md` | `prompts/02-documentation.md` (P-2.15) | ✅ 30 Ara | `a2c339d` |
 | Diğer `docs/modules/*.md` ve kod prompt'ları | İlgili fazın başında (Faz 4–6) | ⏳ | |
 
 ## 7. Doğrulama

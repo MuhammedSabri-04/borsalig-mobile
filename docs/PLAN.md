@@ -8,7 +8,7 @@ tags: [borsalig, mobil, pdd, plan]
 > Ödev metni: `Mobil.txt` · Kod ve çalışma kuralları: [[AGENTS]] · Projenin bütün kararları: [BorsaLig.md (web reposu)](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md) · Web planı: [web PLAN.md](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/docs/PLAN.md)
 > Bu plan sadece **borsalig-mobile** (Flutter uygulaması + PDD dokümantasyonu). Backend ve web arayüzü `borsalig-web` reposunda.
 
-**Şu an:** Faz 2 (G2, 30 Ara). Faz 1'de (G1, 21 Ara) 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34). 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Web tarafı 28 Ara'da bitti (web Faz 10), 30 Ara'da mobile geçildi ve prompt şablonu genişletildi (M37). Aynı gün Faz 2'de 05, 07, 08 ve 09 yazıldı (P-2.11–P-2.14), API'de eksik çıkmadı; Faz 3'ün dokümanları da yazıldı (P-2.15). Sıradaki: Faz 3, P03'ün kodu. Faz 2'den tek kalan, dört rolle canlı giriş (**[İNSAN]**, kodu engellemez)
+**Şu an:** Faz 2 (G2, 30 Ara). Faz 1'de (G1, 21 Ara) 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34). 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Web tarafı 28 Ara'da bitti (web Faz 10), 30 Ara'da mobile geçildi ve prompt şablonu genişletildi (M37). Aynı gün Faz 2'de 05, 07, 08 ve 09 yazıldı (P-2.11–P-2.14), API'de eksik çıkmadı; Faz 3'ün dokümanları da yazıldı (P-2.15). P03'ün kodu da aynı gün yazıldı; uygulama emülatörde açıldı, kablolu telefon denemesi kaldı. Sıradaki: P04'ün kodu. Faz 2'den tek kalan, dört rolle canlı giriş (**[İNSAN]**, kodu engellemez)
 
 **İşaretler:** `- [ ]` yapılacak · `- [x]` bitti · #birlikte = birlikte, adım adım yapılır · 🔗 = web projesini etkiler
 
@@ -67,6 +67,7 @@ Kod, modül ve prompt dokümanı commit'lendikten sonra yazılır. Commit sıras
 | M37 | Prompt şablonuna eklemeler | ✅ | 30 Ara, kullanıcı isteği: [SahaBul](https://github.com/eneshasanbese/SahaBul/tree/main/docs) ve Yakıt Pusulası'ndan bize uyanlar. M36'nın altı bölümü değişmez, içine girer: önceki/sonraki prompt'la bağlantı, dosya tablosu, uç durumlar, adım sonu kontrolü, `grep`'li ortak denetim. İndekse bölünen işler tablosu eklendi. Alınmayanlar: bütün prompt'ları baştan yazmak (biz faz faz yazarız), backend prompt'ları (backend ayrı repoda ve tek), prompt'u koda göre sonradan değiştirmek (biz `v2` notu ve rapor tutarız). |
 | M38 | Tasarım tuvalinden ayrılan 8 yer | ✅ | 30 Ara, kullanıcı kararı. Emir süzgecine "İptal" eklenir; sıralamada ilk üçe madalya konur; pasta grafikte tutar yazar, yüzde yazmaz; piyasa olayında genel cümle kullanılır; dokunma alanı 48 dp; davet kodu ve üyeler hem lig detayında hem düzenleme formunda; buton "Lig oluştur"; geliştirici modu metni aynı kalır. Ayrıntı 05 bölüm 14. |
 | M39 | Flutter'ın kendi metinleri | ✅ Türkçe | 30 Ara, kullanıcı kararı. `flutter_localizations` (Flutter SDK'sıyla gelir) P03'te eklenir. Eklenmezse "Kopyala / Yapıştır" menüsü ve tarih seçici İngilizce kalır (NFR-MOB-06). Uygulama tek dillidir, çeviri dosyası yok. |
+| M40 | Şimdilik sadece telefon | ✅ | 30 Ara, kullanıcı kararı. Geliştirme ve deneme telefon ölçülerinde yapılır (`Pixel_8` ve kendi telefonu), tablet emülatörü kurulmaz. Tablete özel düzenler (liste ve detay yan yana) ertelenir. Farklı telefon boyutları, yatay ekran ve büyük yazı denetlenmeye devam eder. Ödev metni "farklı ekran boyutlarına uygun responsive tasarım" istediği için tablet kararı Faz 7'de yeniden konuşulur. |
 
 **Web'den gelen kararlar (G1, 21 Ara):** Mobil ekranlar şu web kararlarına göre yazılır, burada tekrar tartışılmaz: K9 (web prompt şablonu; mobilde M36), K10 (kapalı piyasada emir kuyruğa girer, dört emir durumu), S2 (para 2, fiyat 4 hane), S3 (lig başlamadan emir yok), S4 (reddedilen emir saklanır), S5 (blokaj, kullanılabilir nakit ve adet), S6 (lig bitince bekleyen emirler iptal), S7 (çıkışta token sadece cihazdan silinir), S8 (geçmişi olan kullanıcı silinmez, pasifleşir), S9 (roller sabit, sadece yetki listesi değişir), S10 (tek sanal para birimi), S11 (hafta sonu kapalı, CRYPTO açık), S12 (kişisel portföy 100.000), S13 (ligden ayrılma, OWNER başlamamış ligi siler). 24 Ara'da eklenenler (web Faz 8): S15 (pasif varlığa alarm kurulamaz, izleme listesine eklenebilir), S16 (son aktif Admin pasifleştirilemez, silinemez, rolü değiştirilemez), S17 (canlıda ilk Admin veritabanında sorguyla yapılır, diğer rollerin hesaplarını Admin `POST /admin/users` ile açar). Ayrıntı: web `docs/requirements.md` "Açık sorular" ve web `PLAN.md`.
 
@@ -264,11 +265,13 @@ Sıra önemlidir: önce API (eksik çıkarsa web'in 2 Ocak akşamına kadar düz
 
 - [x] Dokümanlar yazıldı (30 Ara, P-2.15). Kod, doküman commit'inden sonra başlar
 - [x] **[İNSAN]** `PUB_CACHE` ayarı (08 bölüm 6, 30 Ara). Yapılmazsa `flutter test` bu bilgisayarda başlamıyor
-- [ ] Paketler: `shared_preferences`, `flutter_localizations` (M39). Android emülatör (telefon + tablet) hazır. Telefon `Pixel_8` var, tablet eklenecek
-- [ ] Android: `INTERNET` izni `android/app/src/main/AndroidManifest.xml`'e (şimdi sadece debug ve profile'da var, release APK ağa çıkamaz), uygulama adı "BorsaLig"
-- [ ] `core/`: `AppConfig` (`API_BASE_URL`), tema, sabitler (yetki kodları), `ApiException`
-- [ ] `services/`: `ApiClient` (dio, token ekleyen interceptor, `RootEntity`/`ApiError` çözümleme, 401'de çıkış), `TokenStorage` (flutter_secure_storage), `SettingsStorage`
-- [ ] `widgets/`: `LoadingView`, `ErrorView` (Tekrar dene), `EmptyState`, `PermissionGate`
+- [x] Paketler: `shared_preferences`, `flutter_localizations` (M39). Android emülatör `Pixel_8` hazır (tablet yok, M40)
+- [x] Android: `INTERNET` izni `android/app/src/main/AndroidManifest.xml`'de, uygulama adı "BorsaLig" (P03)
+- [x] `core/`: `AppConfig` (`API_BASE_URL`), tema, sabitler (yetki kodları), `ApiException`
+- [x] `services/`: `ApiClient` (dio, token ekleyen interceptor, `RootEntity`/`ApiError` çözümleme, 401'i bildirme; çıkış P04'te), `TokenStorage` (flutter_secure_storage), `SettingsStorage`
+- [x] `widgets/`: `LoadingView`, `ErrorView` (Tekrar dene), `EmptyState`, `PermissionGate`
+- [x] Yazı tipleri (P03 adım 3): Sofia Sans ve Sofia Sans Extra Condensed, `assets/fonts/`
+- [ ] **[İNSAN]** P03 emülatör denemesi (P03 adım 11, Android Studio anlatımı 08 bölüm 6). Emülatörde açıldı (30 Ara); adressiz çalıştırma ve kablolu telefon kaldı
 - [ ] `core/router/`: go_router, girişsiz kullanıcıyı login'e yönlendirme, yetki koduna göre route koruması ve alt menü (M6)
 - [ ] Ekranlar: Login, Register, Dashboard (basit hâli). Otomatik giriş, çıkış.
 - [ ] Testler: login validasyonu (widget), route guard, `ApiError` çözümleme
@@ -333,7 +336,7 @@ Sıra önemlidir: önce API (eksik çıkarsa web'in 2 Ocak akşamına kadar düz
 
 - [ ] `docs/test-plan.md`: modül dokümanlarındaki test senaryoları, emülatörde çalıştırma sonuçları (geçti/kaldı)
 - [ ] `prompts/P15_testing.md`: eksik testleri tamamlayan prompt ve raporu
-- [ ] Telefon ve tablet emülatöründe responsive kontrol (en az Piyasalar, Varlık detayı, Portföy)
+- [ ] Telefon emülatöründe responsive kontrol (en az Piyasalar, Varlık detayı, Portföy). Tablet düzeni yapılacak mı, burada karar verilir (M40)
 - [ ] `10-traceability.md` eksiksiz: her gereksinim → modül → prompt → kod (mobil + web) → test
 - [ ] Tutarlılık turu: dokümanlar ile kodun gerçek durumu aynı mı (ekran listesi, endpoint'ler, yetkiler)
 - [ ] README: proje özeti, backend reposunun linki, canlı API adresi, çalıştırma, demo kullanıcıları, ekran görüntüleri

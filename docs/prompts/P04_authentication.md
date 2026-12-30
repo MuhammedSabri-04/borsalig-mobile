@@ -136,7 +136,7 @@ Yeni paket yoktur, `pubspec.yaml` ve `android/` değişmez. Zaman aşımları mo
    4. Uçak modunu aç, uygulamayı kapatıp aç. "Tekrar dene" ve "Çıkış yap" görünür. Uçak modunu kapat, "Tekrar dene"ye bas: Ana sayfa açılır.
    5. Çıkış yap, yanlış şifreyle gir: "E-posta veya şifre hatalı", e-posta yerinde, şifre boş. Aynı e-postayla kayıt dene: "Bu e-posta kayıtlı".
    6. Girişliyken web arayüzünde Admin ile bu hesabı pasifleştir. Uygulamayı arkaya alıp öne getir: Login açılır, "Hesabınız pasif" görünür. Hesabı yeniden aktifleştir.
-   7. Klavye açıkken Kayıt formunun butonuna kaydırarak ulaşılır. E-posta alanındaki yazıya uzun basınca menü Türkçedir. Koyu temada ve tablette ekranlar okunur, tablette yan menü vardır.
+   7. Klavye açıkken Kayıt formunun butonuna kaydırarak ulaşılır. E-posta alanındaki yazıya uzun basınca menü Türkçedir. Koyu temada ekranlar okunur.
    8. Demo hesaplarının rolleriyle gir, her birinde doğru rol adı yazar. Şifreler rapora yazılmaz.
    9. Release APK'yı 08 bölüm 6'daki komutla derle, `flutter install --release` ile kur ve giriş yap. `INTERNET` izninin çalıştığı ilk kez burada görülür.
    10. (İsteğe bağlı) Yerel backend açıkken debug uygulama `http://10.0.2.2:8080/api/v1` adresiyle giriş yapar.
@@ -188,3 +188,4 @@ done
 ## Sürüm notları
 
 - v1 (30 Ara 2026): ilk yazım. Oturum, 401/403 ve yönlendirme önce git'e girmeyen geçici bir projede 36 testle denendi. Deneme, `push` ile açılmış sayfanın yetki kalkınca kapanmadığını gösterdi; 3.2'deki "Üstteki sayfa" kararı bundan çıktı.
+- v2 (30 Ara 2026): adım 9.7'den tablet denemesi çıkarıldı (M40). Yan menü yatay telefon için kalır.

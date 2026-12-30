@@ -47,15 +47,15 @@ Tek yapılandırma değeri `API_BASE_URL`'dir. Koda yazılmaz, derlerken `--dart
 | Ayar | Şu an | Olması gereken | Ne zaman |
 |---|---|---|---|
 | Uygulama kimliği | `com.muhammedsabri.borsalig_mobile` | Aynı. Yayınlandıktan sonra değişmez | — |
-| Görünen ad (`android:label`) | `borsalig_mobile` | `BorsaLig` | P03 |
-| `INTERNET` izni | Sadece debug ve profile manifest'inde | `main` manifest'inde de | P03 |
-| Cleartext izni | Hiçbir manifest'te yok | Sadece debug manifest'inde | P03 |
-| Yedekleme (`android:allowBackup`) | Yazılmamış (Android varsayılanı açık) | `false`: şifreli token yedekten dönünce okunamaz (06 bölüm 3) | P03 |
+| Görünen ad (`android:label`) | `BorsaLig` | `BorsaLig` | P03 ✅ |
+| `INTERNET` izni | `main` manifest'inde de var | `main` manifest'inde de | P03 ✅ |
+| Cleartext izni | Sadece debug manifest'inde | Sadece debug manifest'inde | P03 ✅ |
+| Yedekleme (`android:allowBackup`) | `false` | `false`: şifreli token yedekten dönünce okunamaz (06 bölüm 3) | P03 ✅ |
 | Uygulama simgesi | Flutter'ın varsayılanı | BorsaLig simgesi (öneri) | P16 |
 | Sürüm (`pubspec.yaml`) | `1.0.0+1` | Teslimde `1.0.0+1`. Sonraki her APK'da `+` sonrası bir artar | P16 |
 | Release imzası | Debug anahtarı | Bölüm 5 | P16 |
 
-`INTERNET` izni eksik kalırsa debug sürüm çalışır, release APK hiçbir isteği gönderemez. Bu yüzden P03'te düzeltilir ve bölüm 8'de release APK'dan ayrıca okunur.
+`INTERNET` izni eksik kalırsa debug sürüm çalışır, release APK hiçbir isteği gönderemez. Bu yüzden P03'te düzeltildi ve bölüm 8'de release APK'dan ayrıca okunur.
 
 ## 5. İmza
 
@@ -113,15 +113,51 @@ Geri almak için aynı komutta yolun yerine `$null` yazılır. Paketler yeniden 
 | Analiz | `flutter analyze` | ✅ "No issues found!" |
 | Test | `flutter test` | ✅ `PUB_CACHE` ayarlıyken. Ayarsız başlamadan duruyor |
 | Emülatörleri listele | `flutter emulators` | ✅ `Pixel_8` |
-| Emülatörü aç | `flutter emulators --launch Pixel_8` | Denenmedi |
-| Çalıştır, canlı | `flutter run --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1` | Denenmedi |
+| Emülatörü aç | `flutter emulators --launch Pixel_8` | ✅ (30 Ara, P03) |
+| Çalıştır, canlı | `flutter run --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1` | ✅ Android Studio'dan, emülatörde (30 Ara, P03). Telefonda denenmedi |
 | Çalıştır, yerel backend | `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1` | Denenmedi |
 | Debug APK | `flutter build apk --debug --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1` | ✅ İlk derleme 341 sn sürdü, dosya 159 MB |
-| Release APK | `flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1` | ✅ 195 sn sürdü, dosya 42,5 MB. `INTERNET` izni olmadığı için henüz ağa çıkamaz (bölüm 4) |
+| Release APK | `flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1` | ✅ İlk derleme 195 sn, P03'te 85 sn sürdü, dosya 47,0 MB. `INTERNET` izni var, emülatörde açıldı |
 | Bağlı cihaza kur | `flutter install --release` | Denenmedi |
 | Bağlı cihazlar | `flutter devices` | ✅ Komut çalışıyor. Denendiğinde bağlı Android cihaz yoktu |
 
-"Denenmedi" yazanlar P03 ve P04'te denenir ve bu tablo güncellenir (bölüm 10). Tablet emülatörü henüz yoktur, Android Studio'nun Device Manager'ından **[İNSAN]** ekler (ör. Pixel Tablet).
+"Denenmedi" yazanlar P03 ve P04'te denenir ve bu tablo güncellenir (bölüm 10). Tablet emülatörü şimdilik kurulmaz (M40).
+
+### Android Studio'dan çalıştırma
+
+Adres her çalıştırmada verilmelidir (bölüm 3). Android Studio'da bu bir kez ayarlanır.
+
+**Bir kez yapılacaklar**
+
+1. `File > Open` ile `C:\borsalig-mobil` klasörü açılır. Android Studio daha önceden açıksa kapatılıp açılır, yoksa `PUB_CACHE` ayarını görmez.
+2. `lib/main.dart` açılır. Üstünde "Dart support is not enabled…" şeridi varsa `Enable Dart support`'a basılır. Bu yapılmadan cihaz listesi görünmez.
+3. Üstte `main.dart` yazan kutu açılır, `Edit Configurations…` seçilir.
+4. `Additional run args` alanına şu satır yapıştırılır, `OK` denir:
+
+```text
+--dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1
+```
+
+Bu alan boş kalırsa uygulama açılır ama "API adresi verilmedi" yazar.
+
+**Emülatörde**
+
+1. Emülatör kapalıysa `View > Tool Windows > Device Manager`'dan `Pixel 8` ▶ ile açılır.
+2. Cihaz listesinden (`main.dart` kutusunun solunda) `sdk gphone64 x86 64 (mobile)` seçilir. Açık emülatör bu adla görünür. Listedeki `Windows`, `Chrome` ve `Edge` seçilmez: projede `windows/` ve `web/` klasörü yok, hedef Android'dir.
+3. Yeşil ▶ (`Run`) düğmesine basılır.
+
+**Telefonda, kabloyla** (Android 7 veya üstü)
+
+1. Telefonda `Ayarlar > Telefon hakkında > Yapı numarası`na 7 kez dokunulur, geliştirici seçenekleri açılır. Menü adları telefona göre biraz değişir.
+2. `Geliştirici seçenekleri`nde `USB hata ayıklama` açılır. Xiaomi telefonlarda `USB üzerinden yükle` de açılır.
+3. Telefon, veri taşıyan bir kabloyla bağlanır. Telefonda çıkan "USB hata ayıklamaya izin verilsin mi?" sorusuna izin verilir.
+4. Cihaz listesinde telefonun adı görünür, seçilir ve ▶'ye basılır.
+
+Cihaz listesi hiç görünmüyorsa Dart desteği kapalıdır (yukarıdaki 2. adım). Telefon listede yoksa: kablo değiştirilir, telefonda USB bağlantısı "Dosya aktarımı" yapılır, `flutter devices` çalıştırılır. Yine yoksa üreticinin USB sürücüsü kurulur.
+
+**Uygulama açıkken:** kod kaydedilince ⚡ (`Hot Reload`) değişikliği saniyeler içinde gösterir. `pubspec.yaml`, manifest veya `--dart-define` değişirse uygulama durdurulup yeniden ▶ ile başlatılır.
+
+İki cihaz için de kabloyu veya emülatörü değiştirmek yeter, ayar aynıdır. Yerel backend adresi (`10.0.2.2`) sadece emülatörde çalışır, telefonda canlı adres kullanılır.
 
 **APK'nın yeri:** `build/app/outputs/flutter-apk/app-release.apk`. `build/` git'e girmez.
 
@@ -165,7 +201,7 @@ P16'da çalıştırılır, sonuç bitiş raporuna yazılır.
 & "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\aapt.exe" dump permissions build\app\outputs\flutter-apk\app-release.apk
 ```
 
-30 Ara'da denendi: debug APK'da `INTERNET` var, release APK'da **yok**. Bölüm 4'teki eksik böylece doğrulandı, P03'te giderilir. Release APK'nın imzası `CN=Android Debug`'dır (bölüm 5).
+30 Ara'da denendi: debug APK'da `INTERNET` var, release APK'da **yok**. Bölüm 4'teki eksik böylece doğrulandı. P03'te giderildi, release APK'nın izin listesinde artık var. Release APK'nın imzası `CN=Android Debug`'dır (bölüm 5).
 
 ## 9. Sorun giderme
 

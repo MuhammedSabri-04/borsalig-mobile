@@ -154,7 +154,6 @@ Future<dynamic> get(String path, {Map<String, dynamic>? query, Duration timeout,
     2. Uygulama açılır, petrol zeminde "BorsaLig" yazar, konsolda hata yoktur.
     3. Ana ekranda simgenin altında "BorsaLig" yazar.
     4. `flutter run` adres verilmeden çalıştırılınca hata sayfası görünür.
-    5. Android Studio'nun Device Manager'ından bir tablet emülatörü eklenir (ör. Pixel Tablet).
 12. **[AJAN] Doğrulama**: Bölüm 5'teki komutlar çalıştırılır, gerçek çıktı rapora yazılır. 08 bölüm 6'daki "Denendi" sütunu güncellenir.
 
 ## 5. Kabul kriterleri
@@ -174,7 +173,7 @@ Komutu uzun olan kriterlerin komutu tablonun altındadır. Bash aracında, proje
 | K9 | 4 | Aşağıda | `22` |
 | K10 | 7 | Aşağıda | Boş |
 | K11 | 4–10 | Aşağıda | Boş (her test adı gereksinim numarasıyla başlıyor, NFR-MOB-09) |
-| K12 | 11 | [İNSAN] adım 11 | Beş madde de görüldü |
+| K12 | 11 | [İNSAN] adım 11 | Dört madde de görüldü |
 
 ```bash
 U=https://borsalig.onrender.com/api/v1
@@ -212,3 +211,4 @@ find test -name "*_test.dart" -exec cat {} + | tr '\n' ' ' | grep -oE "(test|tes
 ## Sürüm notları
 
 - v1 (30 Ara 2026): ilk yazım. `ApiClient`, depolar ve gösterge önce git'e girmeyen geçici bir projede denendi (`flutter analyze` temiz, testler geçti). Commit'ten önce `flutter_localizations` eklendi (M39); metin menüsünün ve tarih seçicinin Türkçe çıktığı aynı yolla denendi.
+- v2 (30 Ara 2026): tablet emülatörü maddesi çıkarıldı (M40).

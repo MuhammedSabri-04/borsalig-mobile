@@ -22,8 +22,8 @@ Kod prompt'larının ortak girdisi. Bu dosyayı okuyan kişi veya ajan, projenin
 | `flutter_secure_storage` | 11.2.0 |
 | `fl_chart` | 1.3.2 |
 | `flutter_lints` | 6.0.0 |
-| `shared_preferences` | Henüz yok, P03'te eklenir |
-| `flutter_localizations` | Flutter ile gelir, ayrı sürümü yok. P03'te eklenir (M39) |
+| `shared_preferences` | 2.5.6 |
+| `flutter_localizations` | Flutter ile gelir, ayrı sürümü yok (M39) |
 
 Sürümler `pubspec.lock`'tandır, paket güncellenirse bu tablo da güncellenir. Kod üretimi yoktur (M2): `part`, `@riverpod`, `@freezed` yazılmaz. Bir paketin API'si tahmin edilmez, `$env:LOCALAPPDATA\Pub\Cache\hosted\pub.dev\` altındaki kaynağa bakılır.
 
