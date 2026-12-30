@@ -1,5 +1,6 @@
-// P04 – Menü öğesi testleri
+// P04 – Menü öğesi testleri, P06 – gerçek menü
 import 'package:borsalig_mobile/core/constants/permissions.dart';
+import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
 import 'package:borsalig_mobile/providers/permission_providers.dart';
 import 'package:borsalig_mobile/screens/menu/menu_items.dart';
@@ -60,6 +61,19 @@ void main() {
       permissionsProvider.overrideWithValue(viewer.permissions),
     ],
   );
+
+  test('FR-PRT-08 Yatırımcının menüsünde Emirlerim var, İzleyicide yok', () {
+    List<String> labels(User user) => [
+      for (final items in visibleSections(
+        menuItems,
+        user.permissions,
+        developerMode: false,
+      ).values)
+        for (final item in items) item.label,
+    ];
+    expect(labels(investor), ['Emirlerim']);
+    expect(labels(viewer), isEmpty);
+  });
 
   test('FR-MOB-09 öğeler koda göre süzülür, boş bölüm yazılmaz', () {
     expect(visible({Permissions.portfolioRead}), {

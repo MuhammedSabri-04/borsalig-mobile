@@ -94,9 +94,10 @@ class _MenuRow extends StatelessWidget {
       leading: Icon(item.icon),
       title: allowed
           ? label
-          : Align(
-              alignment: Alignment.centerLeft,
-              child: DeveloperBadge(child: label),
+          : Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [label, const DeveloperTag()],
             ),
       trailing: const Icon(Icons.chevron_right, size: 18),
       onTap: () => context.push(item.route),

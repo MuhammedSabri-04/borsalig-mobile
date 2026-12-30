@@ -1,4 +1,5 @@
-// P04 – Üst bant
+// P04 – Üst bant, P05 – başlığın altındaki alan, P06 – bantlar arasında çizgi
+// kalmaz
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -10,6 +11,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.subtitle,
     this.showBack = false,
     this.actions = const [],
+    this.bottom,
   });
 
   static const _height = 74.0;
@@ -19,13 +21,17 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   final bool showBack;
   final List<Widget> actions;
 
+  /// Bandın içinde, başlığın altında duran alan (ör. arama kutusu).
+  final PreferredSizeWidget? bottom;
+
   @override
-  Size get preferredSize => const Size.fromHeight(_height);
+  Size get preferredSize =>
+      Size.fromHeight(_height + (bottom?.preferredSize.height ?? 0));
 
   @override
   Widget build(BuildContext context) {
     final subtitle = this.subtitle;
-    return AppBar(
+    final bar = AppBar(
       toolbarHeight: _height,
       automaticallyImplyLeading: false,
       leading: showBack
@@ -51,6 +57,20 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: actions,
+      bottom: bottom,
+    );
+    // Bant bir piksel aşağı taşar: ekran ölçeği kesirliyse altındaki bantla
+    // arasında ince, açık renkli bir çizgi görünürdü.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.of(context).band,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: bar,
     );
   }
 }

@@ -1,22 +1,24 @@
-// P03 – Boş durum görünümü
+// P03 – Boş durum görünümü, P06 – cümle isteğe bağlı
 import 'package:flutter/material.dart';
 
-/// Listede kayıt yokken gösterilir: başlık, tek cümle, en fazla iki buton.
+/// Listede kayıt yokken gösterilir: başlık, varsa tek cümle, en fazla iki
+/// buton.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
     required this.title,
-    required this.message,
+    this.message,
     this.actions = const [],
   }) : assert(actions.length <= 2, 'En fazla iki buton');
 
   final String title;
-  final String message;
+  final String? message;
   final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final message = this.message;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -27,14 +29,16 @@ class EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineMedium,
             ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge!.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            if (message != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyLarge!.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
+            ],
             if (actions.isNotEmpty) ...[
               const SizedBox(height: 24),
               // Yan yana sığmayan buton alt satıra iner.

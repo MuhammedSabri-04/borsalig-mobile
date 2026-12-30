@@ -1,10 +1,11 @@
-// P04 – Alt menü testleri
-import 'package:borsalig_mobile/core/constants/permissions.dart';
+// P04 – Alt menü testleri, P05 – Piyasalar sekmesi, P06 – Portföy sekmesi
 import 'package:borsalig_mobile/core/router/app_router.dart';
 import 'package:borsalig_mobile/core/router/route_guard.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/screens/dashboard/dashboard_screen.dart';
+import 'package:borsalig_mobile/screens/markets/markets_screen.dart';
 import 'package:borsalig_mobile/screens/menu/menu_screen.dart';
+import 'package:borsalig_mobile/screens/portfolio/portfolio_screen.dart';
 import 'package:borsalig_mobile/widgets/app_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,47 +13,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../support/fake_auth_repository.dart';
+import '../support/fake_backend.dart';
 import '../support/fake_settings_storage.dart';
 import '../support/pump_app.dart';
 import '../support/pump_session.dart';
 import '../support/test_users.dart';
-
-const _portfolio = ShellTab(
-  label: 'Portföy',
-  icon: Icons.pie_chart_outline,
-  anyOf: {Permissions.portfolioRead},
-);
-
-/// Ortasında yetki isteyen bir sekme bulunan çerçeve.
-List<RouteBase> _routesWithPortfolio() {
-  final routes = appRoutes();
-  final shell = routes.removeLast() as StatefulShellRoute;
-  return [
-    ...routes,
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, navigation) => AppShell(
-        shell: navigation,
-        tabs: [shellTabs.first, _portfolio, shellTabs.last],
-      ),
-      branches: [
-        shell.branches.first,
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/portfolio',
-              metadata: const {
-                RouteMeta.anyOf: {Permissions.portfolioRead},
-              },
-              builder: (context, state) =>
-                  const Scaffold(body: Text('Portföy sayfası')),
-            ),
-          ],
-        ),
-        shell.branches.last,
-      ],
-    ),
-  ];
-}
 
 void main() {
   Finder tab(String label) => find.descendant(
@@ -66,22 +31,33 @@ void main() {
   });
 
   testWidgets('FR-MOB-09 sekmeler sayfaları açar', (tester) async {
-    await pumpSession(tester, FakeAuthRepository(), savedToken: 'token-1');
+    await pumpSession(
+      tester,
+      FakeAuthRepository(),
+      savedToken: 'token-1',
+      overrides: FakeBackend().overrides,
+    );
     expect(find.byType(DashboardScreen), findsOneWidget);
+    await tester.tap(tab('Piyasalar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MarketsScreen), findsOneWidget);
+    await tester.tap(tab('Portföy'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PortfolioScreen), findsOneWidget);
     await tester.tap(tab('Menü'));
     await tester.pumpAndSettle();
     expect(find.byType(MenuScreen), findsOneWidget);
     expect(find.text('Elif Demir · Yatırımcı'), findsOneWidget);
   });
 
-  testWidgets('FR-MOB-09 yetkisi olmayan kullanıcı sekmeyi görmez', (
+  testWidgets('FR-PRT-08 yetkisi olmayan kullanıcı Portföy sekmesini görmez', (
     tester,
   ) async {
     await pumpSession(
       tester,
       FakeAuthRepository(user: viewer),
       savedToken: 'token-1',
-      routes: _routesWithPortfolio(),
+      overrides: FakeBackend().overrides,
     );
     expect(tab('Portföy'), findsNothing);
     // Gizli sekme sırayı kaydırır, Menü yine Menü'yü açar.
@@ -97,12 +73,12 @@ void main() {
       tester,
       FakeAuthRepository(user: viewer),
       savedToken: 'token-1',
-      routes: _routesWithPortfolio(),
+      overrides: FakeBackend().overrides,
       settings: FakeSettingsStorage(developerMode: true),
     );
     await tester.tap(tab('Portföy'));
     await tester.pumpAndSettle();
-    expect(find.text('Portföy sayfası'), findsOneWidget);
+    expect(find.byType(PortfolioScreen), findsOneWidget);
   });
 
   testWidgets('FR-MOB-05 açık sekmenin yetkisi kalkınca Ana sayfa açılır', (
@@ -113,11 +89,11 @@ void main() {
       tester,
       repository,
       savedToken: 'token-1',
-      routes: _routesWithPortfolio(),
+      overrides: FakeBackend().overrides,
     );
     await tester.tap(tab('Portföy'));
     await tester.pumpAndSettle();
-    expect(find.text('Portföy sayfası'), findsOneWidget);
+    expect(find.byType(PortfolioScreen), findsOneWidget);
 
     repository.user = viewer;
     await refreshPermissions(tester, container);
@@ -204,7 +180,8 @@ void main() {
     await tester.tap(tab('Menü'));
     await tester.pumpAndSettle();
     final rect = tester.getRect(line);
-    expect((rect.left, rect.width, rect.height), (195, 195, 3));
+    // Dört sekmenin sonuncusu: 390 dp genişliğin son dörtte biri.
+    expect((rect.left, rect.width, rect.height), (292.5, 97.5, 3));
     expect(
       GoRouter.of(tester.element(find.byType(MenuScreen))).state.uri.path,
       Routes.menu,

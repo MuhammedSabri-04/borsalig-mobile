@@ -1,4 +1,4 @@
-// P04 – Alt menülü çerçeve
+// P04 – Alt menülü çerçeve, P05 – Piyasalar sekmesi, P06 – Portföy sekmesi
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/providers/permission_providers.dart';
 import 'package:borsalig_mobile/providers/settings_providers.dart';
@@ -24,6 +24,12 @@ class ShellTab {
 /// yazılmamış sekme eklenmez.
 const shellTabs = [
   ShellTab(label: 'Ana sayfa', icon: Icons.home_outlined),
+  ShellTab(label: 'Piyasalar', icon: Icons.show_chart),
+  ShellTab(
+    label: 'Portföy',
+    icon: Icons.work_outline,
+    anyOf: {Permissions.portfolioRead},
+  ),
   ShellTab(label: 'Menü', icon: Icons.menu),
 ];
 

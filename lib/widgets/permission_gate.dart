@@ -1,4 +1,5 @@
-// P03 – Yetkiye göre gösterme, P04 – etiket Menü'de de kullanılır
+// P03 – Yetkiye göre gösterme, P04 – etiket Menü'de de kullanılır,
+// P06 – etiket öğenin dışına taşmaz
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/providers/permission_providers.dart';
 import 'package:borsalig_mobile/providers/settings_providers.dart';
@@ -34,13 +35,40 @@ class DeveloperBadge extends StatelessWidget {
   final Widget child;
 
   @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      child,
+      // Sağ kenara dayalıdır: ekranın kenarındaki öğede de kesilmez.
+      const PositionedDirectional(
+        top: 0,
+        end: 4,
+        child: IgnorePointer(child: DeveloperTag()),
+      ),
+    ],
+  );
+}
+
+/// "geliştirici" etiketi.
+class DeveloperTag extends StatelessWidget {
+  const DeveloperTag({super.key});
+
+  @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    return Badge(
-      label: const Text('geliştirici'),
-      backgroundColor: colors.accent,
-      textColor: colors.onAccent,
-      child: child,
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: colors.accent,
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Text(
+          'geliştirici',
+          style: Theme.of(context).textTheme.labelSmall!
+              .copyWith(color: colors.onAccent),
+        ),
+      ),
     );
   }
 }

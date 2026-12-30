@@ -1,8 +1,11 @@
-// P03 – Yönlendirme, P04 – sayfa koruması ve sekmeler
+// P03 – Yönlendirme, P04 – sayfa koruması ve sekmeler, P05 – piyasalar,
+// P06 – emir ve portföy
 import 'dart:async';
 
+import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/router/route_guard.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
+import 'package:borsalig_mobile/models/order.dart';
 import 'package:borsalig_mobile/providers/app_providers.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
 import 'package:borsalig_mobile/providers/settings_providers.dart';
@@ -10,7 +13,13 @@ import 'package:borsalig_mobile/screens/auth/login_screen.dart';
 import 'package:borsalig_mobile/screens/auth/register_screen.dart';
 import 'package:borsalig_mobile/screens/auth/splash_screen.dart';
 import 'package:borsalig_mobile/screens/dashboard/dashboard_screen.dart';
+import 'package:borsalig_mobile/screens/markets/instrument_detail_screen.dart';
+import 'package:borsalig_mobile/screens/markets/markets_screen.dart';
 import 'package:borsalig_mobile/screens/menu/menu_screen.dart';
+import 'package:borsalig_mobile/screens/portfolio/portfolio_screen.dart';
+import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
+import 'package:borsalig_mobile/screens/trading/order_screen.dart';
+import 'package:borsalig_mobile/screens/trading/orders_screen.dart';
 import 'package:borsalig_mobile/widgets/app_shell.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +42,45 @@ List<RouteBase> appRoutes() => [
     path: Routes.register,
     builder: (context, state) => const RegisterScreen(),
   ),
+  // Alt menüsüz sayfa: çerçevenin dışında durur, sekmenin üstüne açılır.
+  GoRoute(
+    path: Routes.instrumentPattern,
+    builder: (context, state) => InstrumentDetailScreen(
+      // Sayı olmayan yolda backend 404 döner, ekran "Kayıt bulunamadı" der.
+      id: int.tryParse(state.pathParameters['id']!) ?? 0,
+    ),
+  ),
+  GoRoute(
+    path: Routes.orderPattern,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.orderCreate},
+    },
+    builder: (context, state) => OrderScreen(
+      instrumentId: int.tryParse(state.pathParameters['id']!) ?? 0,
+      side:
+          OrderSide.fromCode(state.uri.queryParameters['side']) ??
+          OrderSide.buy,
+    ),
+  ),
+  GoRoute(
+    path: Routes.orderResult,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.orderCreate},
+    },
+    // `extra`: önceki ekranın verdiği nesne. Adres elle açılırsa boştur.
+    redirect: (context, state) =>
+        state.extra is OrderOutcome ? null : Routes.orders,
+    builder: (context, state) =>
+        OrderResultScreen(outcome: state.extra! as OrderOutcome),
+  ),
+  GoRoute(
+    path: Routes.orders,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.portfolioRead},
+    },
+    builder: (context, state) =>
+        OrdersScreen(showTrades: state.uri.queryParameters['tab'] == 'trades'),
+  ),
   // Her dal bir sekmedir ve kendi sayfa geçmişini tutar. Sıra ve sayı
   // `shellTabs` ile aynı olmalıdır.
   StatefulShellRoute.indexedStack(
@@ -43,6 +91,25 @@ List<RouteBase> appRoutes() => [
           GoRoute(
             path: Routes.dashboard,
             builder: (context, state) => const DashboardScreen(),
+          ),
+        ],
+      ),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: Routes.markets,
+            builder: (context, state) => const MarketsScreen(),
+          ),
+        ],
+      ),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: Routes.portfolio,
+            metadata: const {
+              RouteMeta.anyOf: {Permissions.portfolioRead},
+            },
+            builder: (context, state) => const PortfolioScreen(),
           ),
         ],
       ),

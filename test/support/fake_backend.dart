@@ -1,0 +1,39 @@
+// P06 – Testler için bütün veri repository'lerinin sahtesi
+import 'package:borsalig_mobile/providers/instrument_providers.dart';
+import 'package:borsalig_mobile/providers/market_providers.dart';
+import 'package:borsalig_mobile/providers/order_providers.dart';
+import 'package:borsalig_mobile/providers/portfolio_providers.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+
+import 'fake_instrument_repository.dart';
+import 'fake_market_repository.dart';
+import 'fake_order_repository.dart';
+import 'fake_portfolio_repository.dart';
+import 'test_market_data.dart';
+
+/// Birden çok modülün verisini isteyen ekranlar için. Test, istediği
+/// repository'nin alanlarını değiştirir.
+class FakeBackend {
+  final instruments = FakeInstrumentRepository(prices: pricePoints(60));
+  final markets = FakeMarketRepository();
+  final orders = FakeOrderRepository();
+  final portfolios = FakePortfolioRepository();
+
+  /// BIST'i açar veya kapatır, diğer piyasalar kalır.
+  void setBistOpen(bool isOpen) => markets.markets = [
+    for (final item in markets.markets)
+      item.code == 'BIST'
+          ? market('BIST', name: item.name, isOpen: isOpen)
+          : item,
+  ];
+
+  List<Override> get overrides => overridesWith();
+
+  /// [orders] verilirse sahte emir repository'sinin yerine o kullanılır.
+  List<Override> overridesWith({Override? orders}) => [
+    instrumentRepositoryProvider.overrideWithValue(instruments),
+    marketRepositoryProvider.overrideWithValue(markets),
+    portfolioRepositoryProvider.overrideWithValue(portfolios),
+    orders ?? orderRepositoryProvider.overrideWithValue(this.orders),
+  ];
+}

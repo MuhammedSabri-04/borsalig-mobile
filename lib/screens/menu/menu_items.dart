@@ -1,6 +1,7 @@
-// P04 – Menü öğeleri
+// P04 – Menü öğeleri, P06 – Emirlerim
 import 'package:borsalig_mobile/core/constants/permissions.dart';
-import 'package:flutter/widgets.dart';
+import 'package:borsalig_mobile/core/router/routes.dart';
+import 'package:flutter/material.dart';
 
 enum MenuSection {
   operations('İşlemler'),
@@ -31,7 +32,15 @@ class MenuItem {
 }
 
 /// Menü'nün öğeleri (06 bölüm 6). Her öğe kendi ekranıyla birlikte eklenir.
-const menuItems = <MenuItem>[];
+const menuItems = [
+  MenuItem(
+    section: MenuSection.operations,
+    label: 'Emirlerim',
+    icon: Icons.receipt_long_outlined,
+    route: Routes.orders,
+    anyOf: {Permissions.portfolioRead},
+  ),
+];
 
 /// Kullanıcının göreceği bölümler ve öğeleri. Öğesi kalmayan bölüm dönmez.
 Map<MenuSection, List<MenuItem>> visibleSections(

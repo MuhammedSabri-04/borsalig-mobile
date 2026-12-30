@@ -1,10 +1,11 @@
-// P04 – Testlerde uygulamayı oturumuyla açma yardımcısı
+// P04 – Testlerde uygulamayı oturumuyla açma yardımcısı, P05 – overrides
 import 'package:borsalig_mobile/app.dart';
 import 'package:borsalig_mobile/core/router/app_router.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
 import 'package:borsalig_mobile/providers/core_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +17,7 @@ import 'pump_app.dart';
 /// Bütün uygulamayı (router, menü, mesajlar) sahte [repository] ile açar.
 /// [savedToken] verilirse cihazda önceki oturumun token'ı varmış gibi başlar,
 /// [routes] verilirse uygulamanın sayfaları yerine onlar kullanılır.
+/// Diğer sahte repository'ler [overrides] ile verilir.
 Future<ProviderContainer> pumpSession(
   WidgetTester tester,
   FakeAuthRepository repository, {
@@ -25,6 +27,7 @@ Future<ProviderContainer> pumpSession(
   Size size = normalPhone,
   double textScale = 1,
   bool animations = false,
+  List<Override> overrides = const [],
 }) async {
   FlutterSecureStorage.setMockInitialValues({'auth_token': ?savedToken});
   setDevice(tester, size: size, textScale: textScale, animations: animations);
@@ -42,6 +45,7 @@ Future<ProviderContainer> pumpSession(
           routerProvider.overrideWith(
             (ref) => createRouter(ref, routes: routes),
           ),
+        ...overrides,
       ],
       child: const BorsaLigApp(),
     ),
