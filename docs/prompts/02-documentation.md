@@ -756,4 +756,4 @@ grep -cE "^### [0-9]+\. " docs/04-database-design.md                            
 | 30 Ara | P-2.15 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | P03 v2 ve P04 v2: tablet denemesi çıkarıldı | Karar: kullanıcı, 30 Ara (M40) | `5caf059` |
 | 30 Ara | P-2.13 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 08 §6: Android Studio'dan emülatör ve kablolu telefonla çalıştırma; §4 ve komut tablosu P03'ten sonraki hâle göre | Kullanıcı isteği. Alan adları kurulu Flutter eklentisinden okundu, telefonla denenmedi | `5caf059` |
 | 30 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: M40, Faz 3 kutuları. README 3.5 denetim 1: desen `AppColors.` ile de eşleşiyordu, düzeltildi | Hata P03 çalıştırılırken görüldü | `5caf059` |
-| 30 Ara | P-2.15 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | P04 v3 ve `modules/user-management.md`: 800×1280 tablet ölçüsü çıkarıldı | M40'tan kalan yer, P04'e başlamadan görüldü | |
+| 30 Ara | P-2.15 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | P04 v3 ve `modules/user-management.md`: 800×1280 tablet ölçüsü çıkarıldı | M40'tan kalan yer, P04'e başlamadan görüldü | `bf8d54f` |

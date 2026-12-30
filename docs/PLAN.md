@@ -8,7 +8,7 @@ tags: [borsalig, mobil, pdd, plan]
 > Ödev metni: `Mobil.txt` · Kod ve çalışma kuralları: [[AGENTS]] · Projenin bütün kararları: [BorsaLig.md (web reposu)](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md) · Web planı: [web PLAN.md](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/docs/PLAN.md)
 > Bu plan sadece **borsalig-mobile** (Flutter uygulaması + PDD dokümantasyonu). Backend ve web arayüzü `borsalig-web` reposunda.
 
-**Şu an:** Faz 2 (G2, 30 Ara). Faz 1'de (G1, 21 Ara) 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34). 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Web tarafı 28 Ara'da bitti (web Faz 10), 30 Ara'da mobile geçildi ve prompt şablonu genişletildi (M37). Aynı gün Faz 2'de 05, 07, 08 ve 09 yazıldı (P-2.11–P-2.14), API'de eksik çıkmadı; Faz 3'ün dokümanları da yazıldı (P-2.15). P03'ün kodu da aynı gün yazıldı; uygulama emülatörde açıldı, kablolu telefon denemesi kaldı. Sıradaki: P04'ün kodu. Faz 2'den tek kalan, dört rolle canlı giriş (**[İNSAN]**, kodu engellemez)
+**Şu an:** Faz 4 başlıyor (30 Ara). Faz 1'de (G1, 21 Ara) 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34). 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Web tarafı 28 Ara'da bitti (web Faz 10), 30 Ara'da mobile geçildi ve prompt şablonu genişletildi (M37). Aynı gün Faz 2'de 05, 07, 08 ve 09 yazıldı (P-2.11–P-2.14), API'de eksik çıkmadı; Faz 3'ün dokümanları da yazıldı (P-2.15). P03'ün kodu da aynı gün yazıldı; uygulama emülatörde açıldı, kablolu telefon denemesi kaldı. P04'ün kodu da yazıldı (giriş, kayıt, otomatik giriş, çıkış, sayfa koruması, alt menü). Kullanıcı canlı sunucuda kayıt, giriş, oturumun sürmesi ve çıkışı emülatörde doğruladı, Faz 3 bitti (30 Ara). Sıradaki: Faz 4, önce dokümanlar. Kalan **[İNSAN]** denemeleri kodu engellemez: P04 9.2 ve 9.6–9.9 (Faz 2'den kalan dört rolle giriş 9.8'dir), P03 11.4 ve kablolu telefon
 
 **İşaretler:** `- [ ]` yapılacak · `- [x]` bitti · #birlikte = birlikte, adım adım yapılır · 🔗 = web projesini etkiler
 
@@ -272,10 +272,11 @@ Sıra önemlidir: önce API (eksik çıkarsa web'in 2 Ocak akşamına kadar düz
 - [x] `widgets/`: `LoadingView`, `ErrorView` (Tekrar dene), `EmptyState`, `PermissionGate`
 - [x] Yazı tipleri (P03 adım 3): Sofia Sans ve Sofia Sans Extra Condensed, `assets/fonts/`
 - [ ] **[İNSAN]** P03 emülatör denemesi (P03 adım 11, Android Studio anlatımı 08 bölüm 6). Emülatörde açıldı (30 Ara); adressiz çalıştırma ve kablolu telefon kaldı
-- [ ] `core/router/`: go_router, girişsiz kullanıcıyı login'e yönlendirme, yetki koduna göre route koruması ve alt menü (M6)
-- [ ] Ekranlar: Login, Register, Dashboard (basit hâli). Otomatik giriş, çıkış.
-- [ ] Testler: login validasyonu (widget), route guard, `ApiError` çözümleme
-- [ ] Bitiş raporları, 10'a satırlar
+- [x] `core/router/`: go_router, girişsiz kullanıcıyı login'e yönlendirme, yetki koduna göre route koruması ve alt menü (M6)
+- [x] Ekranlar: Login, Register, Dashboard (basit hâli), Menü. Otomatik giriş, çıkış (P04, 30 Ara)
+- [ ] **[İNSAN]** P04 emülatör denemesi, canlı sunucuyla (P04 adım 9). Kayıt, giriş, kapatıp açma, çıkış ve hata mesajları görüldü (30 Ara); pasifleştirme, klavye ve koyu tema, dört rol, release APK kaldı
+- [x] Testler: login validasyonu (widget), route guard, `ApiError` çözümleme
+- [x] Bitiş raporları (P03, P04), 10'a satırlar
 
 **Bitti sayılır:** emülatörde canlı backend'e kayıt ve giriş oluyor, uygulama kapanıp açılınca oturum sürüyor, çıkışta token siliniyor, süresi dolmuş token login'e atıyor. `flutter analyze` temiz, testler yeşil.
 
