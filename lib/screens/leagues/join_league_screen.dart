@@ -1,4 +1,4 @@
-// P07 – Koduyla katıl ekranı
+// P07 – Koduyla katıl ekranı, P09 – zil yok
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/core/utils/validators.dart';
@@ -72,7 +72,11 @@ class _JoinLeagueScreenState extends ConsumerState<JoinLeagueScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: const AppTopBar(title: 'Koduyla katıl', showBack: true),
+    appBar: const AppTopBar(
+      title: 'Koduyla katıl',
+      showBack: true,
+      showBell: false,
+    ),
     body: SafeArea(
       top: false,
       child: SingleChildScrollView(

@@ -1,5 +1,6 @@
 // P03 – Sayfa yolları, P04 – giriş, kayıt, ana sayfa ve menü, P05 – piyasalar,
-// P06 – emir ve portföy, P07 – ligler, P08 – izleme listeleri ve alarmlar
+// P06 – emir ve portföy, P07 – ligler, P08 – izleme listeleri ve alarmlar,
+// P09 – bildirimler
 import 'package:borsalig_mobile/models/order.dart';
 
 /// Yol metinleri sadece burada durur, ekranlar sabitleri kullanır.
@@ -42,6 +43,8 @@ abstract final class Routes {
   static const addToWatchlistPattern = '/instruments/:id/watchlist';
   static String addToWatchlist(int instrumentId) =>
       '/instruments/$instrumentId/watchlist';
+
+  static const notifications = '/notifications';
 
   static const alerts = '/alerts';
   static const newAlertPattern = '/instruments/:id/alert';

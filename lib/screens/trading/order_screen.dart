@@ -1,4 +1,4 @@
-// P06 – Emir ver ekranı
+// P06 – Emir ver ekranı, P09 – zil yok
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
@@ -70,6 +70,7 @@ class OrderScreen extends ConsumerWidget {
           null => 'Emir ver',
         },
         showBack: true,
+        showBell: false,
       ),
       body: failed != null
           ? ErrorView(

@@ -1,4 +1,4 @@
-// P08 – Alarm kur ekranı
+// P08 – Alarm kur ekranı, P09 – zil yok
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
 import 'package:borsalig_mobile/core/utils/decimal_input.dart';
 import 'package:borsalig_mobile/core/utils/validators.dart';
@@ -34,7 +34,11 @@ class AlertFormScreen extends ConsumerWidget {
     // Sadece not içindir: okunamazsa form yine açılır.
     final markets = ref.watch(marketsProvider).value ?? const [];
     return Scaffold(
-      appBar: const AppTopBar(title: 'Alarm kur', showBack: true),
+      appBar: const AppTopBar(
+        title: 'Alarm kur',
+        showBack: true,
+        showBell: false,
+      ),
       body: instrument.when(
         // Fiyat yenilenirken veya yenileme hata alınca form ekranda kalır.
         skipLoadingOnReload: true,

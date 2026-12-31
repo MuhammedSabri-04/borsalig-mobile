@@ -1,6 +1,7 @@
 // P04 – Üst bant, P05 – başlığın altındaki alan, P06 – bantlar arasında çizgi
-// kalmaz
+// kalmaz, P09 – zil
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
+import 'package:borsalig_mobile/widgets/notification_bell.dart';
 import 'package:flutter/material.dart';
 
 /// Girişli bütün ekranların üst bandı.
@@ -11,6 +12,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.subtitle,
     this.showBack = false,
     this.actions = const [],
+    this.showBell = true,
     this.bottom,
   });
 
@@ -20,6 +22,9 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   final String? subtitle;
   final bool showBack;
   final List<Widget> actions;
+
+  /// Form sayfalarında ve girişsiz ekranda zil yoktur.
+  final bool showBell;
 
   /// Bandın içinde, başlığın altında duran alan (ör. arama kutusu).
   final PreferredSizeWidget? bottom;
@@ -56,7 +61,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
             ),
         ],
       ),
-      actions: actions,
+      actions: [...actions, if (showBell) const NotificationBell()],
       bottom: bottom,
     );
     // Bant bir piksel aşağı taşar: ekran ölçeği kesirliyse altındaki bantla

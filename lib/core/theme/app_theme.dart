@@ -1,4 +1,4 @@
-// P03 – Tema
+// P03 – Tema, P09 – bildirim rozeti
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -73,6 +73,12 @@ abstract final class AppTheme {
         actionsIconTheme: IconThemeData(color: colors.onBand, size: 26),
         // Bant koyu olduğu için durum çubuğunun simgeleri açık renktir.
         systemOverlayStyle: SystemUiOverlayStyle.light,
+      ),
+      badgeTheme: BadgeThemeData(
+        backgroundColor: colors.accent,
+        textColor: colors.onAccent,
+        textStyle: _text(12, FontWeight.w700),
+        largeSize: 18,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(

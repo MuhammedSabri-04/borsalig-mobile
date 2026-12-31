@@ -1,4 +1,4 @@
-// P06 – Portföy ekranı, P08 – alarm kısayolu
+// P06 – Portföy ekranı, P08 – alarm kısayolu, P09 – zil
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/core/utils/formatters.dart';
@@ -12,6 +12,7 @@ import 'package:borsalig_mobile/widgets/error_view.dart';
 import 'package:borsalig_mobile/widgets/info_box.dart';
 import 'package:borsalig_mobile/widgets/link_row.dart';
 import 'package:borsalig_mobile/widgets/loading_view.dart';
+import 'package:borsalig_mobile/widgets/notification_bell.dart';
 import 'package:borsalig_mobile/widgets/portfolio_picker.dart';
 import 'package:borsalig_mobile/widgets/refresh_bar.dart';
 import 'package:borsalig_mobile/widgets/top_bar_shortcuts.dart';
@@ -217,6 +218,7 @@ class _Band extends StatelessWidget {
                     ),
                   ),
                   const AlertsShortcut(),
+                  const NotificationBell(),
                 ],
               ),
             ),

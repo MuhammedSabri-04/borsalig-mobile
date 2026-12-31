@@ -1,12 +1,14 @@
-// P03 – Testlerde widget açma yardımcısı
+// P03 – Testlerde widget açma yardımcısı, P09 – bildirimler
 import 'package:borsalig_mobile/core/theme/app_theme.dart';
 import 'package:borsalig_mobile/providers/core_providers.dart';
+import 'package:borsalig_mobile/providers/notification_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fake_notification_repository.dart';
 import 'fake_settings_storage.dart';
 
 const smallPhone = Size(360, 640);
@@ -43,6 +45,7 @@ Future<void> pumpApp(
   bool animations = false,
   bool dark = false,
   FakeSettingsStorage? settings,
+  FakeNotificationRepository? notifications,
   List<Override> overrides = const [],
 }) {
   setDevice(tester, size: size, textScale: textScale, animations: animations);
@@ -52,6 +55,10 @@ Future<void> pumpApp(
       overrides: [
         settingsStorageProvider.overrideWithValue(
           settings ?? FakeSettingsStorage(),
+        ),
+        // Girişli her ekranda zil vardır, sayıyı ister.
+        notificationRepositoryProvider.overrideWithValue(
+          notifications ?? FakeNotificationRepository(),
         ),
         ...overrides,
       ],

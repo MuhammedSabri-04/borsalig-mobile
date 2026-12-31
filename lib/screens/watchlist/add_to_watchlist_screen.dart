@@ -1,4 +1,4 @@
-// P08 – Takip listesine ekle ekranı
+// P08 – Takip listesine ekle ekranı, P09 – zil yok
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
 import 'package:borsalig_mobile/models/instrument.dart';
 import 'package:borsalig_mobile/models/watchlist.dart';
@@ -83,7 +83,11 @@ class _AddToWatchlistScreenState extends ConsumerState<AddToWatchlistScreen> {
         .where((value) => !value.hasValue && value.hasError && !value.isLoading)
         .firstOrNull;
     return Scaffold(
-      appBar: const AppTopBar(title: 'Takip listesine ekle', showBack: true),
+      appBar: const AppTopBar(
+        title: 'Takip listesine ekle',
+        showBack: true,
+        showBell: false,
+      ),
       body: failed != null
           ? ErrorView(
               error: failed.error!,

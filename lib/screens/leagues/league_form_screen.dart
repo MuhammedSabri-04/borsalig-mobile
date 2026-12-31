@@ -1,4 +1,4 @@
-// P07 – Lig oluştur / düzenle ekranı
+// P07 – Lig oluştur / düzenle ekranı, P09 – zil yok
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/core/utils/decimal_input.dart';
@@ -49,6 +49,7 @@ class LeagueFormScreen extends ConsumerWidget {
       appBar: AppTopBar(
         title: leagueId == null ? 'Lig oluştur' : 'Ligi düzenle',
         showBack: true,
+        showBell: false,
       ),
       body: failed != null
           ? ErrorView(

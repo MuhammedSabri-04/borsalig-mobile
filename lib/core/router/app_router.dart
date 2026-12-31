@@ -1,5 +1,6 @@
 // P03 – Yönlendirme, P04 – sayfa koruması ve sekmeler, P05 – piyasalar,
-// P06 – emir ve portföy, P07 – ligler, P08 – izleme listeleri ve alarmlar
+// P06 – emir ve portföy, P07 – ligler, P08 – izleme listeleri ve alarmlar,
+// P09 – bildirimler
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
@@ -22,6 +23,7 @@ import 'package:borsalig_mobile/screens/leagues/leagues_screen.dart';
 import 'package:borsalig_mobile/screens/markets/instrument_detail_screen.dart';
 import 'package:borsalig_mobile/screens/markets/markets_screen.dart';
 import 'package:borsalig_mobile/screens/menu/menu_screen.dart';
+import 'package:borsalig_mobile/screens/notifications/notifications_screen.dart';
 import 'package:borsalig_mobile/screens/portfolio/portfolio_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_screen.dart';
@@ -145,6 +147,11 @@ List<RouteBase> appRoutes() => [
     builder: (context, state) => AlertFormScreen(
       instrumentId: int.tryParse(state.pathParameters['id']!) ?? 0,
     ),
+  ),
+  // Yetki kodu yoktur, giriş yapmış herkes açar.
+  GoRoute(
+    path: Routes.notifications,
+    builder: (context, state) => const NotificationsScreen(),
   ),
   // Her dal bir sekmedir ve kendi sayfa geçmişini tutar. Sıra ve sayı
   // `shellTabs` ile aynı olmalıdır.

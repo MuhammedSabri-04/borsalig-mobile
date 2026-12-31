@@ -1,6 +1,6 @@
 // P04 – Ekranların ölçü ve kontrast testleri, P05 – Piyasalar ve varlık detayı,
 // P06 – emir ve portföy ekranları, P07 – lig ekranları, P08 – izleme listeleri
-// ve alarmlar
+// ve alarmlar, P09 – bildirimler ve rozet
 import 'dart:async';
 import 'dart:math';
 
@@ -15,6 +15,7 @@ import 'package:borsalig_mobile/models/price_point.dart';
 import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/models/watchlist.dart';
 import 'package:borsalig_mobile/screens/markets/market_filter.dart';
+import 'package:borsalig_mobile/screens/notifications/notification_row.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/widgets/app_tabs.dart';
 import 'package:borsalig_mobile/widgets/rank_row.dart';
@@ -27,6 +28,7 @@ import 'package:go_router/go_router.dart';
 import '../support/fake_alert_repository.dart';
 import '../support/fake_auth_repository.dart';
 import '../support/fake_backend.dart';
+import '../support/fake_notification_repository.dart';
 import '../support/fake_settings_storage.dart';
 import '../support/fake_watchlist_repository.dart';
 import '../support/pump_app.dart';
@@ -46,6 +48,7 @@ class _Case {
     required this.steps,
     required this.text,
     this.overrides = _marketOverrides,
+    this.notifications,
   });
 
   final FakeAuthRepository Function() repository;
@@ -55,6 +58,9 @@ class _Case {
   /// Ekranın açıldığını gösteren metin.
   final String text;
   final List<Override> Function() overrides;
+
+  /// Verilmezse bildirim ve rozet yoktur.
+  final FakeNotificationRepository Function()? notifications;
 }
 
 /// Piyasa ekranlarının verisi. [error] varlıkları, [marketError] süzgeci,
@@ -240,6 +246,28 @@ List<Override> _watchlistOverrides({ApiException? writeError}) {
   return backend.overrides;
 }
 
+/// Dört tür ve bilinmeyen tür, en uzun başlık ve metin, üç haneli sayı.
+FakeNotificationRepository _manyNotifications() => FakeNotificationRepository(
+  notifications: [
+    for (final (index, type) in [
+      'PRICE_ALERT',
+      'ORDER_FILLED',
+      'ORDER_REJECTED',
+      'LEAGUE_FINISHED',
+      'SEASON_STARTED',
+    ].indexed)
+      notification(
+        index + 1,
+        type: type,
+        title: 'Uzun başlıklı bildirim ${'W' * 20} ' * 2,
+        body: 'Uzun metinli bildirim ${'W' * 20} ' * 5,
+        isRead: index.isOdd,
+        createdAt: DateTime(2026, 12, 24 - index),
+      ),
+  ],
+)..unreadCount = 12345;
+
+const _notifications = 'Bildirimler, uzun metin';
 const _nameDialog = 'Liste adı penceresi';
 const _alertForm = 'Alarm kur';
 
@@ -612,6 +640,41 @@ final _cases = <String, _Case>{
       writeError: ApiException(status: 422, message: _error.message),
     ),
   ),
+  _notifications: _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _open(Routes.notifications),
+    text: 'Tümünü okundu yap',
+    notifications: _manyNotifications,
+  ),
+  'Bildirimler, boş': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _open(Routes.notifications),
+    text: 'Bildirimin yok',
+  ),
+  // En dolu üst bant: iki kısayol, zil ve en geniş rozet.
+  'Piyasalar, 99+ rozet': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _openMarkets,
+    text: '99+',
+    notifications: _manyNotifications,
+  ),
+  'Portföy, 99+ rozet': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _openPortfolio,
+    text: '99+',
+    notifications: _manyNotifications,
+  ),
+  'Menü, 99+ rozet': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _openMenu,
+    text: '99+',
+    notifications: _manyNotifications,
+  ),
 };
 
 /// Yazıların kontrastını hazır denetimle ölçer. Sekmelerin ve menü öğesinin
@@ -666,6 +729,7 @@ void main() {
       size: size,
       textScale: textScale,
       settings: FakeSettingsStorage(themeMode: dark ? 'dark' : 'light'),
+      notifications: screen.notifications?.call(),
       overrides: screen.overrides(),
     );
     await screen.steps?.call(tester);
@@ -787,6 +851,35 @@ void main() {
             reason: '$rank. satır, $content, koyu: $dark',
           );
         }
+      }
+    }
+  });
+
+  testWidgets('NFR-MOB-11 rozetin ve bildirim satırının yazıları ve simgeleri '
+      'iki temada okunur', (tester) async {
+    // Satır tek cümle okunduğu ve rozeti `tooltip` söylediği için hazır denetim
+    // bu yazıları görmez.
+    for (final dark in [false, true]) {
+      await open(tester, _cases[_notifications]!, dark: dark);
+      final context = tester.element(find.byType(NotificationRow).first);
+      final colors = AppColors.of(context);
+      final surface = Theme.of(context).colorScheme.surface;
+      expect(
+        _contrast(colors.onAccent, colors.accent),
+        greaterThanOrEqualTo(4.5),
+      );
+      final row = find.byType(NotificationRow);
+      final texts = tester.widgetList<RichText>(
+        find.descendant(of: row, matching: find.byType(RichText)),
+      );
+      expect(texts, isNotEmpty);
+      for (final text in texts) {
+        // Simge de yazı olarak çizilir, onun da rengi ölçülür.
+        expect(
+          _contrast(text.text.style!.color!, surface),
+          greaterThanOrEqualTo(4.5),
+          reason: '${text.text.toPlainText()}, koyu: $dark',
+        );
       }
     }
   });

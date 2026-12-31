@@ -1,8 +1,10 @@
-// P04 – Testlerde uygulamayı oturumuyla açma yardımcısı, P05 – overrides
+// P04 – Testlerde uygulamayı oturumuyla açma yardımcısı, P05 – overrides,
+// P09 – bildirimler
 import 'package:borsalig_mobile/app.dart';
 import 'package:borsalig_mobile/core/router/app_router.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
 import 'package:borsalig_mobile/providers/core_providers.dart';
+import 'package:borsalig_mobile/providers/notification_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -11,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_notification_repository.dart';
 import 'fake_settings_storage.dart';
 import 'pump_app.dart';
 
@@ -24,6 +27,7 @@ Future<ProviderContainer> pumpSession(
   String? savedToken,
   List<RouteBase>? routes,
   FakeSettingsStorage? settings,
+  FakeNotificationRepository? notifications,
   Size size = normalPhone,
   double textScale = 1,
   bool animations = false,
@@ -45,6 +49,10 @@ Future<ProviderContainer> pumpSession(
           routerProvider.overrideWith(
             (ref) => createRouter(ref, routes: routes),
           ),
+        // Girişli her ekranda zil vardır, sayıyı ister.
+        notificationRepositoryProvider.overrideWithValue(
+          notifications ?? FakeNotificationRepository(),
+        ),
         ...overrides,
       ],
       child: const BorsaLigApp(),

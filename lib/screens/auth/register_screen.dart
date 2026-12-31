@@ -1,4 +1,4 @@
-// P04 – Kayıt ekranı
+// P04 – Kayıt ekranı, P09 – zil yok
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
 import 'package:borsalig_mobile/core/utils/validators.dart';
 import 'package:borsalig_mobile/models/register_request.dart';
@@ -140,7 +140,11 @@ class _RegisterPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: const AppTopBar(title: 'Kayıt ol', showBack: true),
+      appBar: const AppTopBar(
+        title: 'Kayıt ol',
+        showBack: true,
+        showBell: false,
+      ),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
