@@ -69,7 +69,7 @@ Menü → İşlemler → "Takip ettiklerim" ve Piyasalar'ın üst bandındaki k�
 | Liste sekmeleri | Her liste bir sekme, oluşturulma sırasıyla. Sığmazsa yana kayar |
 | Liste satırı | "4 varlık" ve "Listeyi düzenle" menüsü: "Yeniden adlandır", "Sil" |
 | Varlık satırı | Sembol, ad, güncel fiyat; `active` false ise "Pasif" rozeti. Dokununca 5 Varlık detayı |
-| Listeden çıkarma | Satırı sola kaydırınca veya "⋮" menüsünde "Listeden çıkar". Onay sorulmaz |
+| Listeden çıkarma | Satırı sola kaydırınca veya "⋮" menüsünde "Listeden çıkar". Onay sorulmaz. Kaydırınca altta kırmızı zemin ve "Çıkar" görünür; cevap beklenirken satır çekili durur ve "Çıkarılıyor" yazar |
 | Çıkarma mesajı | "THYAO, Favoriler listesinden çıkarıldı" ve "Geri al". Geri al varlığı aynı listeye yeniden ekler |
 | Alt çubuk | Çerçeveli "Yeni liste", dolu "Varlık ekle" (4 Piyasalar'a gider) |
 
@@ -78,6 +78,7 @@ Menü → İşlemler → "Takip ettiklerim" ve Piyasalar'ın üst bandındaki k�
 | Hiç liste yok | "Henüz listen yok" · "Liste oluştur" butonu. Alt çubuk yoktur |
 | Liste boş | "Bu listede varlık yok, Piyasalar'dan ekleyebilirsin" |
 | Aşağı çekme | "Fiyatlar yenileniyor" |
+| Yenileme hatası | Son liste kalır, üstte "Fiyatlar güncellenemiyor" |
 
 **Ad penceresi** ("Yeni liste" ve "Yeniden adlandır"): tek alan, "Liste adı". Butonlar "Vazgeç" ve "Listeyi oluştur" / "Adı kaydet". Hata alanın altında çıkar, pencere açık kalır. Yeni liste oluşunca seçili olur. Bu ikisi bilerek ayrı sayfa değildir (02, FR-WCH-01).
 
@@ -96,8 +97,8 @@ Alt menüsüz form sayfası. Üstte varlık özeti: sembol, ad, güncel fiyat.
 | Öğe | Metin ve davranış |
 |---|---|
 | Liste seçenekleri | Tek seçim. Varlığın zaten bulunduğu liste seçilemez ve yanında "Listede var" yazar. İlk uygun liste seçili gelir |
-| "Yeni liste" | Aynı ad penceresi. Oluşan liste seçili olur |
-| Buton | "Favoriler listesine ekle" / "Ekleniyor". Uygun liste yoksa kapalı |
+| "Yeni liste" | Aynı ad penceresi. Oluşan liste seçili olur. "Liste oluşturuldu" burada yazılmaz: mesaj, sıradaki adım olan butonun üstünü kapatırdı |
+| Buton | "Favoriler listesine ekle" / "Ekleniyor". Uygun liste yoksa kapalı ve "Listeye ekle" yazar |
 
 Başarıda "THYAO, Favoriler listesine eklendi" ve geldiği sayfa. Hiç liste yoksa 17'deki boş durum görünür.
 
@@ -129,6 +130,7 @@ Menü → İşlemler → "Fiyat alarmları" ve üst banttaki kısayol. Alt menü
 | İlk yükleme | İskelet satırlar |
 | Boş | "Henüz alarmın yok" · "Varlık detayından alarm kurabilirsin" |
 | Aşağı çekme | "Alarmlar yenileniyor" |
+| Yenileme hatası | Son liste kalır, üstte "Alarmlar güncellenemiyor" |
 
 ### Üst bant kısayolları
 
@@ -136,6 +138,8 @@ Menü → İşlemler → "Fiyat alarmları" ve üst banttaki kısayol. Alt menü
 |---|---|---|---|
 | Takip | "Takip ettiklerim" | Piyasalar | `WATCHLIST_MANAGE` |
 | Alarm | "Fiyat alarmları" | Ana sayfa, Piyasalar, Portföy, Takip ettiklerim | `ALERT_MANAGE` |
+
+**Alçak ekran** (yatay telefon): 17 ve 18'in alt butonları sabit durmaz, listenin üstünde onunla birlikte kayar. Yoksa satırlara yer kalmazdı.
 
 **Tuvalden ayrılan yerler:** Alarmda "Yeni alarm" butonu ve notlar 02'den gelir, tuvalde yoktur. Satır menüsü kaydırmanın yanında her zaman bulunur, çünkü ekran okuyucuyla kaydırma yapılamaz.
 

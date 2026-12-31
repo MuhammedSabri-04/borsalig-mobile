@@ -190,14 +190,18 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `ProfitLossText` | `profit_loss_text.dart` | `amount`, `percent` (isteğe bağlı), `onAccent`, `style` | 3, 8, 11 |
 | `RankRow` | `rank_row.dart` | `rank`, `name`, `totalValue`, `profitLoss`, `isMe`, `medal` (sadece 11'de açık). `large` ana sayfa için P10'da eklenir | 3, 11 |
 | `LeagueMembersSection` | `league_members_section.dart` | `league`, `onRemove`, `showInviteCode` | 10 (sadece düzenlemede), 11: davet kodu, "Kopyala", üyeler ve "Çıkar" |
-| `InstrumentRow` | `instrument_row.dart` | `instrument`, `direction`, `onTap`; `trailing` P08'de eklenir | 3, 4, 16, 17 |
+| `InstrumentRow` | `instrument_row.dart` | `symbol`, `name`, `price`, `note` (piyasa kodu, isteğe bağlı), `isPassive` ("Pasif" rozeti), `direction`, `trailing` (dokunma alanının dışındaki menü), `onTap` | 3, 4, 16, 17 |
+| `InstrumentSummary` | `instrument_summary.dart` | `instrument` | 5 Takip listesine ekle, Alarm kur: üstte sembol, ad, güncel fiyat |
+| `RowMenu` | `row_menu.dart` | `tooltip`, `options` (metin ve iş), `enabled`, `child` (simge yerine) | 8, 17, 18: satırın "⋮" menüsü ve "Listeyi düzenle" |
+| `LinkRow` | `link_row.dart` | `label`, `onTap` | 5, 8, 11: başka sayfayı açan satır |
+| `WatchlistShortcut`, `AlertsShortcut` | `top_bar_shortcuts.dart` | — | Üst bant: takip 4'te, alarm 3, 4, 8 ve 17'de. Yetkisi olmayanda çizilmez |
 | `InfoRow` | `info_row.dart` | `label`, `value` | 5, 6, 8, 11, 14, 19 |
 | `SelectMenu` | `select_menu.dart` | seçenekler (`note` satır sonu etiketi), seçili değer (null olabilir), `onChanged`, `framed`, `onBand`, `enabled`, `hasError` | 4 (sektör) ve `PortfolioPicker` |
 | `PortfolioPicker` | `portfolio_picker.dart` | portföyler, seçili id, `onChanged`, `onBand`, `enabled`, `hasError` | 6, 7, 8 |
-| `ActionBar`, `ButtonPair`, `ActionBarBody` | `action_bar.dart` | çubuğun içi · iki buton · içerik ve çubuk | 5, 6 ve emir sonucu. Yükseklik 400 dp'den azsa çubuk içerikle kayar |
-| `SymbolLine` | `symbol_line.dart` | `symbol`, `text` | 7 ve 8'in satırları: "THYAO  Alım, 10 adet" |
+| `ActionBar`, `ButtonPair`, `ActionBarBody` | `action_bar.dart` | çubuğun içi · iki buton · içerik ve çubuk | 5, 6, emir sonucu ve P08'in iki formu. Yükseklik 400 dp'den azsa çubuk içerikle kayar. Liste ekranlarında (9, 17, 18) `ActionBar.isPinned`: pencere 480 dp'den alçaksa butonlar listenin üstündedir |
+| `SymbolLine` | `symbol_line.dart` | `symbol`, `text`, `color` (soluk satırda) | 7, 8 ve 18'in satırları: "THYAO  Alım, 10 adet" |
 | `SplitRow` | `split_row.dart` | `left`, `right` | 7 (işlemler) ve 8. Yer yetmezse sağdaki alta iner |
-| `AppTabs` | `app_tabs.dart` | `labels`, `selected`, `onChanged`, `onBand` | 5 (grafik aralığı), 6, 7, 9, 11, 16, 17 |
+| `AppTabs` | `app_tabs.dart` | `labels`, `selected`, `onChanged`, `onBand`, `equalWidth` (17'de kapalı: sekmeler adları kadar geniş, şerit yana kayar) | 5 (grafik aralığı), 6, 7, 9, 11, 16, 17, Alarm kur |
 | `EqualColumns` | `equal_columns.dart` | `children`, `minColumnWidth` | `AppTabs` ve 4'teki piyasa süzgeci: sığarsa eşit sütunlar, sığmazsa yana kayar |
 | `AppTextField` | `app_text_field.dart` | `label`, `helper`, `errorText`, `obscure`, `enabled`; P07'de `suffixText`, `inputFormatters`, `autocorrect` | Bütün formlar |
 | `SubmitButton` | `submit_button.dart` | `label`, `busyLabel`, `busy`, `onPressed`, `danger` | Bütün formlar |
@@ -291,8 +295,8 @@ Bildirimler her ekranın üst bandındaki zilden açılır. Menü öğeleri yetk
 | 3 Duyuru detayı | DuyuruDetayi | Başlık, yazan ve zaman, metin | `AppTopBar` | — |
 | 4 Piyasalar | Piyasalar, Yukleniyor, Yenileniyor, Hata | Bantta arama, altında piyasa süzgeci, sektör seçici, varlık listesi | `InstrumentRow`, `PriceText`, `PagedListView`, `RefreshBar` | — |
 | 5 Varlık detayı | VarlikDetayi | Bantta ad, büyük fiyat ve piyasa durumu; aralık seçici, çizgi grafik, pozisyon, sektör, iki bağlantı | `PriceText`, `InfoRow`, `AppTabs` | Al (yanında çerçeveli Sat) |
-| 5 Takip listesine ekle | ListeyeEkle | Varlık özeti, liste seçenekleri, "Yeni liste" | `SubmitButton` | "<Liste> listesine ekle" |
-| 5, 18 Alarm kur | AlarmKur | Varlık özeti, iki koşul seçeneği, hedef fiyat | `AppTextField`, `SubmitButton` | Alarm kur |
+| 5 Takip listesine ekle | ListeyeEkle | Varlık özeti, liste seçenekleri, "Yeni liste" | `InstrumentSummary`, `InfoBox`, `SubmitButton` | "<Liste> listesine ekle" |
+| 5, 18 Alarm kur | AlarmKur | Varlık özeti, iki koşul seçeneği, hedef fiyat, notlar | `InstrumentSummary`, `AppTabs`, `AppTextField`, `InfoBox`, `SubmitButton` | Alarm kur |
 | 6 Emir ver | EmirVer, EmirKapali | Alım / Satım, portföy, adet (azalt, artır), kullanılabilir, yaklaşık tutar, piyasa bilgisi | `AppTabs`, `PortfolioPicker`, `InfoRow`, `InfoBox`, `SubmitButton` | Emri gönder |
 | 6 Emir sonucu | EmirSonuc | Petrol başlık, dört bilgi satırı | `InfoRow` | Portföye git (yanında Emirlerim) |
 | 7 Emirlerim | Emirlerim | Sekme, portföy, durum süzgeci, emir satırları | `AppTabs`, `PortfolioPicker`, `StatusBadge`, `PagedListView` | — (satırda İptal et) |
@@ -318,7 +322,7 @@ Bildirimler her ekranın üst bandındaki zilden açılır. Menü öğeleri yetk
 | 16 Duyurular | DuyuruYonetimi | Duyuru satırları, satırda Düzenle ve Sil | `PagedListView`, `showConfirmDialog` | Yeni duyuru |
 | 16 Duyuru yaz / düzenle | DuyuruYaz | Başlık, metin, kalan karakter | `AppTextField`, `SubmitButton` | Duyuruyu yayınla / Kaydet |
 | 17 İzleme listesi | Izleme, Bos | Liste sekmeleri, varlık sayısı ve "Listeyi düzenle", varlık satırları (sola kaydırınca veya satır menüsünden "Çıkar") | `AppTabs`, `InstrumentRow`, `EmptyState`, `showConfirmDialog` | Varlık ekle (yanında Yeni liste). Boşken Liste oluştur |
-| 18 Fiyat alarmları | Alarmlar | Alarm satırları, durum rozeti, satır menüsü | `StatusBadge`, `PagedListView` | — |
+| 18 Fiyat alarmları | Alarmlar | Alarm satırları, durum rozeti, satır menüsü | `StatusBadge`, `RowMenu`, `PagedListView` | Yeni alarm |
 | 19 Ayarlar | Ayarlar | Tema, yenileme aralığı, geliştirici modu, sürüm ve sunucu | `InfoRow` | — |
 | 20 Raporlar | Raporlar | Dört sayı (2×2), çubuk grafik, pasta grafik ve açıklaması | `InfoRow` | — |
 

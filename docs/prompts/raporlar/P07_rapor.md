@@ -1,6 +1,6 @@
 # P07 raporu
 
-Tarih: 31 Ara 2026 · Prompt sürümü: v1 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: (commit'ten sonra)
+Tarih: 31 Ara 2026 · Prompt sürümü: v1 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: `e3766a1` (kod), `054d61a` (doküman)
 
 ## Adım sonuçları
 
