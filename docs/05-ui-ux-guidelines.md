@@ -162,7 +162,7 @@ Form etiketi 15 / 600'dür (`bodyMedium`, `w600`). Alan içi ipucu metni `onSurf
 | Form alanı | 50 yüksek, yan boşluk 14. Arama 48 |
 | Alt eylem çubuğu | üstte 1 çizgi, iç boşluk 12 / 20 / 20, butonlar arası 12 |
 | İkon | üst bantta 26, menüde ve satırda 24, ok 18, çizgi kalınlığı 1,8 |
-| Bildirim rozeti | 18 yüksek, en az 18 geniş |
+| Bildirim rozeti | 18 yüksek, en az 18 geniş. Zilin sağ üstünde, 48'lik dokunma alanından taşmaz. Yazısı en fazla 1,3 kat büyür |
 
 **Dokunma alanı:** Tıklanan her şey en az 48×48'dir. Tuvalde bazı ikon ve satır içi butonlar 44'tür; görünen boy aynı kalır, dokunma alanı 48'e çıkarılır (M38).
 
@@ -182,7 +182,8 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `RefreshBar`, `StaleBar` | `refresh_bar.dart` | `message` | Aşağı çekince üstte açılan şerit · "Fiyatlar güncellenemiyor" şeridi |
 | `PagedListView` | `paged_list_view.dart` | sayfalı durum, `itemBuilder`, `onLoadMore`, `onRefresh`, `empty` | 3 (duyurular), 4, 7, 9, 12, 14, 18 (FR-MOB-14) |
 | `PermissionGate` | `permission_gate.dart` | `permission` (yetki kodu), `child` | Yetkili buton ve menü öğeleri (06 bölüm 7) |
-| `AppTopBar` | `app_top_bar.dart` | `title`, `subtitle`, `showBack`, `actions`, `bottom` (bandın altındaki ek satır, ör. arama kutusu) | Girişli bütün ekranlar. Zil ve rozet içindedir |
+| `AppTopBar` | `app_top_bar.dart` | `title`, `subtitle`, `showBack`, `actions`, `showBell` (varsayılan açık), `bottom` (bandın altındaki ek satır, ör. arama kutusu) | Girişli bütün ekranlar ve 2 Kayıt ol. Zil içindedir; Kayıt ol, form sayfaları ve 12 `showBell: false` verir |
+| `NotificationBell` | `notification_bell.dart` | — | `AppTopBar` ve yatay telefonda 8'in kendi bandı: zil, okunmamış rozeti (0 ise yok, en çok "99+"), dokununca 12 (FR-MOB-11) |
 | `AppShell` | `app_shell.dart` | go_router'ın dalı | Alt menü veya yan menü |
 | `StatusBadge` | `status_badge.dart` | `label`, `tone` (`green`, `yellow`, `red`, `gray`) | Emir, lig, alarm, kullanıcı ve varlık durumu |
 | `LeagueStatusBadge` | `league_status_badge.dart` | `status` (null olabilir), `label` | 9 (P07). `StatusBadge`'in lig hâli: "Başlamadı" sarı, "Devam ediyor" yeşil, "Bitti" ve bilinmeyen durum gri |

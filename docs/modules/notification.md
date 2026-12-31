@@ -21,7 +21,8 @@ Kullanıcı uygulamada değilken olanları öğrenir: alarmı tetiklendi, ligi b
 | Konu | Nerede |
 |---|---|
 | Telefona düşen (push) bildirim | Kapsam dışı (AGENTS) |
-| Bildirimi silme, okunmadı yapma | API'de yok |
+| Bildirimi silme | API'de yok, `PLAN.md` B21 ile istendi |
+| Bildirimi okunmadı yapma | API'de yok |
 | Bildirimi doğuran kayda (o emre, o lige) gitme | Yok: cevapta kaydın id'si gelmez (02 açık nokta 2). Türün genel ekranı açılır |
 | Hemen gerçekleşen veya reddedilen emir | Bildirim üretmez, sonucu emir ekranındadır (FR-NTF-06) |
 
@@ -76,7 +77,7 @@ Alt menüsüz sayfa.
 
 | Öğe | Metin ve davranış |
 |---|---|
-| Üst satır | "3 okunmamış" ve metin buton "Tümünü okundu yap". Okunmamış yoksa satır çizilmez |
+| Üst satır | "3 okunmamış" ve metin buton "Tümünü okundu yap". Okunmamış yoksa satır çizilmez, istek sürerken buton kapalıdır |
 | Gün başlığı | "24.12.2026". Günün ilk bildiriminin üstünde |
 | Satır | Solda tür simgesi, başlık, metin, saat ("24.12 14:12"). Okunmamışsa başlık kalın, solda nokta ve ekran okuyucuda "okunmamış" |
 | Dokunma | Okundu yapılır ve türün ekranı açılır (bölüm 5) |
@@ -103,13 +104,13 @@ Başlık ve metin backend'dendir ve değiştirilmez, "siz" dilinde kalabilir (M3
 | Kural | Ayrıntı |
 |---|---|
 | Yetkisi yoksa gidilmez | Rolü sonradan değişen kullanıcının eski bildirimleri kalır. Bildirim okundu yapılır, sayfa yerinde kalır; "erişim yetkin yok" mesajı çıkmaz |
-| Açılan ekran günceldir | Gitmeden önce o ekranın verisi geçersiz sayılır. Altta açık duran eski liste gösterilmez |
+| Açılan ekran günceldir | Gitmeden önce o ekranın verisi geçersiz sayılır. Aynı ekran altta zaten açıksa eski satırlar sadece yeni cevap gelene kadar görünür |
 | Gitmek cevabı beklemez | Okundu isteği arkada sürer. Hata alırsa mesaj çıkmaz, bildirim okunmamış kalır |
 | Okunmuş bildirim | Yeniden istek gönderilmez, ekranı yine açılır |
 | Emir bildirimi | Emirlerim seçili portföyle açılır. Emir başka portföydeyse kullanıcı portföyü değiştirir: bildirim hangi portföy olduğunu söylemez |
-| Sayı backend'indir | Rozet `unread-count`'tan gelir, yüklü satırlardan sayılmaz |
+| Sayı backend'indir | Rozet ve 12'nin üst satırı `unread-count`'tan gelir, yüklü satırlardan sayılmaz. Okundu işleminden sonraki okuma, o sırada süren okumanın bitmesini bekler: yoksa rozette eski sayı kalırdı |
 
-**Yenileme (FR-MOB-11):** Sayı 30 saniyede bir, uygulama öne gelince ve okundu işlemlerinden sonra istenir. Zil görünmüyorsa istek atılmaz. Liste periyodik değildir: açılınca ve aşağı çekince okunur.
+**Yenileme (FR-MOB-11):** Sayı 30 saniyede bir, uygulama öne gelince ve okundu işlemlerinden sonra istenir. Zil görünmüyorsa istek atılmaz. Liste periyodik değildir: açılınca ve aşağı çekince okunur, aşağı çekince sayı da istenir.
 
 ## 6. API / backend iletişimi
 
@@ -139,7 +140,7 @@ Bu modülde form yoktur.
 | Liste okunamadı | `ErrorView`, "Tekrar dene" |
 | Aşağı çekince hata | Son liste kalır, "Bildirimler güncellenemiyor" |
 | Sonraki sayfa okunamadı | Altta mesaj ve "Tekrar dene" |
-| "Tümünü okundu yap" hatası | SnackBar, liste değişmez |
+| "Tümünü okundu yap" hatası | SnackBar, liste değişmez. Cevap gelmediyse "Sunucudan cevap gelmedi. İşlem yapılmış olabilir." |
 | Tek bildirimi okundu yapma hatası | Mesaj yok, okunmamış kalır |
 | 401, 403 | Oturum katmanı gösterir (user-management.md bölüm 8) |
 
