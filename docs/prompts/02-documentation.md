@@ -662,6 +662,32 @@ Sunulan plan:
 5. Kayıtlar ve denetim: indeks, PLAN, kullanım kaydı, izlenebilirlik, README 3.1 denetimi. Kod yazılmaz.
 ```
 
+### P-2.17 – Faz 5 dokümanları: league, watchlist-alerts, notification, P07, P08 ve P09 (31 Ara 2026)
+
+Görev metni (aynen). Metni, Faz 4'ü bitiren oturum yazdı ve bu oturumu onunla başlattı. Ayrı bir plan sunulmadı, kapsamı bu metin belirledi.
+
+```text
+Background (from the session that started this one):
+BorsaLig Mobil, Mobil dersi için Flutter uygulamasıdır; değerlendirmenin merkezi PDD'dir (gereksinim → modül dokümanı → prompt → kod → test → rapor → izlenebilirlik). Faz 4 31 Ara 2026'da bitti: Piyasalar, varlık detayı, emir verme, Emirlerim ve Portföy canlı sunucuda denendi, 428 test geçiyor, hepsi `main`'de (`e540b7d` doküman, `ad6c8c7` kod). Kurala göre her faz yeni oturumda açılır ve önce dokümanlar yazılıp commit'lenir. Kararlar: sadece telefon (M40), kod üretimi yok (M2), yeni paket için önce sorulur, mobil hesap yapmaz ve backend'in değerini gösterir (B11), zamanlar dönüştürülmeden gösterilir (M27), arayüz "sen" dili (M34). Commit mesajları kısa ve Türkçe, Co-Authored-By satırı yok. Şifre, token veya e-posta hiçbir dosyaya yazılmaz; canlıda hesap açma ve giriş kullanıcının işidir. Kullanıcı Java ve Spring Boot biliyor, Flutter'ı yeni öğreniyor; Türkçe, kısa ve sade anlatım ister.
+
+Task:
+BorsaLig Mobil'in (`C:\borsalig-mobil`) Faz 5 dokümanlarını yaz. Bu oturumda kod yazılmaz.
+
+Yazılacaklar:
+- `docs/modules/league.md`, `docs/modules/watchlist-alerts.md`, `docs/modules/notification.md` (AGENTS.md'deki 11 başlık)
+- `docs/prompts/P07_league.md`, `docs/prompts/P08_watchlist-alerts.md`, `docs/prompts/P09_notification.md` (`docs/prompts/README.md`'deki şablon: altı bölüm, [AJAN]/[İNSAN] adımları, komutlu K kriterleri, ortak denetim)
+
+Önce oku: `CLAUDE.md`, `AGENTS.md`, `docs/PLAN.md` ("Şu an" ve "Faz 5"), `docs/prompts/README.md`, `docs/02-functional-requirements.md` (LGE, WCH, ALR, NTF, FR-MOB-11), `docs/05`, `docs/06` bölüm 6–7, `docs/07` bölüm 5.8–5.9, `docs/09`. Biçim örneği olarak `docs/modules/trading.md`, `docs/prompts/P06_trading.md` ve `docs/prompts/raporlar/P06_rapor.md`.
+
+Kurallar:
+- Sınıf, dosya ve provider adlarını tahmin etme, `lib/` ve `test/` altındaki gerçek koddan al. Hazır olanları kullandır, kopyasını yazdırma: `PeriodicRefresh`, `PagedNotifier`, `PagedListView`, `SelectMenu`, `PortfolioPicker`, `AppTabs`, `ActionBar`, `SplitRow`, `SymbolLine`, `ProfitLossText`, `InstrumentRow`, `PermissionGate`, `showConfirmDialog`. Testte `pumpSession`, `FakeBackend`, `FakeAuthRepository`.
+- Endpoint ve alanları `docs/09` ile `c:\borsalig-web` kaynağından doğrula. O depo sadece okunur. Eksik bulursan `docs/PLAN.md` "Backend istekleri"ne yaz ve kullanıcıya söyle; web `main` 2 Ocak 2027 akşamı donuyor.
+- `docs/10-traceability.md`'de "⏳ … P07 / P08 / P09" yazan hücreler bu prompt'lara kalan işlerdir, kapsama al.
+- Doküman prompt'unun kaydını `docs/prompts/02-documentation.md`'ye ekle, README indeksini ve `docs/PLAN.md`'yi güncelle. P05 ve P06 raporlarının ve 02 kullanım kaydının boş commit hücrelerini doldur: doküman `e540b7d`, kod `ad6c8c7`.
+
+Bitti sayılır: altı dosya yazıldı, README'deki hızlı denetim her prompt için 7 veriyor, dokümanlar kullanıcıya kısaca gösterildi ve onayı bekleniyor. Commit ve push yalnız kullanıcı isteyince; doküman commit'i koddan önce ve ayrı.
+```
+
 ## Kabul kriterleri
 
 - **AC-2.1** (P-2.1) Plan, çelişkiler ve sorular dosya yazılmadan sunuldu; her soruda gerekçe ve öneri var.
@@ -680,6 +706,7 @@ Sunulan plan:
 - **AC-2.14** (P-2.14) Şemadaki her endpoint 09'da ya bölüm 5'te ya bölüm 7'de; alan adları şemayla aynı; her ekranın endpoint'i yazılı; `MessageType`'taki 9 kodun hepsi var; B1–B13 ve B17'nin sonucu yazılı.
 - **AC-2.15** (P-2.15) Modül dokümanında 11 başlık, P03 ve P04'te altı bölüm ve sürüm notları var; her `K` satırının komutu veya [İNSAN] adımı ve beklenen sonucu var; üç dosyadaki her FR, NFR ve INV numarası 02'de geçiyor; endpoint ve alan adları 09 bölüm 5.1 ile aynı; `lib/`, `android/`, `pubspec.yaml` ve `c:\borsalig-web` değişmedi.
 - **AC-2.16** (P-2.16) Üç modül dokümanında 11 başlık, P05 ve P06'da altı bölüm ve sürüm notları var; her `K` satırının komutu veya [İNSAN] adımı ve beklenen sonucu var; beş dosyadaki her FR, NFR ve INV numarası 02'de geçiyor; endpoint ve alan adları 09 bölüm 5.4, 5.6 ve 5.7 ile aynı; 07 bölüm 5'in değişen örnekleri `flutter analyze`'dan hatasız geçti; `lib/`, `test/`, `android/`, `pubspec.yaml` ve `c:\borsalig-web` değişmedi.
+- **AC-2.17** (P-2.17) Üç modül dokümanında 11 başlık, P07, P08 ve P09'da altı bölüm ve sürüm notları var; her `K` satırının komutu veya [İNSAN] adımı ve beklenen sonucu var; altı dosyadaki her FR, NFR ve INV numarası 02'de geçiyor; endpoint ve alan adları 09 bölüm 5.8–5.11 ile aynı; "Öncekinden gelir" listelerindeki P04–P06 adları kodda var; 10'da "⏳ … P07 / P08 / P09" yazan her iş ilgili prompt'un kapsamında; `lib/`, `test/`, `android/`, `pubspec.yaml` ve `c:\borsalig-web` değişmedi.
 
 ## Kapsam dışı
 
@@ -697,6 +724,7 @@ Sunulan plan:
 - P-2.11…P-2.14: `docs/05-ui-ux-guidelines.md`, `docs/07-coding-standards.md`, `docs/08-deployment.md`, `docs/09-api-specification.md`
 - P-2.15: `docs/modules/user-management.md`, `docs/prompts/P03_mobile-skeleton.md`, `docs/prompts/P04_authentication.md`
 - P-2.16: `docs/modules/market.md`, `docs/modules/trading.md`, `docs/modules/portfolio.md`, `docs/prompts/P05_market.md`, `docs/prompts/P06_trading.md`
+- P-2.17: `docs/modules/league.md`, `docs/modules/watchlist-alerts.md`, `docs/modules/notification.md`, `docs/prompts/P07_league.md`, `docs/prompts/P08_watchlist-alerts.md`, `docs/prompts/P09_notification.md`
 
 ## Doğrulama
 
@@ -829,7 +857,9 @@ grep -cE "^### [0-9]+\. " docs/04-database-design.md                            
 | 30 Ara | P-2.11 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 05 §5: `StaleBar`, `SelectMenu`, `AppTabs`'ın 5'teki kullanımı | P05'in ortak widget'ları listeye eklendi | `9934477` |
 | 30 Ara | P-2.4 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 06 §7: İzleyici'nin geliştirici modunda gönderdiği emrin portföyü | İzleyici'de `PORTFOLIO_READ` olmadığı backend kaynağından görüldü | `9934477` |
 | 30 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: "Şu an" ve Faz 4 doküman satırı; README indeksinde P05 ve P06 taslak; 10 §6; P04 raporuna commit numaraları | — | `9934477` |
-| 31 Ara | P-2.11 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 05 §5: yeni `EqualColumns`, `AppTopBar`'ın `bottom` alanı, `InstrumentRow` ve `AppTabs`'ın koddaki alanları | P05'in kodundan sonra gerçek adlarla karşılaştırıldı | ⏳ |
-| 31 Ara | P-2.12 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 07 §5.8: `_hiddenAfter`, 1 saniyeden kısa kesinti ekranın gizlenmesi sayılmaz | P06'nın testi sonsuz istek döngüsünü gösterdi: provider'ı izleyen provider her yenilemede yeni istek attırıyordu | ⏳ |
-| 31 Ara | P-2.16 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `modules/trading.md` bölüm 4: sonuç sayfasının bant başlığı, okunurken yazan "yükleniyor" | P06'nın kodundan sonra karşılaştırıldı | ⏳ |
-| 31 Ara | P-2.11 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 05 §5: `ActionBar`, `SymbolLine`, `SplitRow`; `SelectMenu`, `PortfolioPicker`, `EmptyState`, `ProfitLossText`'in koddaki alanları | P06'nın kodundan sonra gerçek adlarla karşılaştırıldı | ⏳ |
+| 31 Ara | P-2.11 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 05 §5: yeni `EqualColumns`, `AppTopBar`'ın `bottom` alanı, `InstrumentRow` ve `AppTabs`'ın koddaki alanları | P05'in kodundan sonra gerçek adlarla karşılaştırıldı | `e540b7d` |
+| 31 Ara | P-2.12 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 07 §5.8: `_hiddenAfter`, 1 saniyeden kısa kesinti ekranın gizlenmesi sayılmaz | P06'nın testi sonsuz istek döngüsünü gösterdi: provider'ı izleyen provider her yenilemede yeni istek attırıyordu | `e540b7d` |
+| 31 Ara | P-2.16 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `modules/trading.md` bölüm 4: sonuç sayfasının bant başlığı, okunurken yazan "yükleniyor" | P06'nın kodundan sonra karşılaştırıldı | `e540b7d` |
+| 31 Ara | P-2.11 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 05 §5: `ActionBar`, `SymbolLine`, `SplitRow`; `SelectMenu`, `PortfolioPicker`, `EmptyState`, `ProfitLossText`'in koddaki alanları | P06'nın kodundan sonra gerçek adlarla karşılaştırıldı | `e540b7d` |
+| 31 Ara | P-2.17 | Claude Code (masaüstü), Claude Opus 5.6 | `docs/modules/league.md`, `watchlist-alerts.md`, `notification.md` (11'er başlık), `docs/prompts/P07_league.md` (10 adım, 11 kriter), `P08_watchlist-alerts.md` (9 adım, 10 kriter), `P09_notification.md` (7 adım, 10 kriter) | Alanlar ve mesajlar web kaynağından okundu, 09 ile fark ve yeni backend isteği yok. Geri tuşu sırası, SnackBar ve tarih seçici `build/` altında dört testle denendi. Deneme, eylemi olan SnackBar'ın kendiliğinden kapanmadığını gösterdi. Kullanıcı dosyaları commit'ten önce görecek | ⏳ |
+| 31 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: "Şu an" ve Faz 5 doküman satırı; README indeksinde P07, P08 ve P09 taslak, bölünen işler tablosu; 10 §6; P05 ve P06 raporlarına commit numaraları | — | ⏳ |

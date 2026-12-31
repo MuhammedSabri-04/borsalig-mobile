@@ -301,7 +301,8 @@ Temel dokümanların (M35) hangi prompt'la yazıldığı. Commit sütunu commit'
 | `PLAN.md`, `AGENTS.md`, `CLAUDE.md`, `prompts/README.md` | `prompts/01-project-setup.md`, `prompts/02-documentation.md` (P-2.2; yapı ve prompt biçimi P-2.9, şablon eklemeleri P-2.10) | ✅ | `f690c08`, `7bc8b17` |
 | `modules/user-management.md` (kayıt, giriş, oturum), `prompts/P03_mobile-skeleton.md`, `prompts/P04_authentication.md` | `prompts/02-documentation.md` (P-2.15) | ✅ 30 Ara | `a2c339d` |
 | `modules/market.md`, `modules/trading.md`, `modules/portfolio.md`, `prompts/P05_market.md`, `prompts/P06_trading.md` | `prompts/02-documentation.md` (P-2.16) | ✅ 30 Ara | `9934477` |
-| Diğer `docs/modules/*.md` ve kod prompt'ları | İlgili fazın başında (Faz 5–6) | ⏳ | |
+| `modules/league.md`, `modules/watchlist-alerts.md`, `modules/notification.md`, `prompts/P07_league.md`, `prompts/P08_watchlist-alerts.md`, `prompts/P09_notification.md` | `prompts/02-documentation.md` (P-2.17) | ✅ 31 Ara | |
+| Diğer `docs/modules/*.md` ve kod prompt'ları | İlgili fazın başında (Faz 6) | ⏳ | |
 
 ## 7. Doğrulama
 
