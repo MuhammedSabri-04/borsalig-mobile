@@ -1,5 +1,5 @@
 // P04 – Ekranların ölçü ve kontrast testleri, P05 – Piyasalar ve varlık detayı,
-// P06 – emir ve portföy ekranları
+// P06 – emir ve portföy ekranları, P07 – lig ekranları
 import 'dart:async';
 import 'dart:math';
 
@@ -8,11 +8,14 @@ import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/core/theme/app_theme.dart';
 import 'package:borsalig_mobile/models/instrument.dart';
+import 'package:borsalig_mobile/models/league.dart';
 import 'package:borsalig_mobile/models/order.dart';
 import 'package:borsalig_mobile/models/price_point.dart';
 import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/screens/markets/market_filter.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
+import 'package:borsalig_mobile/widgets/app_tabs.dart';
+import 'package:borsalig_mobile/widgets/rank_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -24,6 +27,7 @@ import '../support/fake_backend.dart';
 import '../support/fake_settings_storage.dart';
 import '../support/pump_app.dart';
 import '../support/pump_session.dart';
+import '../support/test_league_data.dart';
 import '../support/test_market_data.dart';
 import '../support/test_portfolio_data.dart';
 import '../support/test_users.dart';
@@ -172,6 +176,65 @@ List<Override> _longTradingOverrides({OrderStatus? status}) {
     ];
   return backend.overrides;
 }
+
+/// 50 karakterlik ad ve sekiz haneli tutarlar.
+final _longName = '${'Uzun adlı lig ' * 3}deneme 1';
+const _largeAmount = 99999999.99;
+
+/// Kullanıcının kurduğu, pasif piyasalı ve uzun adlı lig.
+League _longOwnLeague({String status = 'PENDING', String? role = 'OWNER'}) =>
+    league(
+      campusId,
+      name: _longName,
+      status: status,
+      role: role,
+      startingBalance: _largeAmount,
+      markets: const [
+        LeagueMarket(code: 'BIST', name: 'Borsa İstanbul'),
+        LeagueMarket(code: 'OLD', name: 'Uzun adlı ve pasif bir piyasa daha'),
+      ],
+      members: [
+        member(investor.id, _longName, role: 'OWNER'),
+        member(15, _longName),
+      ],
+    );
+
+List<Override> _leagueOverrides({
+  String status = 'PENDING',
+  String? role = 'OWNER',
+  ApiException? writeError,
+}) {
+  final backend = FakeBackend();
+  backend.portfolios.portfolios = [personal, campusLeague];
+  backend.leagues
+    ..writeError = writeError
+    ..leagues = [_longOwnLeague(status: status, role: role)]
+    ..ranking = [
+      for (final (index, amount) in [
+        _largeAmount,
+        _largeAmount,
+        -_largeAmount,
+        -_largeAmount,
+      ].indexed)
+        rank(
+          index + 1,
+          userId: index == 1 ? investor.id : null,
+          name: _longName,
+          totalValue: _largeAmount,
+          profitLoss: amount,
+        ),
+      rank(100, name: _longName),
+    ];
+  return backend.overrides;
+}
+
+_Steps _go(String route) => (tester) async {
+  GoRouter.of(tester.element(find.byType(Scaffold).last)).go(route);
+  await tester.pumpAndSettle();
+};
+
+const _leagueForm = 'Lig oluştur, bütün hatalar';
+const _joinError = 'Koduyla katıl, hata';
 
 const _longWait = 'Açılış, uzun bekleme';
 const _longMarkets = 'Piyasalar, uzun metin';
@@ -374,7 +437,83 @@ final _cases = <String, _Case>{
     text: 'Zarar −99.999.999,99 ₺',
     overrides: _longTradingOverrides,
   ),
+  'Ligler': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _go(Routes.leagues),
+    text: 'Başlangıç 99.999.999,99 ₺, 2 üye',
+    overrides: _leagueOverrides,
+  ),
+  'Ligler, boş': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _go(Routes.leagues),
+    text: 'Henüz bir lige üye değilsin',
+  ),
+  _joinError: _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.joinLeague)(tester);
+      await tester.enterText(find.byType(TextField), 'KMP7X4QA');
+      await _tap(tester, find.text('Lige katıl'));
+    },
+    text: _error.message,
+    overrides: () => _leagueOverrides(
+      writeError: ApiException(status: 404, message: _error.message),
+    ),
+  ),
+  _leagueForm: _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.newLeague)(tester);
+      await _tap(tester, find.widgetWithText(FilledButton, 'Lig oluştur'));
+    },
+    text: 'Başlangıç bakiyesi 1.000 ile 10.000.000 arasında olmalı',
+  ),
+  'Ligi düzenle': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _open(Routes.editLeague(campusId)),
+    text: 'Değiştirilemez',
+    overrides: _leagueOverrides,
+  ),
+  'Lig detayı, bilgi': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _go(Routes.league(campusId)),
+    text: 'Portföyüm',
+    overrides: _leagueOverrides,
+  ),
+  'Lig detayı, süren': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _go(Routes.league(campusId)),
+    text: 'Devam ediyor',
+    overrides: () => _leagueOverrides(status: 'ACTIVE'),
+  ),
+  'Lig detayı, biten': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _go(Routes.league(campusId)),
+    text: 'Sıralama bitiş anındaki değerlerle sabitlendi.',
+    overrides: () => _leagueOverrides(status: 'FINISHED'),
+  ),
 };
+
+/// Yazıların kontrastını hazır denetimle ölçer. Petrol banttaki sekmelerin
+/// yazısı incedir ve denetim kenarını yazı rengi sanabilir, onların rengi kendi
+/// testinde hesaplanır. Başka bir yazı yetersizse test düşer.
+Future<void> _expectReadable(WidgetTester tester) async {
+  final reason = (await textContrastGuideline.evaluate(tester)).reason ?? '';
+  final onTabs = RegExp('label: "(Liglerim|Tüm ligler|Sıralama|Bilgi)"');
+  expect(
+    'Expected contrast ratio'.allMatches(reason),
+    hasLength(onTabs.allMatches(reason).length),
+    reason: reason,
+  );
+}
 
 double _contrast(Color a, Color b) {
   final lighter = max(a.computeLuminance(), b.computeLuminance());
@@ -439,6 +578,65 @@ void main() {
     }
   });
 
+  testWidgets('NFR-MOB-11 banttaki sekmelerin yazıları iki temada okunur', (
+    tester,
+  ) async {
+    for (final name in ['Ligler', 'Lig detayı, süren']) {
+      for (final dark in [false, true]) {
+        await open(tester, _cases[name]!, dark: dark);
+        final tabs = find.byType(AppTabs);
+        final band = AppColors.of(tester.element(tabs)).band;
+        final texts = tester.renderObjectList<RenderParagraph>(
+          find.descendant(of: tabs, matching: find.byType(RichText)),
+        );
+        expect(texts, hasLength(2));
+        for (final text in texts) {
+          expect(
+            _contrast(text.text.style!.color!, band),
+            greaterThanOrEqualTo(4.5),
+            reason: '${text.text.toPlainText()}, koyu: $dark',
+          );
+        }
+      }
+    }
+  });
+
+  testWidgets('NFR-MOB-11 sıralama satırının yazıları iki temada okunur', (
+    tester,
+  ) async {
+    // Satır tek cümle okunduğu için hazır denetim içindeki yazıları görmez.
+    for (final dark in [false, true]) {
+      await open(tester, _cases['Lig detayı, süren']!, dark: dark);
+      final colors = AppColors.of(tester.element(find.byType(RankRow).first));
+      final surface = Theme.of(tester.element(find.byType(RankRow).first))
+          .colorScheme
+          .surface;
+      for (final row in find.byType(RankRow).evaluate()) {
+        final RankRow(:rank, :isMe) = row.widget as RankRow;
+        final texts = tester.renderObjectList<RenderParagraph>(
+          find.descendant(
+            of: find.byWidget(row.widget),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(texts, isNotEmpty);
+        for (final text in texts) {
+          final content = text.text.toPlainText();
+          final background = content == '$rank' && rank <= 3
+              ? colors.medalColor(rank)!
+              : isMe
+              ? colors.accent
+              : surface;
+          expect(
+            _contrast(text.text.style!.color!, background),
+            greaterThanOrEqualTo(4.5),
+            reason: '$rank. satır, $content, koyu: $dark',
+          );
+        }
+      }
+    }
+  });
+
   testWidgets('NFR-MOB-01 klavye açıkken formların butonuna ulaşılır', (
     tester,
   ) async {
@@ -446,6 +644,9 @@ void main() {
       ('Giriş hatası', 'Giriş yap'),
       ('Kayıt hatası', 'Kayıt ol'),
       (_longOrder, 'Emri kuyruğa gönder'),
+      (_joinError, 'Lige katıl'),
+      (_leagueForm, 'Lig oluştur'),
+      ('Ligi düzenle', 'Kaydet'),
     ]) {
       await open(tester, _cases[name]!, size: smallPhone, textScale: 1.3);
       tester.view.viewInsets = const FakeViewPadding(bottom: 280);
@@ -554,7 +755,7 @@ void main() {
       ) async {
         final semantics = tester.ensureSemantics();
         await open(tester, screen, dark: dark);
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await _expectReadable(tester);
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         semantics.dispose();

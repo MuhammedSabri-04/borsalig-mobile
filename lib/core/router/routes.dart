@@ -1,5 +1,5 @@
 // P03 – Sayfa yolları, P04 – giriş, kayıt, ana sayfa ve menü, P05 – piyasalar,
-// P06 – emir ve portföy
+// P06 – emir ve portföy, P07 – ligler
 import 'package:borsalig_mobile/models/order.dart';
 
 /// Yol metinleri sadece burada durur, ekranlar sabitleri kullanır.
@@ -26,4 +26,15 @@ abstract final class Routes {
 
   /// Emirlerim'in "İşlemler" sekmesi.
   static const trades = '/orders?tab=trades';
+
+  static const leagues = '/leagues';
+
+  /// [leagues] altındaki sayfa, alt menü görünür.
+  static const leagueSubPattern = ':id';
+  static String league(int id) => '/leagues/$id';
+
+  static const joinLeague = '/leagues/join';
+  static const newLeague = '/leagues/new';
+  static const editLeaguePattern = '/leagues/:id/edit';
+  static String editLeague(int id) => '/leagues/$id/edit';
 }

@@ -1,5 +1,6 @@
-// P04 – Form alanı
+// P04 – Form alanı, P07 – sayı, kod ve kilitli alan
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Etiketi her zaman üstünde görünen form alanı.
 class AppTextField extends StatefulWidget {
@@ -11,8 +12,11 @@ class AppTextField extends StatefulWidget {
     this.errorText,
     this.obscure = false,
     this.enabled = true,
+    this.autocorrect = true,
+    this.suffixText,
     this.validator,
     this.keyboardType,
+    this.inputFormatters,
     this.textCapitalization = TextCapitalization.none,
     this.textInputAction = TextInputAction.next,
     this.autofillHints,
@@ -29,8 +33,15 @@ class AppTextField extends StatefulWidget {
   /// Şifre alanı: yazı gizlidir, sağdaki simgeyle gösterilir.
   final bool obscure;
   final bool enabled;
+
+  /// Kelime olmayan metinde (ör. davet kodu) kapatılır.
+  final bool autocorrect;
+
+  /// Alanın içinde, sağda duran kısa not.
+  final String? suffixText;
   final FormFieldValidator<String>? validator;
   final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
   final TextCapitalization textCapitalization;
   final TextInputAction textInputAction;
   final Iterable<String>? autofillHints;
@@ -45,9 +56,12 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final text = theme.textTheme;
     final isPlainText =
-        !widget.obscure && widget.keyboardType != TextInputType.emailAddress;
+        widget.autocorrect &&
+        !widget.obscure &&
+        widget.keyboardType != TextInputType.emailAddress;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -68,6 +82,7 @@ class _AppTextFieldState extends State<AppTextField> {
             autocorrect: isPlainText,
             enableSuggestions: isPlainText,
             keyboardType: widget.keyboardType,
+            inputFormatters: widget.inputFormatters,
             textCapitalization: widget.textCapitalization,
             textInputAction: widget.textInputAction,
             autofillHints: widget.autofillHints,
@@ -78,6 +93,10 @@ class _AppTextFieldState extends State<AppTextField> {
             decoration: InputDecoration(
               helperText: widget.helper,
               errorText: widget.errorText,
+              suffixText: widget.suffixText,
+              suffixStyle: text.bodySmall!.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
               suffixIcon: widget.obscure
                   ? IconButton(
                       tooltip: _hidden ? 'Şifreyi göster' : 'Şifreyi gizle',

@@ -1,4 +1,4 @@
-// P04 – Form kuralı testleri
+// P04 – Form kuralı testleri, P07 – lig formu
 import 'package:borsalig_mobile/core/utils/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,5 +51,39 @@ void main() {
     expect(Validators.loginPassword(''), 'Şifre boş olamaz');
     expect(Validators.loginPassword(' '), isNull);
     expect(Validators.loginPassword('kısa'), isNull);
+  });
+
+  test('FR-LGE-02 lig adı boşluklar atılınca 3–50 karakterdir', () {
+    const message = 'Lig adı 3-50 karakter olmalı';
+    for (final name in ['', '  ab  ', 'a' * 51]) {
+      expect(Validators.leagueName(name), message, reason: name);
+    }
+    for (final name in ['abc', ' ${'a' * 50} ']) {
+      expect(Validators.leagueName(name), isNull, reason: name);
+    }
+  });
+
+  test('FR-LGE-02 başlangıç bakiyesi 1.000–10.000.000 ve iki hanedir', () {
+    const range = 'Başlangıç bakiyesi 1.000 ile 10.000.000 arasında olmalı';
+    const decimals = 'Başlangıç bakiyesi en fazla 2 ondalık haneli olabilir';
+    for (final text in ['', ',', '999,99', '10000000,01', '0']) {
+      expect(Validators.startingBalance(text), range, reason: text);
+    }
+    expect(Validators.startingBalance('1000,505'), decimals);
+    for (final text in [
+      '1000',
+      '1000,5',
+      '1000,50',
+      '10000000',
+      '10000000,0',
+    ]) {
+      expect(Validators.startingBalance(text), isNull, reason: text);
+    }
+  });
+
+  test('FR-LGE-03 davet kodunun sadece boş olup olmadığına bakılır', () {
+    expect(Validators.inviteCode(' '), 'Davet kodu boş olamaz');
+    expect(Validators.inviteCode(' kmp7x4qa '), isNull);
+    expect(Validators.inviteCode('KMP'), isNull);
   });
 }

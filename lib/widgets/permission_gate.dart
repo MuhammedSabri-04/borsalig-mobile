@@ -1,5 +1,5 @@
 // P03 – Yetkiye göre gösterme, P04 – etiket Menü'de de kullanılır,
-// P06 – etiket öğenin dışına taşmaz
+// P06 – etiket öğenin dışına taşmaz, P07 – öğenin genişliği korunur
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/providers/permission_providers.dart';
 import 'package:borsalig_mobile/providers/settings_providers.dart';
@@ -37,6 +37,8 @@ class DeveloperBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Stack(
     clipBehavior: Clip.none,
+    // Öğe, işaretsizken kaç dp genişse yine o kadardır.
+    fit: StackFit.passthrough,
     children: [
       child,
       // Sağ kenara dayalıdır: ekranın kenarındaki öğede de kesilmez.

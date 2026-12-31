@@ -1,5 +1,5 @@
 // P03 – Yönlendirme, P04 – sayfa koruması ve sekmeler, P05 – piyasalar,
-// P06 – emir ve portföy
+// P06 – emir ve portföy, P07 – ligler
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
@@ -13,6 +13,10 @@ import 'package:borsalig_mobile/screens/auth/login_screen.dart';
 import 'package:borsalig_mobile/screens/auth/register_screen.dart';
 import 'package:borsalig_mobile/screens/auth/splash_screen.dart';
 import 'package:borsalig_mobile/screens/dashboard/dashboard_screen.dart';
+import 'package:borsalig_mobile/screens/leagues/join_league_screen.dart';
+import 'package:borsalig_mobile/screens/leagues/league_detail_screen.dart';
+import 'package:borsalig_mobile/screens/leagues/league_form_screen.dart';
+import 'package:borsalig_mobile/screens/leagues/leagues_screen.dart';
 import 'package:borsalig_mobile/screens/markets/instrument_detail_screen.dart';
 import 'package:borsalig_mobile/screens/markets/markets_screen.dart';
 import 'package:borsalig_mobile/screens/menu/menu_screen.dart';
@@ -81,6 +85,31 @@ List<RouteBase> appRoutes() => [
     builder: (context, state) =>
         OrdersScreen(showTrades: state.uri.queryParameters['tab'] == 'trades'),
   ),
+  // Lig formları alt menüsüzdür. Çerçeveden önce yazılırlar: sonra yazılsa
+  // `join` ve `new`, lig detayının id'si sanılırdı.
+  GoRoute(
+    path: Routes.joinLeague,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.leagueJoin},
+    },
+    builder: (context, state) => const JoinLeagueScreen(),
+  ),
+  GoRoute(
+    path: Routes.newLeague,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.leagueCreate},
+    },
+    builder: (context, state) => const LeagueFormScreen(),
+  ),
+  GoRoute(
+    path: Routes.editLeaguePattern,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.leagueCreate},
+    },
+    builder: (context, state) => LeagueFormScreen(
+      leagueId: int.tryParse(state.pathParameters['id']!) ?? 0,
+    ),
+  ),
   // Her dal bir sekmedir ve kendi sayfa geçmişini tutar. Sıra ve sayı
   // `shellTabs` ile aynı olmalıdır.
   StatefulShellRoute.indexedStack(
@@ -110,6 +139,30 @@ List<RouteBase> appRoutes() => [
               RouteMeta.anyOf: {Permissions.portfolioRead},
             },
             builder: (context, state) => const PortfolioScreen(),
+          ),
+        ],
+      ),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: Routes.leagues,
+            metadata: const {
+              RouteMeta.anyOf: {Permissions.leagueRead},
+            },
+            builder: (context, state) => const LeaguesScreen(),
+            routes: [
+              // İç içe route: detay aynı sekmenin içinde, listenin üstüne
+              // açılır. Geri tuşu önce listeye döner.
+              GoRoute(
+                path: Routes.leagueSubPattern,
+                metadata: const {
+                  RouteMeta.anyOf: {Permissions.leagueRead},
+                },
+                builder: (context, state) => LeagueDetailScreen(
+                  id: int.tryParse(state.pathParameters['id']!) ?? 0,
+                ),
+              ),
+            ],
           ),
         ],
       ),

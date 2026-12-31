@@ -1,4 +1,4 @@
-// P05 – Sayı ve zaman biçimi testleri
+// P05 – Sayı ve zaman biçimi testleri, P07 – tarih
 import 'package:borsalig_mobile/core/utils/formatters.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,5 +45,6 @@ void main() {
     final time = DateTime.parse('2026-12-04T09:05:00');
     expect(Formatters.dateTime(time), '04.12.2026 09:05');
     expect(Formatters.shortDateTime(time), '04.12 09:05');
+    expect(Formatters.date(time), '04.12.2026');
   });
 }

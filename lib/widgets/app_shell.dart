@@ -1,4 +1,5 @@
-// P04 – Alt menülü çerçeve, P05 – Piyasalar sekmesi, P06 – Portföy sekmesi
+// P04 – Alt menülü çerçeve, P05 – Piyasalar sekmesi, P06 – Portföy sekmesi,
+// P07 – Ligler sekmesi
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/providers/permission_providers.dart';
 import 'package:borsalig_mobile/providers/settings_providers.dart';
@@ -29,6 +30,11 @@ const shellTabs = [
     label: 'Portföy',
     icon: Icons.work_outline,
     anyOf: {Permissions.portfolioRead},
+  ),
+  ShellTab(
+    label: 'Ligler',
+    icon: Icons.emoji_events_outlined,
+    anyOf: {Permissions.leagueRead},
   ),
   ShellTab(label: 'Menü', icon: Icons.menu),
 ];

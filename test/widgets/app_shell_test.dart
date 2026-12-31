@@ -1,8 +1,11 @@
-// P04 – Alt menü testleri, P05 – Piyasalar sekmesi, P06 – Portföy sekmesi
+// P04 – Alt menü testleri, P05 – Piyasalar sekmesi, P06 – Portföy sekmesi,
+// P07 – Ligler sekmesi
 import 'package:borsalig_mobile/core/router/app_router.dart';
 import 'package:borsalig_mobile/core/router/route_guard.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/screens/dashboard/dashboard_screen.dart';
+import 'package:borsalig_mobile/screens/leagues/league_detail_screen.dart';
+import 'package:borsalig_mobile/screens/leagues/leagues_screen.dart';
 import 'package:borsalig_mobile/screens/markets/markets_screen.dart';
 import 'package:borsalig_mobile/screens/menu/menu_screen.dart';
 import 'package:borsalig_mobile/screens/portfolio/portfolio_screen.dart';
@@ -17,6 +20,7 @@ import '../support/fake_backend.dart';
 import '../support/fake_settings_storage.dart';
 import '../support/pump_app.dart';
 import '../support/pump_session.dart';
+import '../support/test_league_data.dart';
 import '../support/test_users.dart';
 
 void main() {
@@ -44,6 +48,9 @@ void main() {
     await tester.tap(tab('Portföy'));
     await tester.pumpAndSettle();
     expect(find.byType(PortfolioScreen), findsOneWidget);
+    await tester.tap(tab('Ligler'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LeaguesScreen), findsOneWidget);
     await tester.tap(tab('Menü'));
     await tester.pumpAndSettle();
     expect(find.byType(MenuScreen), findsOneWidget);
@@ -100,6 +107,81 @@ void main() {
     expect(tab('Portföy'), findsNothing);
     expect(find.byType(DashboardScreen), findsOneWidget);
     expect(find.text(noAccessMessage), findsOneWidget);
+  });
+
+  for (final (user, labels) in [
+    (investor, ['Ana sayfa', 'Piyasalar', 'Portföy', 'Ligler', 'Menü']),
+    (viewer, ['Ana sayfa', 'Piyasalar', 'Ligler', 'Menü']),
+    (marketManager, ['Ana sayfa', 'Piyasalar', 'Ligler', 'Menü']),
+    (admin, ['Ana sayfa', 'Piyasalar', 'Ligler', 'Menü']),
+  ]) {
+    testWidgets('FR-MOB-09 ${user.roleCode} rolünün sekmeleri', (tester) async {
+      await pumpSession(
+        tester,
+        FakeAuthRepository(user: user),
+        savedToken: 'token-1',
+        overrides: FakeBackend().overrides,
+      );
+      expect([
+        for (final item in tester.widgetList<NavigationDestination>(
+          find.byType(NavigationDestination),
+        ))
+          item.label,
+      ], labels);
+      await tester.tap(tab('Ligler'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LeaguesScreen), findsOneWidget);
+    });
+  }
+
+  testWidgets('FR-MOB-09 lig detayından geri: Ligler, sonra Ana sayfa', (
+    tester,
+  ) async {
+    final backend = FakeBackend();
+    backend.leagues.leagues = [league(campusId)];
+    await pumpSession(
+      tester,
+      FakeAuthRepository(),
+      savedToken: 'token-1',
+      overrides: backend.overrides,
+    );
+    await tester.tap(tab('Ligler'));
+    await tester.pumpAndSettle();
+    GoRouter.of(tester.element(find.byType(LeaguesScreen)))
+        .go(Routes.league(campusId));
+    await tester.pumpAndSettle();
+    expect(find.byType(LeagueDetailScreen), findsOneWidget);
+    expect(tab('Ligler'), findsOneWidget, reason: 'alt menü görünür');
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(LeagueDetailScreen), findsNothing);
+    expect(find.byType(LeaguesScreen), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(DashboardScreen), findsOneWidget);
+  });
+
+  testWidgets('FR-MOB-09 açık detaydayken Ligler sekmesi listeye döner', (
+    tester,
+  ) async {
+    final backend = FakeBackend();
+    backend.leagues.leagues = [league(campusId)];
+    await pumpSession(
+      tester,
+      FakeAuthRepository(),
+      savedToken: 'token-1',
+      overrides: backend.overrides,
+    );
+    GoRouter.of(tester.element(find.byType(DashboardScreen)))
+        .go(Routes.league(campusId));
+    await tester.pumpAndSettle();
+    expect(find.byType(LeagueDetailScreen), findsOneWidget);
+    await tester.tap(tab('Ligler'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LeagueDetailScreen), findsNothing);
+    expect(find.byType(LeaguesScreen), findsOneWidget);
   });
 
   testWidgets('FR-MOB-09 geri tuşu önce Ana sayfa\'ya, oradan çıkışa gider', (
@@ -180,8 +262,10 @@ void main() {
     await tester.tap(tab('Menü'));
     await tester.pumpAndSettle();
     final rect = tester.getRect(line);
-    // Dört sekmenin sonuncusu: 390 dp genişliğin son dörtte biri.
-    expect((rect.left, rect.width, rect.height), (292.5, 97.5, 3));
+    // Beş sekmenin sonuncusu: 390 dp genişliğin son beşte biri.
+    expect(rect.left, closeTo(312, 0.01));
+    expect(rect.width, closeTo(78, 0.01));
+    expect(rect.height, 3);
     expect(
       GoRouter.of(tester.element(find.byType(MenuScreen))).state.uri.path,
       Routes.menu,

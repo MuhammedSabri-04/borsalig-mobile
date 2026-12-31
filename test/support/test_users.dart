@@ -1,4 +1,4 @@
-// P04 – Testlerde kullanılan örnek kullanıcılar
+// P04 – Testlerde kullanılan örnek kullanıcılar, P07 – dört rol
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/models/user.dart';
 
@@ -25,6 +25,42 @@ const viewer = User(
   displayName: 'Can Kaya',
   roleCode: 'VIEWER',
   permissions: {Permissions.leagueRead},
+);
+
+const _marketPermissions = {
+  Permissions.marketManage,
+  Permissions.instrumentCreate,
+  Permissions.instrumentUpdate,
+  Permissions.instrumentDelete,
+  Permissions.marketEventTrigger,
+  Permissions.announcementCreate,
+  Permissions.announcementUpdate,
+  Permissions.announcementDelete,
+  Permissions.reportRead,
+  Permissions.leagueRead,
+};
+
+const marketManager = User(
+  id: 14,
+  email: 'derya@example.com',
+  displayName: 'Derya Su',
+  roleCode: 'MARKET_MANAGER',
+  permissions: _marketPermissions,
+);
+
+const admin = User(
+  id: 1,
+  email: 'admin@example.com',
+  displayName: 'Ada Admin',
+  roleCode: 'ADMIN',
+  permissions: {
+    Permissions.userRead,
+    Permissions.userCreate,
+    Permissions.userUpdate,
+    Permissions.userDelete,
+    Permissions.roleManage,
+    ..._marketPermissions,
+  },
 );
 
 Map<String, dynamic> userJson(User user) => {

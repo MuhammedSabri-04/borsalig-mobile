@@ -1,11 +1,13 @@
-// P06 – Testler için bütün veri repository'lerinin sahtesi
+// P06 – Testler için bütün veri repository'lerinin sahtesi, P07 – ligler
 import 'package:borsalig_mobile/providers/instrument_providers.dart';
+import 'package:borsalig_mobile/providers/league_providers.dart';
 import 'package:borsalig_mobile/providers/market_providers.dart';
 import 'package:borsalig_mobile/providers/order_providers.dart';
 import 'package:borsalig_mobile/providers/portfolio_providers.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import 'fake_instrument_repository.dart';
+import 'fake_league_repository.dart';
 import 'fake_market_repository.dart';
 import 'fake_order_repository.dart';
 import 'fake_portfolio_repository.dart';
@@ -18,6 +20,7 @@ class FakeBackend {
   final markets = FakeMarketRepository();
   final orders = FakeOrderRepository();
   final portfolios = FakePortfolioRepository();
+  final leagues = FakeLeagueRepository();
 
   /// BIST'i açar veya kapatır, diğer piyasalar kalır.
   void setBistOpen(bool isOpen) => markets.markets = [
@@ -34,6 +37,7 @@ class FakeBackend {
     instrumentRepositoryProvider.overrideWithValue(instruments),
     marketRepositoryProvider.overrideWithValue(markets),
     portfolioRepositoryProvider.overrideWithValue(portfolios),
+    leagueRepositoryProvider.overrideWithValue(leagues),
     orders ?? orderRepositoryProvider.overrideWithValue(this.orders),
   ];
 }

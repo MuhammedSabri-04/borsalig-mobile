@@ -1,4 +1,4 @@
-// P05 – Periyodik yenileme kalıbı, P06 – provider'dan provider'a izleme
+// P05 – Periyodik yenileme kalıbı, P06 – provider'dan provider'a izleme, P07 – koşullu yenileme
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -18,11 +18,17 @@ mixin PeriodicRefresh<T> on AsyncNotifier<T> {
   /// Ekrandaki verinin yeni hâlini okur.
   Future<T> fetch();
 
+  /// Sırası gelen okuma yapılsın mı? Sadece zamanlayıcı bakar: aşağı çekme,
+  /// ekrana dönüş ve uygulamanın öne gelmesi her durumda okur.
+  bool get shouldPoll => true;
+
   /// `build` içinden bir kez çağrılır.
   void refreshEvery(Duration interval) {
     void start() {
       _timer?.cancel();
-      _timer = Timer.periodic(interval, (_) => refresh());
+      _timer = Timer.periodic(interval, (_) {
+        if (shouldPoll) refresh();
+      });
     }
 
     var isHidden = false;
@@ -40,7 +46,13 @@ mixin PeriodicRefresh<T> on AsyncNotifier<T> {
     ref.onResume(() {
       hiding?.cancel();
       start();
-      if (isHidden) Future.microtask(refresh);
+      if (isHidden) {
+        // Ekran dönerken başka bir kayda geçmişse (ör. portföy silindiyse)
+        // bu veriyi artık izleyen yoktur, okunmaz.
+        Future.microtask(() {
+          if (ref.mounted && !ref.isPaused) refresh();
+        });
+      }
       isHidden = false;
     });
     // Uygulama öne gelince bir kez hemen yenilenir.

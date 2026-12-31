@@ -1,13 +1,18 @@
-// P04 – Router testleri, P06 – gerçek emir ve portföy sayfaları
+// P04 – Router testleri, P06 – gerçek emir ve portföy sayfaları, P07 – ligler
 import 'package:borsalig_mobile/core/router/app_router.dart';
 import 'package:borsalig_mobile/core/router/route_guard.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/models/order.dart';
+import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/providers/app_providers.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
 import 'package:borsalig_mobile/providers/core_providers.dart';
 import 'package:borsalig_mobile/screens/auth/login_screen.dart';
 import 'package:borsalig_mobile/screens/dashboard/dashboard_screen.dart';
+import 'package:borsalig_mobile/screens/leagues/join_league_screen.dart';
+import 'package:borsalig_mobile/screens/leagues/league_detail_screen.dart';
+import 'package:borsalig_mobile/screens/leagues/league_form_screen.dart';
+import 'package:borsalig_mobile/screens/leagues/leagues_screen.dart';
 import 'package:borsalig_mobile/screens/menu/menu_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/screens/trading/orders_screen.dart';
@@ -19,6 +24,7 @@ import '../../support/fake_auth_repository.dart';
 import '../../support/fake_backend.dart';
 import '../../support/fake_settings_storage.dart';
 import '../../support/pump_session.dart';
+import '../../support/test_league_data.dart';
 import '../../support/test_portfolio_data.dart';
 import '../../support/test_users.dart';
 
@@ -28,12 +34,14 @@ void main() {
     FakeAuthRepository repository, {
     FakeSettingsStorage? settings,
   }) async {
+    final backend = FakeBackend();
+    backend.leagues.leagues = [league(campusId, role: 'OWNER')];
     final container = await pumpSession(
       tester,
       repository,
       savedToken: 'token-1',
       settings: settings,
-      overrides: FakeBackend().overrides,
+      overrides: backend.overrides,
     );
     final messages = <String>[];
     container.listen(messageProvider, (_, m) => messages.add(m!.text));
@@ -172,5 +180,70 @@ void main() {
     expect(find.byType(OrderResultScreen), findsNothing);
     expect(find.byType(OrdersScreen), findsOneWidget);
     expect(messages, isEmpty);
+  });
+
+  final leaguePages = [
+    (Routes.leagues, LeaguesScreen),
+    (Routes.league(campusId), LeagueDetailScreen),
+    (Routes.joinLeague, JoinLeagueScreen),
+    (Routes.newLeague, LeagueFormScreen),
+    (Routes.editLeague(campusId), LeagueFormScreen),
+  ];
+
+  testWidgets('FR-MOB-08 Yatırımcı beş lig sayfasını açar, join ve new id '
+      'sanılmaz', (tester) async {
+    final (_, router, messages) = await open(tester, FakeAuthRepository());
+    for (final (path, screen) in leaguePages) {
+      router.go(path);
+      await tester.pumpAndSettle();
+      expect(find.byType(screen), findsOneWidget, reason: path);
+      expect(router.state.uri.path, path);
+    }
+    expect(messages, isEmpty);
+  });
+
+  testWidgets('FR-MOB-08 İzleyici ligleri görür, form sayfalarını açamaz', (
+    tester,
+  ) async {
+    final (_, router, messages) = await open(
+      tester,
+      FakeAuthRepository(user: viewer),
+    );
+    for (final (index, (path, screen)) in leaguePages.indexed) {
+      messages.clear();
+      router.go(path);
+      await tester.pumpAndSettle();
+      final isAllowed = index < 2;
+      expect(
+        find.byType(isAllowed ? screen : DashboardScreen),
+        findsOneWidget,
+        reason: path,
+      );
+      expect(messages, isAllowed ? isEmpty : [noAccessMessage], reason: path);
+    }
+  });
+
+  testWidgets('FR-MOB-08 LEAGUE_READ yoksa Ligler ve detay açılmaz', (
+    tester,
+  ) async {
+    final (_, router, messages) = await open(
+      tester,
+      FakeAuthRepository(
+        user: const User(
+          id: 30,
+          email: 'x@example.com',
+          displayName: 'Yetkisiz',
+          roleCode: 'VIEWER',
+          permissions: {},
+        ),
+      ),
+    );
+    for (final path in [Routes.leagues, Routes.league(campusId)]) {
+      messages.clear();
+      router.go(path);
+      await tester.pumpAndSettle();
+      expect(find.byType(DashboardScreen), findsOneWidget, reason: path);
+      expect(messages, [noAccessMessage], reason: path);
+    }
   });
 }

@@ -1,4 +1,4 @@
-// P05 – Sayı ve zaman biçimleri
+// P05 – Sayı ve zaman biçimleri, P07 – tarih
 
 /// Para, fiyat, oran ve zamanın ekranda yazılışı (02 "Mobilde ortak
 /// kurallar"). Sadece gösterim içindir, burada hesap yapılmaz.
@@ -33,8 +33,11 @@ abstract final class Formatters {
       'binde ${_number(rate * 1000, 2, minDecimals: 0)}';
 
   /// `21.12.2026 10:00`. Backend'in İstanbul saati dönüştürülmez (M27).
-  static String dateTime(DateTime time) =>
-      '${_two(time.day)}.${_two(time.month)}.${time.year} ${_clock(time)}';
+  static String dateTime(DateTime time) => '${date(time)} ${_clock(time)}';
+
+  /// `04.01.2027`
+  static String date(DateTime time) =>
+      '${_two(time.day)}.${_two(time.month)}.${time.year}';
 
   /// Grafikte: `24.12 14:12`
   static String shortDateTime(DateTime time) =>

@@ -1,5 +1,7 @@
-// P04 – Form kuralları
+// P04 – Form kuralları, P07 – lig formu
 import 'dart:convert';
+
+import 'package:borsalig_mobile/core/utils/decimal_input.dart';
 
 /// Alan geçerliyse null, değilse alanın altında görünecek mesaj.
 ///
@@ -39,6 +41,27 @@ abstract final class Validators {
     if (name.length > 50) return 'Görünen ad en fazla 50 karakter olabilir';
     return null;
   }
+
+  static String? leagueName(String? value) {
+    final length = _trimmed(value).length;
+    return length < 3 || length > 50 ? 'Lig adı 3-50 karakter olmalı' : null;
+  }
+
+  static String? startingBalance(String? value) {
+    final text = _trimmed(value);
+    final balance = parseDecimal(text);
+    if (balance == null || balance < 1000 || balance > 10000000) {
+      return 'Başlangıç bakiyesi 1.000 ile 10.000.000 arasında olmalı';
+    }
+    if (RegExp(r',\d{3,}$').hasMatch(text)) {
+      return 'Başlangıç bakiyesi en fazla 2 ondalık haneli olabilir';
+    }
+    return null;
+  }
+
+  /// Uzunluğa bakılmaz: boşlukla yapıştırılan kodu da backend kabul eder.
+  static String? inviteCode(String? value) =>
+      _trimmed(value).isEmpty ? 'Davet kodu boş olamaz' : null;
 
   static String _trimmed(String? value) => (value ?? '').trim();
 }
