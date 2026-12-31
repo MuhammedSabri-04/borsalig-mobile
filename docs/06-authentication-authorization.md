@@ -206,7 +206,7 @@ sequenceDiagram
 
 | Durum | Ne zaman ("Ortak kabul kuralları") | Mobil ne yapar |
 |---|---|---|
-| 200 | Başarılı, `RootEntity` (NFR-API-01) | `data` modele çevrilir. `POST /auth/logout`, `PUT /users/me/password`, `DELETE /admin/instruments/{id}`, `DELETE /leagues/{id}`, `DELETE /leagues/{id}/members/{userId}`, `POST /leagues/{id}/leave`, `PUT /notifications/read-all`, `DELETE /watchlists/{id}`, `DELETE /watchlists/{id}/items/{instrumentId}`, `DELETE /alerts/{id}`, `DELETE /announcements/{id}` ve `DELETE /admin/users/{id}` cevabında `data` null'dır, modele çevrilmez. Yazma işleminden sonra ilgili liste yenilenir |
+| 200 | Başarılı, `RootEntity` (NFR-API-01) | `data` modele çevrilir. `POST /auth/logout`, `PUT /users/me/password`, `DELETE /admin/instruments/{id}`, `DELETE /leagues/{id}`, `DELETE /leagues/{id}/members/{userId}`, `POST /leagues/{id}/leave`, `PUT /notifications/read-all`, `DELETE /notifications/{id}`, `DELETE /notifications/read`, `DELETE /watchlists/{id}`, `DELETE /watchlists/{id}/items/{instrumentId}`, `DELETE /alerts/{id}`, `DELETE /announcements/{id}` ve `DELETE /admin/users/{id}` cevabında `data` null'dır, modele çevrilmez. Yazma işleminden sonra ilgili liste yenilenir |
 | 400 | Validasyon: eksik alan, yanlış tip, aralık dışı değer; okunamayan JSON | `exception.message` iki tipte gelebilir, `ApiClient` ikisini de çözer. **Liste** `[{field, message}]` (alan hatası): formda ilgili alanların altında gösterilir (NFR-API-05); aynı alanda birden fazla hata tek satırda ", " ile birleşik gelir. Alan eşleşmezse veya form yoksa mesaj SnackBar'da. **Düz metin** (ör. "İstek gövdesi okunamadı"): SnackBar'da |
 | 401 | `exception.code` üç değerden biri (web Faz 4, 22 Ara): `1005` token yok, geçersiz, oynanmış, süresi dolmuş veya kullanıcı silinmiş (FR-AUTH-08…11) · `1007` hesap pasif, login'de ve eldeki token'la atılan istekte (FR-AUTH-07, 11) · `1008` e-posta veya şifre hatalı, sadece login (FR-AUTH-06) | Davranış HTTP 401'e göredir, kod sadece SnackBar metnini seçer. Login ve register cevabında: form hatası (backend mesajı), oturum zaten yok (M27). Diğer bütün isteklerde: token silinir, provider'lar temizlenir, Login'e gidilir. SnackBar: `1007`'de backend mesajı ("Hesabınız pasif"), `1005`'te ve kod okunamazsa mobilin kendi metni "Oturumun sona erdi, yeniden giriş yap" (karar 7, 22 Ara'da güncellendi: backend'in `1005` mesajı "Kimlik doğrulaması gerekli" kullanıcıya nedeni anlatmıyor) |
 | 403 | Gerekli yetki kodu yok **ya da kayıt başkasına ait** | `ApiError` mesajı SnackBar'da (ör. "Bu işlem için yetkiniz yok"). Oturum kapanmaz. `/users/me` yenilenir, menü ve butonlar yeni yetki listesine göre güncellenir (M27, FR-ROLE-04). Ekranın kendi yetkisi kalktıysa router kullanıcıyı Dashboard'a çıkarır (bölüm 6) |
@@ -391,7 +391,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | 11 Lig detayı | Ligi sil | `LEAGUE_CREATE` | `myRole` = `OWNER` ve `status` = `PENDING`. Onay diyaloğu | FR-LGE-21 |
 | 11 Lig detayı | Ligden ayrıl | `LEAGUE_JOIN` | `myRole` = `MEMBER`, `leftAt` boş, `status` = `PENDING` veya `ACTIVE`. `myRole` ayrılan üyede de `MEMBER` kalır, bu yüzden `leftAt`'e de bakılır. `ACTIVE`'de onay diyaloğu "Sıralamadan çıkarsın, tekrar katılamazsın" | FR-LGE-22…24 |
 | 11 Lig detayı | Davet kodu, kopyala | `LEAGUE_READ` | `inviteCode` doluysa (backend sadece ayrılmamış üyeye gönderir, diğerlerine null) | FR-LGE-11 |
-| 12 Bildirimler | Okundu yap, Tümünü okundu yap | Herkes | Kendi bildirimi | FR-NTF-02, 03 |
+| 12 Bildirimler | Okundu yap, Tümünü okundu yap, Sil, Okunmuşları sil | Herkes | Kendi bildirimi. Sadece "Okunmuşları sil" onay diyaloğu açar | FR-NTF-02, 03, 07, 08 |
 | 13 Profil | Adı kaydet | Herkes | — | FR-AUTH-13 |
 | 13 Profil | Şifre değiştir | Herkes | — | FR-AUTH-14 |
 | 13 Profil | Çıkış yap | Herkes | — | FR-AUTH-15 |
@@ -524,8 +524,8 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | `PUT/DELETE /watchlists/{id}`, `POST /watchlists/{id}/items`, `DELETE /watchlists/{id}/items/{instrumentId}` | `WATCHLIST_MANAGE` | Sahiplik | FR-WCH-03…07 |
 | `GET /alerts`, `POST /alerts` | `ALERT_MANAGE` | Kendi alarmları | FR-ALR-01, 06 |
 | `DELETE /alerts/{id}` | `ALERT_MANAGE` | Sahiplik | FR-ALR-07, 08 |
-| `GET /notifications`, `PUT /notifications/read-all`, `GET /notifications/unread-count` | Herkes | Kendi bildirimleri | FR-NTF-01, 03, 04 |
-| `PUT /notifications/{id}/read` | Herkes | Sahiplik | FR-NTF-02 |
+| `GET /notifications`, `PUT /notifications/read-all`, `DELETE /notifications/read`, `GET /notifications/unread-count` | Herkes | Kendi bildirimleri | FR-NTF-01, 03, 04, 08 |
+| `PUT /notifications/{id}/read`, `DELETE /notifications/{id}` | Herkes | Sahiplik | FR-NTF-02, 07 |
 | `GET /announcements` | Herkes | — | FR-ANN-01 |
 | `POST /announcements` | `ANNOUNCEMENT_CREATE` | — | FR-ANN-02 |
 | `PUT /announcements/{id}` | `ANNOUNCEMENT_UPDATE` | — | FR-ANN-03 |

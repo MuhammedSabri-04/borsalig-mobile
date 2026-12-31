@@ -410,7 +410,7 @@ Gerçekleşen işlemler. Sadece `FILLED` emir işlem kaydı üretir (FR-PRT-07).
 
 ### 19. notifications
 
-Uygulama içi bildirimler (push yok).
+Uygulama içi bildirimler (push yok). Kullanıcı kendi bildirimini siler (FR-NTF-07, 08): satır gerçekten silinir, başka tablo ona bağlı değildir.
 
 | Kolon | Tip | Null | Varsayılan | Kısıt | Açıklama (ilgili FR) |
 |---|---|---|---|---|---|

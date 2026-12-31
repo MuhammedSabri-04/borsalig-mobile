@@ -54,7 +54,7 @@ Biçimlendirme kendi yazdığımız tek bir yardımcıyla yapılır, `intl` pake
 
 Bilinmeyen bir değer gelirse kod olduğu gibi gösterilir, uygulama çökmez (NFR-API-03: sözleşme genişleyebilir).
 
-**Onay diyaloğu:** Silme, iptal ve ligden ayrılma gibi geri alınamayan işlemler önce onay ister (06 bölüm 7).
+**Onay diyaloğu:** Silme, iptal ve ligden ayrılma gibi geri alınamayan işlemler önce onay ister (06 bölüm 7). Tek istisna tek bir bildirimi silmektir (FR-NTF-07): bildirim silinince alarm, emir veya lig etkilenmez. Web arayüzü de böyledir.
 
 **Alt ekranlar (M30):** Form ve liste olan alt adımlar (Koduyla katıl, Alarm kur, Takip listesine ekle, Kullanıcı ekle, Varlık ekle, Duyuru yaz, Şifre değiştir) diyalog veya alt sayfa değil, geri tuşlu ayrı sayfadır. Liste `PLAN.md` "Alt ekranlar" tablosundadır.
 
@@ -280,6 +280,8 @@ Uygulama içi bildirimler, push yok. Ekranlar: 12 Bildirimler, AppBar'daki zil v
 | FR-NTF-04 | Okunmamış sayısı görülür | Bütün ekranlar | Zil ikonunda rozet: 0 ise gizli, 99'dan fazlaysa "99+". Yenileme FR-MOB-11 | Herkes |
 | FR-NTF-05 | Lig bitişi ve fiyat alarmı bildirim oluşturur | 12 Bildirimler | `LEAGUE_FINISHED` (kupa simgesi) ve `PRICE_ALERT` (zil simgesi) türleri Türkçe etiketiyle. Başlık ve metin backend'den hazır gelir, mobil yeniden kurmaz. Örnek alarm: "Fiyat alarmı: BTC" / "BTC 2.500,00 TL hedefinize ulaştı. Şu anki fiyat: 2.501,20 TL". Lig bildirimi ligden ayrılmamış her üyeye gelir, ayrılana gelmez; başlığı "Lig bitti", metni `<lig adı> ligi bitti. Kazanan: <görünen ad>` | Herkes |
 | FR-NTF-06 | Bekleyen emir gerçekleşince veya reddedilince bildirim | 12 Bildirimler | `ORDER_FILLED` (onay simgesi, yeşil) ve `ORDER_REJECTED` (uyarı simgesi, kırmızı). Metin backend'den hazır gelir: "Emriniz gerçekleşti" / "THYAO: 10 adet alış, 100,50 TL fiyattan" · "Emriniz reddedildi" / "THYAO: 10 adet alış. <ret nedeni>". Hemen gerçekleşen veya hemen reddedilen emir bildirim üretmez, sonucu emir ekranında görünür. Lig bitince iptal edilen emir de ayrı bildirim üretmez | Herkes |
+| FR-NTF-07 | Bir bildirim silinir | 12 Bildirimler | Satırı sola kaydırınca veya satır menüsünde "Sil". Okunmuş da okunmamış da silinir. Onay yok, geri alınamaz; SnackBar'da "Bildirim silindi". Başarıda satır kalkar, rozet yenilenir. 404'te (başka cihazda silinmiş) backend mesajı görünür ve satır yine kalkar | Herkes |
+| FR-NTF-08 | Okunmuş bildirimlerin hepsi silinir | 12 Bildirimler | Listenin üstünde "Okunmuşları sil" (yüklü satırlarda okunmuş varsa görünür), onay diyaloğu. Okunmamışlar kalır. Başarıda liste ve rozet yenilenir | Herkes |
 
 Mobilde karşılığı yok: —
 
@@ -527,11 +529,11 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 
 - **Amaç:** Uygulama içi bildirimleri okumak.
 - **Kim görür:** Giriş yapmış herkes; AppBar'daki zilden açılır.
-- **Görünen:** Sayfalı liste: tür simgesi ve rengi, başlık, metin, zaman; okunmamışlar kalın ve noktalı. Satırlar backend'in tarihine göre gün başlıkları altında toplanır ("24.12.2026"; "Bugün", "Dün" yazılmaz, M27). Listenin üstünde okunmamış sayısı ve "Tümünü okundu yap".
-- **İşlemler:** Dokununca okundu yapılır ve türüne göre 18 / 9 / 7 açılır (öneri). Tümünü okundu yap. Rozet her işlemden sonra yenilenir.
-- **API:** `GET /notifications?page=`, `PUT /notifications/{id}/read`, `PUT /notifications/read-all`, `GET /notifications/unread-count`.
+- **Görünen:** Sayfalı liste: tür simgesi ve rengi, başlık, metin, zaman; okunmamışlar kalın ve noktalı. Satırlar backend'in tarihine göre gün başlıkları altında toplanır ("24.12.2026"; "Bugün", "Dün" yazılmaz, M27). Listenin üstünde okunmamış sayısı, "Tümünü okundu yap" ve "Okunmuşları sil".
+- **İşlemler:** Dokununca okundu yapılır ve türüne göre 18 / 9 / 7 açılır (öneri). Tümünü okundu yap. Satırı kaydırınca veya satır menüsünden tek bildirimi sil. Okunmuşları sil (onay). Rozet her işlemden sonra yenilenir.
+- **API:** `GET /notifications?page=`, `PUT /notifications/{id}/read`, `PUT /notifications/read-all`, `DELETE /notifications/{id}`, `DELETE /notifications/read`, `GET /notifications/unread-count`.
 - **Boş:** "Bildirimin yok".
-- **Gereksinimler:** FR-NTF-01, FR-NTF-02, FR-NTF-03, FR-NTF-04, FR-NTF-05, FR-NTF-06, FR-ALR-03, FR-MOB-11, FR-MOB-14, INV-07.
+- **Gereksinimler:** FR-NTF-01, FR-NTF-02, FR-NTF-03, FR-NTF-04, FR-NTF-05, FR-NTF-06, FR-NTF-07, FR-NTF-08, FR-ALR-03, FR-MOB-11, FR-MOB-14, INV-07.
 
 ### 13. Profil
 

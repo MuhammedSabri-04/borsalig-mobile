@@ -222,7 +222,7 @@ Tarih: … · Prompt sürümü: v1 · Model / araç: … · Commit: (commit'ten 
 | Dosya | İçerik | Durum |
 |---|---|---|
 | [01-project-setup.md](01-project-setup.md) | `PLAN.md`, `AGENTS.md`, `CLAUDE.md` (P-1.1, P-1.2) | ✅ 17 Ara |
-| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01–09 ve 10 iskeleti ✅ (05, 07, 08, 09: P-2.11–P-2.14, 30 Ara). Faz 3 dokümanları ✅ (P-2.15, 30 Ara). Faz 4 dokümanları ✅ (P-2.16, 30 Ara). Faz 5 dokümanları ✅ (P-2.17, 31 Ara) |
+| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01–09 ve 10 iskeleti ✅ (05, 07, 08, 09: P-2.11–P-2.14, 30 Ara). Faz 3 dokümanları ✅ (P-2.15, 30 Ara). Faz 4 dokümanları ✅ (P-2.16, 30 Ara). Faz 5 dokümanları ✅ (P-2.17, bildirim silme P-2.18, 31 Ara) |
 
 ### Kod prompt'ları
 
@@ -237,6 +237,7 @@ Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşi
 | [P07](P07_league.md) | Ligler (`league`) | 5 | 9 Ligler, Koduyla katıl, 10 Lig oluştur/düzenle, 11 Lig detayı | P06 | FR-LGE-01…14, 16, 20…25 · FR-MOB-08, 09, 10, 13, 14 · INV-03…07 · NFR-MOB-01, 02, 06 | Çalıştırıldı (31 Ara, [rapor](raporlar/P07_rapor.md)) |
 | [P08](P08_watchlist-alerts.md) | İzleme listesi ve alarm (`watchlist-alerts`) | 5 | 17 İzleme listesi, 18 Fiyat alarmları, Takip listesine ekle, Alarm kur | P05, P07 | FR-WCH-01…06, 08 · FR-ALR-01, 03…07, 09 · FR-MKT-04 · FR-MOB-08, 09, 13, 14 · INV-07 · NFR-MOB-01, 02, 06 | Çalıştırıldı (31 Ara, [rapor](raporlar/P08_rapor.md)) |
 | [P09](P09_notification.md) | Bildirim (`notification`) | 5 | 12 Bildirimler, zil ve rozet | P06, P07, P08 | FR-NTF-01…06 · FR-ALR-03 · FR-MOB-07, 11, 14 · INV-07 · NFR-API-08 · NFR-MOB-01, 02, 06 | Çalıştırıldı (31 Ara, [rapor](raporlar/P09_rapor.md)) |
+| [P09B](P09B_notification-delete.md) | Bildirim silme (`notification-delete`) | 5 | 12 Bildirimler | P09, web B21 | FR-NTF-04, 07, 08 · FR-MOB-14 · INV-07 · NFR-MOB-01, 02, 06 | Taslak (31 Ara) |
 | P10 | Dashboard, profil ve ayarlar (`dashboard`) | 6 | 3 Dashboard, 13 Profil, 19 Ayarlar | P07, P08 | ANN, AUTH, FR-MOB | Planlandı |
 | P11 | Kullanıcı yönetimi (`user-management`) | 6 | 14 Kullanıcı yönetimi | P04 | USR | Planlandı |
 | P12 | Rol yönetimi (`role-management`) | 6 | 15 Rol ve yetki yönetimi | P04 | ROLE | Planlandı |
@@ -258,7 +259,7 @@ Bir işin hangi parçasının hangi prompt'ta yapılacağı burada durur; prompt
 | Ayarlar (19) | P03 `SettingsStorage` ve varsayılanlar | P05 yenileme aralığını okur · P10 ekranı |
 | Geliştirici modu (FR-MOB-13) | P03 `PermissionGate` desteği · P04 route korumasında | P06 İzleyici'nin 403 denemesi, testle · P10 anahtarı (sadece debug) ve aynı denemenin emülatörde yapılması |
 | Periyodik yenileme (FR-MOB-10) | P05 ortak kalıp, ekran 4 ve 5 | P06 emir formu ve portföy · P07 lig detayı (sadece süren ligde) · P09 okunmamış sayısı |
-| Sayfalı liste (FR-MOB-14) | P05 ortak kalıp, ekran 4 | P06 emirler ve işlemler · P07 ligler · P08 alarmlar · P09 bildirimler · P10 duyurular · P11 kullanıcılar |
+| Sayfalı liste (FR-MOB-14) | P05 ortak kalıp, ekran 4 | P06 emirler ve işlemler · P07 ligler · P08 alarmlar · P09 bildirimler · P09B satır silme (`removeItem`) · P10 duyurular · P11 kullanıcılar |
 | Tablet düzeni (NFR-MOB-01), ertelendi (M40) | P04 yan menü | P05 4 → 5 · P07 9 → 11 · P11 kullanıcı listesi ve detayı |
 | Varlık detayı (5) butonları | P05 ekranın kendisi | P06 "Al" ve "Sat" · P08 "Takip listesine ekle" ve "Alarm kur" |
 | Üst çubuk simgeleri | P04 üst çubuk | P08 alarm ve takip kısayolları · P09 zil ve rozet (FR-MOB-11) |

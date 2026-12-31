@@ -6,7 +6,7 @@ tags: [borsalig, mobil, pdd, api]
 
 Mobilin kullandığı `/api/v1` sözleşmesi: hangi ekran hangi adresi çağırır, ne gönderir, ne alır, hangi hatayı görür. Model (`fromJson` / `toJson`), repository ve hata çözümlemesi bu dosyadan yazılır.
 
-**Kaynaklar:** Canlı şema `https://borsalig.onrender.com/v3/api-docs` (30 Ara 2026, 66 endpoint). Şemada olmayan bilgiler (null olabilme, kısıtlar, hata mesajları, sıralama) `borsalig-web` kodundan okundu (`dto`, `service/impl`, `handler`, `exception`; web `3b62068`). Hata örnekleri canlı sunucunun gerçek cevaplarıdır.
+**Kaynaklar:** Canlı şema `https://borsalig.onrender.com/v3/api-docs` (30 Ara 2026, 66 endpoint; 31 Ara'da iki bildirim silme adresiyle 68). Şemada olmayan bilgiler (null olabilme, kısıtlar, hata mesajları, sıralama) `borsalig-web` kodundan okundu (`dto`, `service/impl`, `handler`, `exception`; web `3b62068`; bildirim silme `0d3e96e`). Hata örnekleri canlı sunucunun gerçek cevaplarıdır.
 
 **Diğer dosyalarla sınır:** Hangi HTTP durumunda mobilin ne yapacağı [06](06-authentication-authorization.md) bölüm 4'te, ekranların davranışı [02](02-functional-requirements.md)'de, `ApiClient`'ın yapısı [03](03-technical-architecture.md)'tedir. Burada tekrar edilmez.
 
@@ -124,7 +124,7 @@ Sıra, ekranın çağırdığı sıradır. "→" bir öncekinin sonucuna bağlı
 | 9 Koduyla katıl | — | `POST /leagues/join` |
 | 10 Lig oluştur / düzenle | `GET /markets`, düzenlemede ayrıca `GET /leagues/{id}` | `POST /leagues`, `PUT /leagues/{id}`, düzenlemede `DELETE /leagues/{id}/members/{userId}` |
 | 11 Lig detayı ve sıralama (başlamamış ve biten lig dahil) | `GET /leagues/{id}` + `GET /leagues/{id}/ranking` | `DELETE /leagues/{id}/members/{userId}`, `DELETE /leagues/{id}`, `POST /leagues/{id}/leave` |
-| 12 Bildirimler | `GET /notifications?page=` | `PUT /notifications/{id}/read`, `PUT /notifications/read-all` → `GET /notifications/unread-count` |
+| 12 Bildirimler | `GET /notifications?page=` | `PUT /notifications/{id}/read`, `PUT /notifications/read-all`, `DELETE /notifications/{id}`, `DELETE /notifications/read` → `GET /notifications/unread-count` |
 | 13 Profil | `GET /users/me` | `PUT /users/me` → `GET /users/me`; `POST /auth/logout` |
 | 13 Şifre değiştir | — | `PUT /users/me/password` |
 | 14 Kullanıcı yönetimi | `GET /admin/users?q=&role=&page=` | — |
@@ -1086,11 +1086,15 @@ Yollar taban adrese eklenir. "Herkes" giriş yapmış herkestir. **Hatalar** sü
 | `GET /notifications/unread-count` | Okunmamış sayısı | Herkes | — | `DtoUnreadCount` | — | FR-NTF-04 |
 | `PUT /notifications/{id}/read` | Okundu yapar | Herkes | — | `DtoNotification` | 403 · 404 "Bildirim bulunamadı" | FR-NTF-02 |
 | `PUT /notifications/read-all` | Hepsini okundu yapar | Herkes | — | null | — | FR-NTF-03 |
+| `DELETE /notifications/{id}` | Bildirimi siler | Herkes | — | null | 403 · 404 "Bildirim bulunamadı" | FR-NTF-07 |
+| `DELETE /notifications/read` | Okunmuşların hepsini siler | Herkes | — | null | — | FR-NTF-08 |
 
 - `GET /notifications`: Yeniden eskiye.
 - `GET /notifications/unread-count`: Rozet (FR-MOB-11).
 - `PUT /notifications/{id}/read`: Gövde yok.
 - `PUT /notifications/read-all`: Gövde yok.
+- `DELETE /notifications/{id}`: Gövde yok. Okunmamış bildirim de silinir, okunmamış sayısı 1 azalır. İkinci silme 404 alır.
+- `DELETE /notifications/read`: Gövde yok. Kullanıcının bütün okunmuş bildirimlerini siler, okunmamışlar kalır. Silinecek bildirim yoksa da 200.
 
 **Cevap `DtoNotification`**
 
@@ -1281,6 +1285,7 @@ Piyasa ve sektör ekleme, düzenleme ve silme mobilde yoktur, web arayüzünden 
 | B13 Simülatör durumu | ✅ | `running`, `intervalSeconds` |
 | B17 Emir verilebilir portföy | ✅ | `leagueStatus`, `leftAt` |
 | B19 Pasif varlıklar | ✅ | `includeInactive`, `active` |
+| B21 Bildirim silme | ✅ (31 Ara) | `DELETE /notifications/{id}`, `DELETE /notifications/read` |
 
 **Sonuç:** 20 ekranın çağırdığı bütün endpoint'ler canlıda var. Yeni bir backend isteği çıkmadı.
 
@@ -1295,7 +1300,7 @@ Piyasa ve sektör ekleme, düzenleme ve silme mobilde yoktur, web arayüzünden 
 
 ## 9. Doğrulama
 
-Bash aracında, proje kökünden. Şemadaki yollar ve alan adları bu dosyayla karşılaştırılır. Beklenen çıktı: `fark yok (66 endpoint, 49 model)`.
+Bash aracında, proje kökünden. Şemadaki yollar ve alan adları bu dosyayla karşılaştırılır. Beklenen çıktı: `fark yok (68 endpoint, 49 model)`.
 
 ```bash
 curl -s -m 170 https://borsalig.onrender.com/v3/api-docs -o /tmp/sema.json

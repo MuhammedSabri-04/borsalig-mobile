@@ -688,6 +688,66 @@ Kurallar:
 Bitti sayılır: altı dosya yazıldı, README'deki hızlı denetim her prompt için 7 veriyor, dokümanlar kullanıcıya kısaca gösterildi ve onayı bekleniyor. Commit ve push yalnız kullanıcı isteyince; doküman commit'i koddan önce ve ayrı.
 ```
 
+### P-2.18 – Bildirim silme dokümanları ve P09B (31 Ara 2026)
+
+İş üç mesajla geldi. İlki P09'un denemesinden sonra yazıldı, B21 bu mesajla açıldı:
+
+```text
+hepsi çalıştı ama bildirim silme gibi bir şey yok diğer sayfalar içinde kontrol et
+```
+
+İkincisiyle web oturumu için prompt istendi:
+
+```text
+durumu anlatan bir prompt ver ben web kısmına atayım iki tarafı da güncellemeyi unutmayalım
+```
+
+Web işi bitince kullanıcı oradaki oturumun özetini yapıştırdı (aynen). Mobil dokümanlar bu metne ve web kaynağına göre yazıldı:
+
+```text
+B21 – Bildirim silme (borsalig-web, 31 Aralık 2026)
+DURUM: CANLIDA. https://borsalig.onrender.com, commit 0d3e96e, pipeline yeşil.
+Canlıda iki adresin açık olduğu ve girişsiz 401 döndüğü denendi. Hesapla gerçek silme canlıda denenmedi, testlerle doğrulandı.
+
+ADRESLER (Authorization: Bearer <token>, yetki kodu yok, istek gövdesi yok)
+1) DELETE /api/v1/notifications/{id}   tek bildirim, okunmuş ya da okunmamış
+2) DELETE /api/v1/notifications/read   kendi okunmuşlarının hepsi, okunmamışlar kalır
+Başarı (ikisi de): 200 { "result": true, "data": null }
+2. adres silinecek bildirim yokken de 200 döner.
+
+HATALAR (ApiError: status, exception.code, exception.message)
+- 401 / 1005 "Kimlik doğrulaması gerekli": token yok (ikisi)
+- 403 / 1006 "Bu işlem için yetkiniz yok": başkasının bildirimi (1)
+- 404 / 1001 "Bildirim bulunamadı": yok ya da zaten silinmiş (1)
+- 400 / 1002 message = [{ "field": "id", "message": "Geçersiz değer" }]: id sayı değil (1)
+
+DAVRANIŞ
+- Okunmamış bildirim silinince unread-count 1 azalır.
+- Silme geri alınamaz.
+- Son sayfanın son kaydı silinirse o sayfa boş döner (content boş, totalPages > 0). Web son dolu sayfaya geçiyor.
+- 404'te web mesajı gösterip listeyi yeniliyor (başka cihazda silinmiş olabilir).
+
+NUMARALAR
+- Gereksinim: FR-NTF-07 (tek silme), FR-NTF-08 (okunmuşları silme). İlgili: FR-NTF-04, INV-07
+- Backend: P-9.7, AC-9.15…9.18 (docs/prompts/09-izleme-alarm-bildirim.md)
+- Web: P-11.13, AC-11.17…11.19 (docs/prompts/11-react-arayuzu.md)
+
+İZLENEBİLİRLİK
+- borsalig-web: NotificationServiceImpl#delete (FR-NTF-07), NotificationServiceImpl#deleteRead (FR-NTF-08)
+- Controller: NotificationControllerImpl#delete, #deleteRead
+- Testler: NotificationServiceImplTest (sadece FR-NTF-07), NotificationControllerTest,
+  WatchlistAlertAuthorizationTest, SecurityConfigTest
+- AI ajanı: EndpointTable (iki yeni satır), OwnershipScenario (başkasının bildirimini silme → 403)
+
+COMMIT'LER (hepsi main'de)
+- aa29db5 gereksinim ve prompt'lar
+- d2db78a backend, testler, ajan
+- 6676a78 web sayfası
+- 0d3e96e doğrulama kayıtları
+
+İSTENENDEN FARK: yok. Eski adresler, JSON alanları ve notifications tablosu değişmedi, migration yok.
+```
+
 ## Kabul kriterleri
 
 - **AC-2.1** (P-2.1) Plan, çelişkiler ve sorular dosya yazılmadan sunuldu; her soruda gerekçe ve öneri var.
@@ -714,6 +774,7 @@ Bitti sayılır: altı dosya yazıldı, README'deki hızlı denetim her prompt i
 - `05-ui-ux-guidelines.md`, `07-coding-standards.md`, `08-deployment.md` ve `09-api-specification.md`: Faz 1'in kapsamında değildi, Faz 2'de P-2.11–P-2.14 ile yazılır.
 - Modül dokümanları (`docs/modules/`): Faz 3–6'da, ilgili kodun önünde.
 - Web reposundaki değişiklikler (B17, 04'teki öneriler): web oturumunda yapılır.
+- **AC-2.18** (P-2.18) FR-NTF-07 ve 08 mobil 02'de web numarasıyla var; 06 ve 09'da iki adres, yetkisi ve hatası yazılı, 09'un şema denetimi 68 endpoint'te fark bulmuyor; `modules/notification.md` 11 başlık, P09B altı bölüm ve sürüm notları; her `K` satırının komutu veya [İNSAN] adımı var; P09'un kodu değişmedi.
 
 ## Çıktılar
 
@@ -725,6 +786,7 @@ Bitti sayılır: altı dosya yazıldı, README'deki hızlı denetim her prompt i
 - P-2.15: `docs/modules/user-management.md`, `docs/prompts/P03_mobile-skeleton.md`, `docs/prompts/P04_authentication.md`
 - P-2.16: `docs/modules/market.md`, `docs/modules/trading.md`, `docs/modules/portfolio.md`, `docs/prompts/P05_market.md`, `docs/prompts/P06_trading.md`
 - P-2.17: `docs/modules/league.md`, `docs/modules/watchlist-alerts.md`, `docs/modules/notification.md`, `docs/prompts/P07_league.md`, `docs/prompts/P08_watchlist-alerts.md`, `docs/prompts/P09_notification.md`
+- P-2.18: `docs/prompts/P09B_notification-delete.md` (yeni), `docs/modules/notification.md`, `docs/02-functional-requirements.md`, `docs/04-database-design.md`, `docs/05-ui-ux-guidelines.md`, `docs/06-authentication-authorization.md`, `docs/07-coding-standards.md` (bölüm 5.9), `docs/09-api-specification.md`
 
 ## Doğrulama
 
@@ -863,3 +925,4 @@ grep -cE "^### [0-9]+\. " docs/04-database-design.md                            
 | 31 Ara | P-2.11 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 05 §5: `ActionBar`, `SymbolLine`, `SplitRow`; `SelectMenu`, `PortfolioPicker`, `EmptyState`, `ProfitLossText`'in koddaki alanları | P06'nın kodundan sonra gerçek adlarla karşılaştırıldı | `e540b7d` |
 | 31 Ara | P-2.17 | Claude Code (masaüstü), Claude Opus 5.6 | `docs/modules/league.md`, `watchlist-alerts.md`, `notification.md` (11'er başlık), `docs/prompts/P07_league.md` (10 adım, 11 kriter), `P08_watchlist-alerts.md` (9 adım, 10 kriter), `P09_notification.md` (7 adım, 10 kriter) | Alanlar ve mesajlar web kaynağından okundu, 09 ile fark ve yeni backend isteği yok. Geri tuşu sırası, SnackBar ve tarih seçici `build/` altında dört testle denendi. Deneme, eylemi olan SnackBar'ın kendiliğinden kapanmadığını gösterdi. Kullanıcı dosyaları commit'ten önce görecek | `d10f81b` |
 | 31 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: "Şu an" ve Faz 5 doküman satırı; README indeksinde P07, P08 ve P09 taslak, bölünen işler tablosu; 10 §6; P05 ve P06 raporlarına commit numaraları | — | `d10f81b` |
+| 31 Ara | P-2.18 | Claude Code (masaüstü), Claude Opus 5.6 | `docs/prompts/P09B_notification-delete.md` (7 adım, 10 kriter); `modules/notification.md`, 02, 04, 05, 06, 07 §5.9 ve 09'da bildirim silme; README indeksi, `PLAN.md` B21 ve Faz 5, 10 §6 | Yapıştırılan özet web kaynağıyla ve canlı şemayla karşılaştırıldı, fark yok. Satır silme kalıbı `build/` altında geçici bir kopyada denendi: ilk hâli yenileme sürerken yapılan silmede bir bildirim atlıyordu, düzeltildi. Kullanıcı dosyaları commit'ten önce görecek | ⏳ |

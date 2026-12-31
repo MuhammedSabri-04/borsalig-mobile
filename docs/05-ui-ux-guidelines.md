@@ -193,7 +193,7 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `LeagueMembersSection` | `league_members_section.dart` | `league`, `onRemove`, `showInviteCode` | 10 (sadece düzenlemede), 11: davet kodu, "Kopyala", üyeler ve "Çıkar" |
 | `InstrumentRow` | `instrument_row.dart` | `symbol`, `name`, `price`, `note` (piyasa kodu, isteğe bağlı), `isPassive` ("Pasif" rozeti), `direction`, `trailing` (dokunma alanının dışındaki menü), `onTap` | 3, 4, 16, 17 |
 | `InstrumentSummary` | `instrument_summary.dart` | `instrument` | 5 Takip listesine ekle, Alarm kur: üstte sembol, ad, güncel fiyat |
-| `RowMenu` | `row_menu.dart` | `tooltip`, `options` (metin ve iş), `enabled`, `child` (simge yerine) | 8, 17, 18: satırın "⋮" menüsü ve "Listeyi düzenle" |
+| `RowMenu` | `row_menu.dart` | `tooltip`, `options` (metin ve iş), `enabled`, `child` (simge yerine) | 8, 12, 17, 18: satırın "⋮" menüsü ve "Listeyi düzenle" |
 | `LinkRow` | `link_row.dart` | `label`, `onTap` | 5, 8, 11: başka sayfayı açan satır |
 | `WatchlistShortcut`, `AlertsShortcut` | `top_bar_shortcuts.dart` | — | Üst bant: takip 4'te, alarm 3, 4, 8 ve 17'de. Yetkisi olmayanda çizilmez |
 | `InfoRow` | `info_row.dart` | `label`, `value` | 5, 6, 8, 11, 14, 19 |
@@ -309,7 +309,7 @@ Bildirimler her ekranın üst bandındaki zilden açılır. Menü öğeleri yetk
 | 11 Lig detayı | LigDetayi | Bantta ad ve durum, sekme (Sıralama / Bilgi) | `AppTabs`, `RankRow`, `InfoRow` | — |
 | 11 Başlamamış lig | LigBaslamadi | Davet kodu üstte, bilgiler, üyeler | `LeagueMembersSection`, `InfoRow`, `showConfirmDialog` | Düzenle (yanında Ligi sil) |
 | 11 Biten lig | LigBitti | Kazanan bandı, sabit sıralama | `RankRow`, `InfoBox` | — |
-| 12 Bildirimler | Bildirimler | Güne göre gruplu; okunmamış satırda nokta | `PagedListView` | Tümünü okundu yap (metin buton) |
+| 12 Bildirimler | Bildirimler | Güne göre gruplu; okunmamış satırda nokta; satır menüsü ve sola kaydırınca "Sil" | `PagedListView`, `RowMenu`, `showConfirmDialog` | Tümünü okundu yap, Okunmuşları sil (metin butonlar) |
 | Menü | Menu, MenuAdmin | Bantta ad ve rol; bölümlü menü satırları | `PermissionGate` | — |
 | 13 Profil | Profil | Ad alanı, e-posta, rol, şifre satırı, çıkış | `AppTextField`, `InfoRow`, `showConfirmDialog` | Kaydet |
 | 13 Şifre değiştir | SifreDegistir | Üç şifre alanı | `AppTextField`, `SubmitButton` | Şifreyi değiştir |

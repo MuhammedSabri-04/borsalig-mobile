@@ -4,24 +4,25 @@ tags: [borsalig, mobil, pdd, modül, bildirim]
 
 # Bildirim
 
-**Durum:** Bu dosya tek parçadır.
+**Durum:** İki parçadır. Silme, P09 denemesinde kullanıcının isteğiyle eklendi (`PLAN.md` B21).
 
 | Parça | Ekran | Prompt | Durum |
 |---|---|---|---|
 | **Bildirimler ve rozet** | 12 Bildirimler, üst banttaki zil | [P09](../prompts/P09_notification.md) | Yazıldı (31 Ara) |
+| **Bildirim silme** | 12 Bildirimler | [P09B](../prompts/P09B_notification-delete.md) | Kodu yazılmadı |
 
 ## 1. Amaç ve kapsam
 
 Kullanıcı uygulamada değilken olanları öğrenir: alarmı tetiklendi, ligi bitti, bekleyen emri gerçekleşti veya reddedildi. Bildirimler uygulama içidir. Üst banttaki zil okunmamış sayısını gösterir.
 
-**Karşılanan gereksinimler:** FR-NTF-01…06 · FR-ALR-03 (bildirim tarafı) · FR-MOB-11, 14 · INV-07.
+**Karşılanan gereksinimler:** FR-NTF-01…08 · FR-ALR-03 (bildirim tarafı) · FR-MOB-11, 14 · INV-07.
 
 **Bu modülde yoktur:**
 
 | Konu | Nerede |
 |---|---|
 | Telefona düşen (push) bildirim | Kapsam dışı (AGENTS) |
-| Bildirimi silme | API'de yok, `PLAN.md` B21 ile istendi |
+| Silinen bildirimi geri getirme | API'de yok, bu yüzden "Geri al" da yoktur |
 | Bildirimi okunmadı yapma | API'de yok |
 | Bildirimi doğuran kayda (o emre, o lige) gitme | Yok: cevapta kaydın id'si gelmez (02 açık nokta 2). Türün genel ekranı açılır |
 | Hemen gerçekleşen veya reddedilen emir | Bildirim üretmez, sonucu emir ekranındadır (FR-NTF-06) |
@@ -55,7 +56,7 @@ Mobilde veritabanı yoktur, bu modül cihazda bir şey saklamaz. Backend'de kull
 
 | Tablo | Bu modülde ne için |
 |---|---|
-| `notifications` | Tür, başlık, metin, okundu bilgisi, zaman. Satırları backend yazar, mobil sadece okundu yapar |
+| `notifications` | Tür, başlık, metin, okundu bilgisi, zaman. Satırları backend yazar, mobil okundu yapar ve siler |
 
 ## 4. Ekranlar: tasarım ve davranış
 
@@ -77,10 +78,13 @@ Alt menüsüz sayfa.
 
 | Öğe | Metin ve davranış |
 |---|---|
-| Üst satır | "3 okunmamış" ve metin buton "Tümünü okundu yap". Okunmamış yoksa satır çizilmez, istek sürerken buton kapalıdır |
+| Üst satır | "3 okunmamış", okunmamış yoksa "Hepsini okudun". Yanında metin butonlar: "Tümünü okundu yap" (okunmamış varsa) ve "Okunmuşları sil" (yüklü satırlarda okunmuş varsa). Sığmayan buton alt satıra iner. İkisi de yoksa satır çizilmez, istek sürerken ikisi de kapalıdır |
 | Gün başlığı | "24.12.2026". Günün ilk bildiriminin üstünde |
 | Satır | Solda tür simgesi, başlık, metin, saat ("24.12 14:12"). Okunmamışsa başlık kalın, solda nokta ve ekran okuyucuda "okunmamış" |
 | Dokunma | Okundu yapılır ve türün ekranı açılır (bölüm 5) |
+| Satırı silme | Sola kaydırınca kırmızı zeminde "Sil", cevap beklenirken "Siliniyor". Aynı iş satırın "⋮" menüsünde de vardır ("Sil"), `tooltip` "Fiyat alarmı: BTC seçenekleri" |
+| "Okunmuşları sil" onayı | "Okunmuş bildirimler silinsin mi?" · "Okunmuş bildirimlerinin hepsi silinir, geri getirilemez. Okunmamış olanlar kalır." · "Vazgeç", "Okunmuşları sil" |
+| Sonuç mesajları | "Bildirim silindi" · "Okunmuş bildirimler silindi" |
 
 | Durum | Görünen |
 |---|---|
@@ -110,7 +114,19 @@ Başlık ve metin backend'dendir ve değiştirilmez, "siz" dilinde kalabilir (M3
 | Emir bildirimi | Emirlerim seçili portföyle açılır. Emir başka portföydeyse kullanıcı portföyü değiştirir: bildirim hangi portföy olduğunu söylemez |
 | Sayı backend'indir | Rozet ve 12'nin üst satırı `unread-count`'tan gelir, yüklü satırlardan sayılmaz. Okundu işleminden sonraki okuma, o sırada süren okumanın bitmesini bekler: yoksa rozette eski sayı kalırdı |
 
-**Yenileme (FR-MOB-11):** Sayı 30 saniyede bir, uygulama öne gelince ve okundu işlemlerinden sonra istenir. Zil görünmüyorsa istek atılmaz. Liste periyodik değildir: açılınca ve aşağı çekince okunur, aşağı çekince sayı da istenir.
+**Silme (FR-NTF-07, 08):**
+
+| Kural | Ayrıntı |
+|---|---|
+| Tek bildirim onaysız silinir | Alarm, emir veya lig etkilenmez, web arayüzü de böyledir. Toplu silme onay ister (05 bölüm 12, 02 "Onay diyaloğu") |
+| Okunmamış da silinir | Silmek bildirimi okundu yapmaz ve sayfa açmaz |
+| Satırı cevap kaldırır | İstek sürerken satır durur, 200'de kalkar. Kaydırma yeri bozulmaz, gün başlığı kalan ilk satıra geçer |
+| Başka cihazda silinmişse | 404: "Bildirim bulunamadı" görünür, satır yine kalkar |
+| Sonraki sayfalar | Silinen satır yüzünden arada bildirim atlanmaz (07 bölüm 5.9). Yüklü satırların hepsi silindi ama sonrası varsa liste baştan okunur, "Bildirimin yok" görünmez |
+| "Okunmuşları sil" bütün sayfaları kapsar | Buton yüklü satırlara bakar: okunmuşlar henüz yüklenmemiş bir sayfadaysa o sayfa gelince görünür |
+| Toplu işlemler birbirini bekler | "Tümünü okundu yap" sürerken "Okunmuşları sil" kapalıdır, yoksa yeni okunanlar da silinirdi |
+
+**Yenileme (FR-MOB-11):** Sayı 30 saniyede bir, uygulama öne gelince, okundu ve silme işlemlerinden sonra istenir. Zil görünmüyorsa istek atılmaz. Liste periyodik değildir: açılınca ve aşağı çekince okunur, aşağı çekince sayı da istenir.
 
 ## 6. API / backend iletişimi
 
@@ -122,11 +138,13 @@ Bütün istekler token'lıdır, zaman aşımı 30 saniyedir.
 | Okunmamış sayısı | `GET /notifications/unread-count` | — | `{"count": 3}` |
 | Okundu yap | `PUT /notifications/{id}/read` | gövde yok | `AppNotification`, son hâli |
 | Tümünü okundu yap | `PUT /notifications/read-all` | gövde yok | null |
+| Bildirimi sil | `DELETE /notifications/{id}` | gövde yok | null |
+| Okunmuşları sil | `DELETE /notifications/read` | gövde yok | null. Silinecek bildirim yoksa da 200 |
 
 ## 7. Authentication ve authorization gereksinimleri
 
 - Giriş yapmış herkes açabilir, yetki kodu yoktur. Yeni kayıt olan ve yönetici rolleri de zili görür.
-- Bildirimler kişiseldir. Başkasının id'siyle gelen okundu isteğini backend 403 ile reddeder; mobil sadece kendi listesinden gelen id'leri kullanır (INV-07).
+- Bildirimler kişiseldir. Başkasının id'siyle gelen okundu ve silme isteğini backend 403 ile reddeder; mobil sadece kendi listesinden gelen id'leri kullanır (INV-07).
 - Girişsiz ekranda sayı istenmez. İstenseydi 401 dönerdi.
 - Çıkışta sayı ve liste bellekten silinir, sonraki kullanıcı öncekinin rozetini görmez (FR-MOB-07).
 
@@ -142,6 +160,8 @@ Bu modülde form yoktur.
 | Sonraki sayfa okunamadı | Altta mesaj ve "Tekrar dene" |
 | "Tümünü okundu yap" hatası | SnackBar, liste değişmez. Cevap gelmediyse "Sunucudan cevap gelmedi. İşlem yapılmış olabilir." |
 | Tek bildirimi okundu yapma hatası | Mesaj yok, okunmamış kalır |
+| Silme hatası (tek veya toplu) | SnackBar, liste değişmez. Cevap gelmediyse "Sunucudan cevap gelmedi. İşlem yapılmış olabilir.", istek kendiliğinden tekrarlanmaz |
+| Tek silmede 404 | SnackBar'da "Bildirim bulunamadı", satır kalkar |
 | 401, 403 | Oturum katmanı gösterir (user-management.md bölüm 8) |
 
 ## 9. Diğer modüllerle ilişkiler
@@ -166,15 +186,18 @@ Test adı gereksinim numarasıyla başlar. Testler sahte repository kullanır, c
 | FR-NTF-05, 06, FR-ALR-03 | Dört simge ve ekran okuyucudaki adı; backend metni aynen | Widget |
 | FR-MOB-07 | Kullanıcı değişince eski rozet hiçbir karede yok | Widget |
 | FR-MOB-14 | Liste sayfalı; gün başlığı sayfa sınırında tekrarlanmaz | Widget |
+| FR-NTF-07 | Kaydırınca ve menüden silinir; sayfa açılmaz, okundu isteği gitmez; istek sürerken ikinci istek yok; 404'te mesaj ve satır kalkar; diğer hatada satır kalır; gün başlığı kalan satıra geçer; sonraki sayfada satır atlanmaz | Provider, widget |
+| FR-NTF-08 | Okunmuş yokken buton yok; vazgeçince istek yok; onayda liste ve rozet yenilenir; hatada mesaj; diğer toplu işlem sürerken kapalı | Provider, widget |
 | NFR-API-03 | Bilinmeyen tür | Birim, widget |
 | NFR-API-08 | Gün, zaman dönüştürülmeden gruplanır | Birim |
 | NFR-MOB-01, 02 | 12 ve rozetli üst bant üç ölçüde ve 1,3 kat yazıda; yükleniyor, hata, boş | Widget |
 
-**Emülatörde, canlı backend'le [İNSAN]:** alarm, bekleyen emir ve lig bitişi bildirimleri (P09 adım 6).
+**Emülatörde, canlı backend'le [İNSAN]:** alarm, bekleyen emir ve lig bitişi bildirimleri (P09 adım 6), silme (P09B adım 6).
 
 ## 11. Kodlama standartları ve mimari kurallar
 
 - Yollar [07](../07-coding-standards.md) bölüm 3'e göredir: `INotificationRepository` ve `NotificationRepositoryImpl`, `lib/providers/notification_providers.dart`, `lib/screens/notifications/`, `lib/widgets/notification_bell.dart`.
-- Okundu işlemleri `notificationActionsProvider`'dan geçer: sayfa kapansa da istek ve rozetin yenilenmesi tamamlanır.
+- Okundu ve silme işlemleri `notificationActionsProvider`'dan geçer: sayfa kapansa da istek ve rozetin yenilenmesi tamamlanır.
+- Silinen satır `PagedNotifier.removeItem` ile çıkarılır, ekran listeyi kendisi değiştirmez.
 - Ekran türü yorumlamaz; simge ve hedef tek bir eşlemededir.
-- Her Dart dosyasının ilk satırı `// P09 – …`.
+- Her Dart dosyasının ilk satırı `// P09 – …`. Silme için değişen dosyada başlığa `P09B – …` eklenir.

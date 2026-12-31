@@ -1,6 +1,6 @@
 # P09 raporu
 
-Tarih: 31 Ara 2026 · Prompt sürümü: v1 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: ⏳
+Tarih: 31 Ara 2026 · Prompt sürümü: v1 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: doküman `bbc8062`, kod `42533a4`
 
 ## Adım sonuçları
 
