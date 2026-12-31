@@ -185,10 +185,11 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `AppTopBar` | `app_top_bar.dart` | `title`, `subtitle`, `showBack`, `actions`, `bottom` (bandın altındaki ek satır, ör. arama kutusu) | Girişli bütün ekranlar. Zil ve rozet içindedir |
 | `AppShell` | `app_shell.dart` | go_router'ın dalı | Alt menü veya yan menü |
 | `StatusBadge` | `status_badge.dart` | `label`, `tone` (`green`, `yellow`, `red`, `gray`) | Emir, lig, alarm, kullanıcı ve varlık durumu |
+| `LeagueStatusBadge` | `league_status_badge.dart` | `status` (null olabilir), `label` | 9 (P07). `StatusBadge`'in lig hâli: "Başlamadı" sarı, "Devam ediyor" yeşil, "Bitti" ve bilinmeyen durum gri |
 | `PriceText` | `price_text.dart` | `price`, `direction` (yukarı, aşağı, yok) | 3, 4, 5, 6, 17 (FR-MOB-15) |
 | `ProfitLossText` | `profit_loss_text.dart` | `amount`, `percent` (isteğe bağlı), `onAccent`, `style` | 3, 8, 11 |
-| `RankRow` | `rank_row.dart` | `rank`, `name`, `totalValue`, `profitLoss`, `isMe`, `large`, `medal` (sadece 11'de açık) | 3, 11 |
-| `LeagueMembersSection` | `league_members_section.dart` | lig detayı, `onRemove` | 10 (sadece düzenlemede), 11: davet kodu, "Kopyala", üyeler ve "Çıkar" |
+| `RankRow` | `rank_row.dart` | `rank`, `name`, `totalValue`, `profitLoss`, `isMe`, `medal` (sadece 11'de açık). `large` ana sayfa için P10'da eklenir | 3, 11 |
+| `LeagueMembersSection` | `league_members_section.dart` | `league`, `onRemove`, `showInviteCode` | 10 (sadece düzenlemede), 11: davet kodu, "Kopyala", üyeler ve "Çıkar" |
 | `InstrumentRow` | `instrument_row.dart` | `instrument`, `direction`, `onTap`; `trailing` P08'de eklenir | 3, 4, 16, 17 |
 | `InfoRow` | `info_row.dart` | `label`, `value` | 5, 6, 8, 11, 14, 19 |
 | `SelectMenu` | `select_menu.dart` | seçenekler (`note` satır sonu etiketi), seçili değer (null olabilir), `onChanged`, `framed`, `onBand`, `enabled`, `hasError` | 4 (sektör) ve `PortfolioPicker` |
@@ -198,7 +199,7 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `SplitRow` | `split_row.dart` | `left`, `right` | 7 (işlemler) ve 8. Yer yetmezse sağdaki alta iner |
 | `AppTabs` | `app_tabs.dart` | `labels`, `selected`, `onChanged`, `onBand` | 5 (grafik aralığı), 6, 7, 9, 11, 16, 17 |
 | `EqualColumns` | `equal_columns.dart` | `children`, `minColumnWidth` | `AppTabs` ve 4'teki piyasa süzgeci: sığarsa eşit sütunlar, sığmazsa yana kayar |
-| `AppTextField` | `app_text_field.dart` | `label`, `helper`, `errorText`, `obscure` | Bütün formlar |
+| `AppTextField` | `app_text_field.dart` | `label`, `helper`, `errorText`, `obscure`, `enabled`; P07'de `suffixText`, `inputFormatters`, `autocorrect` | Bütün formlar |
 | `SubmitButton` | `submit_button.dart` | `label`, `busyLabel`, `busy`, `onPressed`, `danger` | Bütün formlar |
 | `InfoBox` | `info_box.dart` | `message`, `tone` | 1 ve 2 (form hatası, kırmızı), 6 (kapalı piyasa), 8 (biten lig), 11 |
 | `RankBarsHeader` | `rank_bars_header.dart` | `busy`, `compact` | Açılış, 1. Beş çubuklu petrol bant (bölüm 11) |

@@ -82,7 +82,7 @@ Alt menünün dördüncü sekmesi, Portföy ile Menü arasında (`LEAGUE_READ`).
 |---|---|
 | Sekmeler | "Liglerim", "Tüm ligler". `LEAGUE_JOIN` yoksa sekme çizilmez, sadece bütün ligler listelenir (M8) |
 | Satır | Lig adı, durum rozeti ("Başlamadı" sarı, "Devam ediyor" yeşil, "Bitti" gri), `leftAt` doluysa ayrıca gri "Ayrıldın". Altında "04.01.2027 – 29.01.2027" ve "Başlangıç 100.000,00 ₺, 8 üye". Dokununca 11 |
-| Alt çubuk | Çerçeveli "Koduyla katıl" (`LEAGUE_JOIN`), dolu "Lig oluştur" (`LEAGUE_CREATE`). Biri görünmüyorsa diğeri tam genişliktedir, ikisi de yoksa çubuk yoktur |
+| Alt çubuk | Çerçeveli "Koduyla katıl" (`LEAGUE_JOIN`), dolu "Lig oluştur" (`LEAGUE_CREATE`). Biri görünmüyorsa diğeri tam genişliktedir, ikisi de yoksa çubuk yoktur. Alçak ekranda (yatay telefon) butonlar listenin başında durur ve onunla kayar |
 
 | Durum | Görünen |
 |---|---|
@@ -90,6 +90,7 @@ Alt menünün dördüncü sekmesi, Portföy ile Menü arasında (`LEAGUE_READ`).
 | Boş, Liglerim | "Henüz bir lige üye değilsin" · "Lig kur veya davet koduyla katıl" |
 | Boş, Tüm ligler | "Henüz lig yok" |
 | Aşağı çekme | "Ligler yenileniyor" |
+| Yenileme hatası | Eldeki liste kalır, "Ligler güncellenemiyor" |
 
 ### Koduyla katıl (`/leagues/join`)
 
@@ -134,7 +135,7 @@ Alt menü görünür (05 bölüm 7). Bantta lig adı, altında durum ve varsa "A
 | "Ligden ayrıl" | `canLeave` ise, en altta, kırmızı çerçeveli |
 | Kurucuya not | Başlamamış ligde "Ligden ayrılmak için ligi silmelisin" |
 
-Alt çubuk sadece `canManage` ise: kırmızı çerçeveli "Ligi sil", dolu "Düzenle".
+Alt çubuk sadece `canManage` ise: kırmızı çerçeveli "Ligi sil", dolu "Düzenle". Alçak ekranda çubuk içeriğin sonuna iner. Aşağı çekince "Lig yenileniyor" yazar.
 
 **Onay diyalogları:**
 

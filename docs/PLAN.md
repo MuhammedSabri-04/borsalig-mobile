@@ -8,7 +8,7 @@ tags: [borsalig, mobil, pdd, plan]
 > Ödev metni: `Mobil.txt` · Kod ve çalışma kuralları: [[AGENTS]] · Projenin bütün kararları: [BorsaLig.md (web reposu)](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md) · Web planı: [web PLAN.md](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/docs/PLAN.md)
 > Bu plan sadece **borsalig-mobile** (Flutter uygulaması + PDD dokümantasyonu). Backend ve web arayüzü `borsalig-web` reposunda.
 
-**Şu an:** Faz 4 bitti (31 Ara), sıradaki Faz 5. Faz 1'de (G1, 21 Ara) 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34). 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Web tarafı 28 Ara'da bitti (web Faz 10), 30 Ara'da mobile geçildi ve prompt şablonu genişletildi (M37). Aynı gün Faz 2'de 05, 07, 08 ve 09 yazıldı (P-2.11–P-2.14), API'de eksik çıkmadı; Faz 3'ün dokümanları da yazıldı (P-2.15). P03'ün kodu da aynı gün yazıldı; uygulama emülatörde açıldı, kablolu telefon denemesi kaldı. P04'ün kodu da yazıldı (giriş, kayıt, otomatik giriş, çıkış, sayfa koruması, alt menü). Kullanıcı canlı sunucuda kayıt, giriş, oturumun sürmesi ve çıkışı emülatörde doğruladı, Faz 3 bitti (30 Ara). Faz 4'ün dokümanları yazıldı (P-2.16): üç modül dokümanı, P05 ve P06; API'de eksik çıkmadı. Dokümanlar commit'lendi (`9934477`). P05'in kodu 31 Ara'da yazıldı: Piyasalar ve varlık detayı. Kullanıcı ikisini emülatörde canlı sunucuyla denedi, sekiz madde de çalıştı. P06'nın kodu da 31 Ara'da yazıldı: emir verme, Emirlerim, işlem geçmişi, portföy (428 test geçiyor). Kullanıcı on maddeyi canlı sunucuyla denedi, hepsi çalıştı; Faz 4 bitti (31 Ara). Faz 5'in dokümanları aynı gün yazıldı (P-2.17): lig, izleme listesi ve alarm, bildirim modülleri ile P07, P08 ve P09; API'de eksik çıkmadı, commit bekliyor. Sıradaki: P07'nin kodu (ligler). Kalan **[İNSAN]** denemeleri kodu engellemez: P04 9.2 ve 9.6–9.9 (Faz 2'den kalan dört rolle giriş 9.8'dir), P03 11.4 ve kablolu telefon
+**Şu an:** Faz 4 bitti (31 Ara), sıradaki Faz 5. Faz 1'de (G1, 21 Ara) 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34). 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Web tarafı 28 Ara'da bitti (web Faz 10), 30 Ara'da mobile geçildi ve prompt şablonu genişletildi (M37). Aynı gün Faz 2'de 05, 07, 08 ve 09 yazıldı (P-2.11–P-2.14), API'de eksik çıkmadı; Faz 3'ün dokümanları da yazıldı (P-2.15). P03'ün kodu da aynı gün yazıldı; uygulama emülatörde açıldı, kablolu telefon denemesi kaldı. P04'ün kodu da yazıldı (giriş, kayıt, otomatik giriş, çıkış, sayfa koruması, alt menü). Kullanıcı canlı sunucuda kayıt, giriş, oturumun sürmesi ve çıkışı emülatörde doğruladı, Faz 3 bitti (30 Ara). Faz 4'ün dokümanları yazıldı (P-2.16): üç modül dokümanı, P05 ve P06; API'de eksik çıkmadı. Dokümanlar commit'lendi (`9934477`). P05'in kodu 31 Ara'da yazıldı: Piyasalar ve varlık detayı. Kullanıcı ikisini emülatörde canlı sunucuyla denedi, sekiz madde de çalıştı. P06'nın kodu da 31 Ara'da yazıldı: emir verme, Emirlerim, işlem geçmişi, portföy (428 test geçiyor). Kullanıcı on maddeyi canlı sunucuyla denedi, hepsi çalıştı; Faz 4 bitti (31 Ara). Faz 5'in dokümanları aynı gün yazıldı (P-2.17): lig, izleme listesi ve alarm, bildirim modülleri ile P07, P08 ve P09; API'de eksik çıkmadı, dokümanlar commit'lendi (`d10f81b`). P07'nin kodu da 31 Ara'da yazıldı: ligler, koduyla katılma, lig formu, lig detayı ve sıralama (614 test geçiyor). Kullanıcı iki hesapla, gerçek telefonda ve canlı sunucuyla denedi, on madde de çalıştı. Sıradaki: P08'in kodu (izleme listesi ve alarmlar). Kalan **[İNSAN]** denemeleri kodu engellemez: P04 9.2 ve 9.6–9.9 (Faz 2'den kalan dört rolle giriş 9.8'dir), P03 11.4
 
 **İşaretler:** `- [ ]` yapılacak · `- [x]` bitti · #birlikte = birlikte, adım adım yapılır · 🔗 = web projesini etkiler
 
@@ -271,7 +271,7 @@ Sıra önemlidir: önce API (eksik çıkarsa web'in 2 Ocak akşamına kadar düz
 - [x] `services/`: `ApiClient` (dio, token ekleyen interceptor, `RootEntity`/`ApiError` çözümleme, 401'i bildirme; çıkış P04'te), `TokenStorage` (flutter_secure_storage), `SettingsStorage`
 - [x] `widgets/`: `LoadingView`, `ErrorView` (Tekrar dene), `EmptyState`, `PermissionGate`
 - [x] Yazı tipleri (P03 adım 3): Sofia Sans ve Sofia Sans Extra Condensed, `assets/fonts/`
-- [ ] **[İNSAN]** P03 emülatör denemesi (P03 adım 11, Android Studio anlatımı 08 bölüm 6). Emülatörde açıldı (30 Ara); adressiz çalıştırma ve kablolu telefon kaldı
+- [ ] **[İNSAN]** P03 emülatör denemesi (P03 adım 11, Android Studio anlatımı 08 bölüm 6). Emülatörde açıldı (30 Ara), kablolu telefonda çalıştı (31 Ara, P07 denemesi); adressiz çalıştırma kaldı
 - [x] `core/router/`: go_router, girişsiz kullanıcıyı login'e yönlendirme, yetki koduna göre route koruması ve alt menü (M6)
 - [x] Ekranlar: Login, Register, Dashboard (basit hâli), Menü. Otomatik giriş, çıkış (P04, 30 Ara)
 - [ ] **[İNSAN]** P04 emülatör denemesi, canlı sunucuyla (P04 adım 9). Kayıt, giriş, kapatıp açma, çıkış ve hata mesajları görüldü (30 Ara); pasifleştirme, klavye ve koyu tema, dört rol, release APK kaldı
@@ -304,14 +304,15 @@ Sıra önemlidir: önce API (eksik çıkarsa web'in 2 Ocak akşamına kadar düz
 
 Önce: `modules/league.md`, `modules/watchlist-alerts.md`, `modules/notification.md`, `prompts/P07_league.md`, `prompts/P08_watchlist-alerts.md`, `prompts/P09_notification.md`.
 
-- [x] Dokümanlar yazıldı (31 Ara, P-2.17); commit bekliyor
-- [ ] Ligler: `LEAGUE_JOIN` varsa liglerim + davet koduyla katılma, yoksa tüm ligler (M8)
-- [ ] Lig oluştur / düzenle (OWNER, başlamamış ligde), izinli piyasa seçimi. Düzenlemede davet kodu ve üyeler de görünür (M38)
-- [ ] Lig detayı ve sıralama: davet kodu sadece üyeye; OWNER için üye çıkarma ve ligi silme (başlamamış ligde); üye için ligden ayrılma (OWNER'da yok, biten ligde yok); biten ligde sabit sıralama ve kazanan (S13)
+- [x] Dokümanlar yazıldı (31 Ara, P-2.17) ve commit'lendi (`d10f81b`)
+- [x] Ligler: `LEAGUE_JOIN` varsa liglerim + davet koduyla katılma, yoksa tüm ligler (M8) (P07)
+- [x] Lig oluştur / düzenle (OWNER, başlamamış ligde), izinli piyasa seçimi. Düzenlemede davet kodu ve üyeler de görünür (M38) (P07)
+- [x] Lig detayı ve sıralama: davet kodu sadece üyeye; OWNER için üye çıkarma ve ligi silme (başlamamış ligde); üye için ligden ayrılma (OWNER'da yok, biten ligde yok); biten ligde sabit sıralama ve kazanan (S13) (P07)
+- [x] **[İNSAN]** P07 adım 9: iki hesapla deneme, on madde (31 Ara, gerçek telefonda)
 - [ ] Bildirimler: dört tür, okundu işaretleme, hepsini okundu yap, AppBar'daki zil ikonunda okunmamış rozeti (B8, 06 bölüm 6)
 - [ ] İzleme listesi (P2): ekle, çıkar, yeniden adlandır
 - [ ] Fiyat alarmları (P2): listele, kur, sil (düzenleme yok, M25)
-- [ ] Testler: sıralama ekranında Empty, davet kodu validasyonu
+- [x] Testler: davet kodu validasyonu, Ligler'de Empty (P07). Sıralama boş gelmez: kurucu her zaman üyedir
 - [ ] Bitiş raporları, 10'a satırlar
 
 **Bitti sayılır:** iki kullanıcı aynı lige katılıp sıralamada görünüyor, alarm tetiklenince bildirim geliyor.
