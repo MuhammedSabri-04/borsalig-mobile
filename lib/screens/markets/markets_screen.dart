@@ -1,4 +1,4 @@
-// P05 – Piyasalar ekranı
+// P05 – Piyasalar ekranı, P08 – takip ve alarm kısayolları
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/router/routes.dart';
@@ -10,6 +10,7 @@ import 'package:borsalig_mobile/widgets/app_top_bar.dart';
 import 'package:borsalig_mobile/widgets/empty_state.dart';
 import 'package:borsalig_mobile/widgets/instrument_row.dart';
 import 'package:borsalig_mobile/widgets/paged_list_view.dart';
+import 'package:borsalig_mobile/widgets/top_bar_shortcuts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -75,6 +76,7 @@ class _MarketsScreenState extends ConsumerState<MarketsScreen> {
     return Scaffold(
       appBar: AppTopBar(
         title: 'Piyasalar',
+        actions: const [WatchlistShortcut(), AlertsShortcut()],
         bottom: _SearchBar(
           controller: _search,
           onChanged: _onSearchChanged,
@@ -87,7 +89,10 @@ class _MarketsScreenState extends ConsumerState<MarketsScreen> {
         controller: _scroll,
         header: MarketFilter(filter: _filter, onChanged: _apply),
         itemBuilder: (context, item) => InstrumentRow(
-          instrument: item.instrument,
+          symbol: item.instrument.symbol,
+          name: item.instrument.name,
+          price: item.instrument.currentPrice,
+          note: item.instrument.marketCode,
           direction: item.direction,
           onTap: () => _open(item.instrument.id),
         ),

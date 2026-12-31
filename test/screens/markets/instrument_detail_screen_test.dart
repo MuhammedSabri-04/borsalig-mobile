@@ -1,4 +1,5 @@
-// P05 – Varlık detayı ekranı testleri, P06 – "Al", "Sat" ve pozisyon
+// P05 – Varlık detayı ekranı testleri, P06 – "Al", "Sat" ve pozisyon,
+// P08 – takip ve alarm bağlantıları
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -7,10 +8,12 @@ import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/providers/instrument_providers.dart';
 import 'package:borsalig_mobile/providers/market_providers.dart';
 import 'package:borsalig_mobile/providers/portfolio_providers.dart';
+import 'package:borsalig_mobile/screens/alerts/alert_form_screen.dart';
 import 'package:borsalig_mobile/screens/markets/instrument_detail_screen.dart';
 import 'package:borsalig_mobile/screens/markets/markets_screen.dart';
 import 'package:borsalig_mobile/screens/markets/price_chart.dart';
 import 'package:borsalig_mobile/screens/trading/order_screen.dart';
+import 'package:borsalig_mobile/screens/watchlist/add_to_watchlist_screen.dart';
 import 'package:borsalig_mobile/widgets/error_view.dart';
 import 'package:borsalig_mobile/widgets/loading_view.dart';
 import 'package:borsalig_mobile/widgets/refresh_bar.dart';
@@ -390,8 +393,15 @@ void main() {
         developerMode: true,
       );
       expect(find.text('Al'), findsOneWidget);
-      final tag = tester.getRect(find.text('geliştirici'));
-      expect(tag.right, lessThan(tester.view.physicalSize.width));
+      // İki bağlantı ve buton çifti, ayrı ayrı işaretli.
+      final tags = find.text('geliştirici');
+      expect(tags, findsNWidgets(3));
+      for (var i = 0; i < 3; i++) {
+        expect(
+          tester.getRect(tags.at(i)).right,
+          lessThan(tester.view.physicalSize.width),
+        );
+      }
       expect(backend.portfolios.listRequests, 0);
     });
 
@@ -434,6 +444,75 @@ void main() {
       await open(tester, id: 2);
       expect(find.textContaining('portföyünde'), findsNothing);
       expect(find.text('Al'), findsOneWidget);
+    });
+
+    Future<void> tapLink(WidgetTester tester, String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('FR-MKT-04 iki bağlantı varlığın kendi formunu açar', (
+      tester,
+    ) async {
+      await open(tester);
+      await tapLink(tester, 'Takip listesine ekle');
+      expect(
+        tester
+            .widget<AddToWatchlistScreen>(find.byType(AddToWatchlistScreen))
+            .instrumentId,
+        thyao.id,
+      );
+      await tester.tap(find.byTooltip('Geri'));
+      await tester.pumpAndSettle();
+
+      await tapLink(tester, 'Alarm kur');
+      expect(
+        tester
+            .widget<AlertFormScreen>(find.byType(AlertFormScreen))
+            .instrumentId,
+        thyao.id,
+      );
+      await tester.tap(find.byTooltip('Geri'));
+      await tester.pumpAndSettle();
+      expect(find.byType(InstrumentDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('FR-ALR-01 pasif varlıkta "Alarm kur" yok, listeye '
+        'eklenebilir', (tester) async {
+      backend.instruments.instruments = [instrument(1, 'THYAO', active: false)];
+      await open(tester);
+      expect(find.text('Alarm kur'), findsNothing);
+      expect(find.text('Takip listesine ekle'), findsOneWidget);
+    });
+
+    testWidgets('FR-WCH-08 "Takip listesine ekle" sadece Yatırımcıda '
+        'görünür', (tester) async {
+      for (final user in [investor, viewer, marketManager, admin]) {
+        await open(tester, auth: FakeAuthRepository(user: user));
+        expect(
+          find.text('Takip listesine ekle'),
+          user == investor ? findsOneWidget : findsNothing,
+          reason: user.roleCode,
+        );
+      }
+    });
+
+    testWidgets('FR-ALR-09 "Alarm kur" sadece Yatırımcıda görünür, yetki '
+        'kalkınca kaybolur', (tester) async {
+      for (final user in [viewer, marketManager, admin]) {
+        await open(tester, auth: FakeAuthRepository(user: user));
+        expect(find.text('Alarm kur'), findsNothing, reason: user.roleCode);
+      }
+      final auth = FakeAuthRepository();
+      final container = await open(tester, auth: auth);
+      expect(find.text('Alarm kur'), findsOneWidget);
+      auth.user = viewer;
+      await refreshPermissions(tester, container);
+      expect(find.byType(InstrumentDetailScreen), findsOneWidget);
+      expect(find.text('Alarm kur'), findsNothing);
+      expect(find.text('Takip listesine ekle'), findsNothing);
     });
   });
 }

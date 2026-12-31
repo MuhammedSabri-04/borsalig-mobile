@@ -1,8 +1,9 @@
-// P04 – Ana sayfa, ilk hâli
+// P04 – Ana sayfa, ilk hâli, P08 – alarm kısayolu
 import 'package:borsalig_mobile/providers/auth_providers.dart';
 import 'package:borsalig_mobile/widgets/app_top_bar.dart';
 import 'package:borsalig_mobile/widgets/confirm_dialog.dart';
 import 'package:borsalig_mobile/widgets/submit_button.dart';
+import 'package:borsalig_mobile/widgets/top_bar_shortcuts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,7 +38,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final theme = Theme.of(context);
     final user = ref.watch(currentUserProvider);
     return Scaffold(
-      appBar: const AppTopBar(title: 'Ana sayfa'),
+      appBar: const AppTopBar(title: 'Ana sayfa', actions: [AlertsShortcut()]),
       body: user == null
           // Çıkışta ekran kapanana kadar bir an kullanıcısız çizilir.
           ? const SizedBox.shrink()

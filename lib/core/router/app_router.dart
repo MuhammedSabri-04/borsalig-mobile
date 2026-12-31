@@ -1,5 +1,5 @@
 // P03 – Yönlendirme, P04 – sayfa koruması ve sekmeler, P05 – piyasalar,
-// P06 – emir ve portföy, P07 – ligler
+// P06 – emir ve portföy, P07 – ligler, P08 – izleme listeleri ve alarmlar
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
@@ -9,6 +9,8 @@ import 'package:borsalig_mobile/models/order.dart';
 import 'package:borsalig_mobile/providers/app_providers.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
 import 'package:borsalig_mobile/providers/settings_providers.dart';
+import 'package:borsalig_mobile/screens/alerts/alert_form_screen.dart';
+import 'package:borsalig_mobile/screens/alerts/alerts_screen.dart';
 import 'package:borsalig_mobile/screens/auth/login_screen.dart';
 import 'package:borsalig_mobile/screens/auth/register_screen.dart';
 import 'package:borsalig_mobile/screens/auth/splash_screen.dart';
@@ -24,6 +26,8 @@ import 'package:borsalig_mobile/screens/portfolio/portfolio_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_screen.dart';
 import 'package:borsalig_mobile/screens/trading/orders_screen.dart';
+import 'package:borsalig_mobile/screens/watchlist/add_to_watchlist_screen.dart';
+import 'package:borsalig_mobile/screens/watchlist/watchlists_screen.dart';
 import 'package:borsalig_mobile/widgets/app_shell.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -108,6 +112,38 @@ List<RouteBase> appRoutes() => [
     },
     builder: (context, state) => LeagueFormScreen(
       leagueId: int.tryParse(state.pathParameters['id']!) ?? 0,
+    ),
+  ),
+  GoRoute(
+    path: Routes.watchlists,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.watchlistManage},
+    },
+    builder: (context, state) => const WatchlistsScreen(),
+  ),
+  GoRoute(
+    path: Routes.addToWatchlistPattern,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.watchlistManage},
+    },
+    builder: (context, state) => AddToWatchlistScreen(
+      instrumentId: int.tryParse(state.pathParameters['id']!) ?? 0,
+    ),
+  ),
+  GoRoute(
+    path: Routes.alerts,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.alertManage},
+    },
+    builder: (context, state) => const AlertsScreen(),
+  ),
+  GoRoute(
+    path: Routes.newAlertPattern,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.alertManage},
+    },
+    builder: (context, state) => AlertFormScreen(
+      instrumentId: int.tryParse(state.pathParameters['id']!) ?? 0,
     ),
   ),
   // Her dal bir sekmedir ve kendi sayfa geçmişini tutar. Sıra ve sayı

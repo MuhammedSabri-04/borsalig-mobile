@@ -1,4 +1,4 @@
-// P03 – Uygulama kökü, P04 – mesajlar
+// P03 – Uygulama kökü, P04 – mesajlar, P08 – mesajın eylemi
 import 'package:borsalig_mobile/core/router/app_router.dart';
 import 'package:borsalig_mobile/core/theme/app_theme.dart';
 import 'package:borsalig_mobile/models/app_settings.dart';
@@ -23,7 +23,20 @@ class _BorsaLigAppState extends ConsumerState<BorsaLigApp> {
     if (message == null) return;
     _messenger.currentState
       ?..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(message.text)));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message.text),
+          action: switch (message.action) {
+            final action? => SnackBarAction(
+              label: action.label,
+              onPressed: action.onPressed,
+            ),
+            null => null,
+          },
+          // Eylemi olan mesaj, bu yazılmazsa kendiliğinden kapanmaz.
+          persist: false,
+        ),
+      );
   }
 
   @override

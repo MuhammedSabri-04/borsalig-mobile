@@ -1,9 +1,9 @@
-// P05 – Sekme şeridi
+// P05 – Sekme şeridi, P08 – kendi genişliğinde sekmeler
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/widgets/equal_columns.dart';
 import 'package:flutter/material.dart';
 
-/// Eşit genişlikte sekmeler. Seçili olanın altında 4 dp çizgi vardır.
+/// Yan yana sekmeler. Seçili olanın altında 4 dp çizgi vardır.
 class AppTabs extends StatelessWidget {
   const AppTabs({
     super.key,
@@ -11,6 +11,7 @@ class AppTabs extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.onBand = false,
+    this.equalWidth = true,
   });
 
   final List<String> labels;
@@ -20,9 +21,13 @@ class AppTabs extends StatelessWidget {
   /// Petrol bant üstündeyse yazı ve çizgi açık renktir.
   final bool onBand;
 
+  /// Metinleri kullanıcının yazdığı sekmelerde false: her sekme kendi metni
+  /// kadar geniştir, şerit yana kayar. Yoksa tek uzun ad hepsini genişletirdi.
+  final bool equalWidth;
+
   @override
-  Widget build(BuildContext context) => EqualColumns(
-    children: [
+  Widget build(BuildContext context) {
+    final tabs = [
       for (final (index, label) in labels.indexed)
         _Tab(
           label: label,
@@ -30,8 +35,79 @@ class AppTabs extends StatelessWidget {
           onBand: onBand,
           onTap: () => onChanged(index),
         ),
-    ],
+    ];
+    return equalWidth
+        ? EqualColumns(children: tabs)
+        : _ScrollingTabs(selected: selected, children: tabs);
+  }
+}
+
+/// Yana kayan şerit. Seçilen sekme kendini ekranın içine getirir.
+class _ScrollingTabs extends StatelessWidget {
+  const _ScrollingTabs({required this.selected, required this.children});
+
+  final int selected;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.centerLeft,
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Row(
+        children: [
+          for (final (index, tab) in children.indexed)
+            _KeptVisible(
+              selected: index == selected,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: tab,
+              ),
+            ),
+        ],
+      ),
+    ),
   );
+}
+
+class _KeptVisible extends StatefulWidget {
+  const _KeptVisible({required this.selected, required this.child});
+
+  final bool selected;
+  final Widget child;
+
+  @override
+  State<_KeptVisible> createState() => _KeptVisibleState();
+}
+
+class _KeptVisibleState extends State<_KeptVisible> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selected) _show();
+  }
+
+  @override
+  void didUpdateWidget(_KeptVisible oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selected && !oldWidget.selected) _show();
+  }
+
+  /// Sekmenin yeri çizimden sonra belli olur.
+  void _show() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    // `Scrollable.ensureVisible` sayfanın kendisini de kaydırırdı, burada
+    // sadece şerit kayar.
+    Scrollable.of(context).position.ensureVisible(
+      context.findRenderObject()!,
+      alignment: 0.5,
+      duration: const Duration(milliseconds: 200),
+    );
+  });
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _Tab extends StatelessWidget {

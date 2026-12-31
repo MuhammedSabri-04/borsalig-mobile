@@ -1,4 +1,5 @@
-// P05 – Varlık detayı ekranı, P06 – "Al", "Sat" ve pozisyon satırı
+// P05 – Varlık detayı ekranı, P06 – "Al", "Sat" ve pozisyon satırı,
+// P08 – takip ve alarm bağlantıları
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
@@ -18,6 +19,7 @@ import 'package:borsalig_mobile/widgets/app_tabs.dart';
 import 'package:borsalig_mobile/widgets/app_top_bar.dart';
 import 'package:borsalig_mobile/widgets/error_view.dart';
 import 'package:borsalig_mobile/widgets/info_row.dart';
+import 'package:borsalig_mobile/widgets/link_row.dart';
 import 'package:borsalig_mobile/widgets/loading_view.dart';
 import 'package:borsalig_mobile/widgets/permission_gate.dart';
 import 'package:borsalig_mobile/widgets/refresh_bar.dart';
@@ -165,6 +167,22 @@ class _Content extends StatelessWidget {
               : '${market.code}, ${market.currency}',
         ),
         InfoRow(label: 'Sektör', value: instrument.sectorName),
+        PermissionGate(
+          permission: Permissions.watchlistManage,
+          child: LinkRow(
+            label: 'Takip listesine ekle',
+            onTap: () => context.push(Routes.addToWatchlist(instrument.id)),
+          ),
+        ),
+        // Pasif varlığa alarm kurulamaz, listeye eklenebilir (S15).
+        if (instrument.active)
+          PermissionGate(
+            permission: Permissions.alertManage,
+            child: LinkRow(
+              label: 'Alarm kur',
+              onTap: () => context.push(Routes.newAlert(instrument.id)),
+            ),
+          ),
         const SizedBox(height: 24),
       ],
     );

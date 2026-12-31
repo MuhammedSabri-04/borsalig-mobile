@@ -1,5 +1,6 @@
 // P04 – Ekranların ölçü ve kontrast testleri, P05 – Piyasalar ve varlık detayı,
-// P06 – emir ve portföy ekranları, P07 – lig ekranları
+// P06 – emir ve portföy ekranları, P07 – lig ekranları, P08 – izleme listeleri
+// ve alarmlar
 import 'dart:async';
 import 'dart:math';
 
@@ -12,6 +13,7 @@ import 'package:borsalig_mobile/models/league.dart';
 import 'package:borsalig_mobile/models/order.dart';
 import 'package:borsalig_mobile/models/price_point.dart';
 import 'package:borsalig_mobile/models/user.dart';
+import 'package:borsalig_mobile/models/watchlist.dart';
 import 'package:borsalig_mobile/screens/markets/market_filter.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/widgets/app_tabs.dart';
@@ -22,9 +24,11 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../support/fake_alert_repository.dart';
 import '../support/fake_auth_repository.dart';
 import '../support/fake_backend.dart';
 import '../support/fake_settings_storage.dart';
+import '../support/fake_watchlist_repository.dart';
 import '../support/pump_app.dart';
 import '../support/pump_session.dart';
 import '../support/test_league_data.dart';
@@ -198,6 +202,46 @@ League _longOwnLeague({String status = 'PENDING', String? role = 'OWNER'}) =>
         member(15, _longName),
       ],
     );
+
+/// 50 karakterlik liste adı.
+final _longListName = '${'Uzun adlı liste ' * 3}12';
+
+/// Uzun adlı on liste, pasif ve en uzun sembollü varlıklar, en geniş hedefler
+/// ve kapalı piyasa.
+List<Override> _watchlistOverrides({ApiException? writeError}) {
+  final backend = FakeBackend()..setBistOpen(false);
+  backend.instruments.instruments = _longInstruments;
+  backend.watchlists
+    ..writeError = writeError
+    ..lists = [
+      Watchlist(
+        id: 1,
+        name: _longListName,
+        items: [
+          for (final (index, symbol) in ['W' * 20, 'USDTRY'].indexed)
+            WatchlistItem(
+              instrumentId: 50 + index,
+              symbol: symbol,
+              name: 'Uzun adlı varlık ' * 6,
+              currentPrice: index == 0 ? 95000.1234 : 43.5,
+              active: index == 1,
+            ),
+        ],
+      ),
+      watchlist(2, 'Favoriler', ['THYAO']),
+      for (var i = 3; i <= 10; i++) watchlist(i, 'Liste $i'),
+    ];
+  backend.alerts
+    ..writeError = writeError
+    ..alerts = [
+      alert(1, symbol: 'W' * 20, targetPrice: 9999999999.9999),
+      alert(2, condition: 'BELOW', triggeredAt: DateTime(2026, 12, 24, 14)),
+    ];
+  return backend.overrides;
+}
+
+const _nameDialog = 'Liste adı penceresi';
+const _alertForm = 'Alarm kur';
 
 List<Override> _leagueOverrides({
   String status = 'PENDING',
@@ -500,17 +544,89 @@ final _cases = <String, _Case>{
     text: 'Sıralama bitiş anındaki değerlerle sabitlendi.',
     overrides: () => _leagueOverrides(status: 'FINISHED'),
   ),
+  'Takip ettiklerim': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _open(Routes.watchlists),
+    text: '95.000,1234',
+    overrides: _watchlistOverrides,
+  ),
+  'Takip ettiklerim, boş': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _open(Routes.watchlists),
+    text: 'Henüz listen yok',
+  ),
+  'Listeden çıkarma mesajı': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.watchlists)(tester);
+      await _tap(tester, find.byTooltip('USDTRY seçenekleri'));
+      await _tap(tester, find.text('Listeden çıkar'));
+    },
+    text: 'Geri al',
+    overrides: _watchlistOverrides,
+  ),
+  _nameDialog: _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.watchlists)(tester);
+      await _tap(tester, find.text('Yeni liste'));
+      await tester.enterText(find.byType(TextField), _longListName);
+      await _tap(tester, find.text('Listeyi oluştur'));
+    },
+    text: 'Bu adla bir listeniz var',
+    overrides: _watchlistOverrides,
+  ),
+  'Takip listesine ekle': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.addToWatchlist(1))(tester);
+      await _tap(tester, find.text('$_longListName listesine ekle'));
+    },
+    text: _error.message,
+    overrides: () => _watchlistOverrides(
+      writeError: ApiException(status: 409, message: _error.message),
+    ),
+  ),
+  'Fiyat alarmları': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _open(Routes.alerts),
+    text: '9.999.999.999,9999 ₺',
+    overrides: _watchlistOverrides,
+  ),
+  _alertForm: _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.newAlert(1))(tester);
+      await tester.enterText(find.byType(TextField), '9999999999,9999');
+      await _tap(tester, find.widgetWithText(FilledButton, 'Alarm kur'));
+    },
+    text: _error.message,
+    overrides: () => _watchlistOverrides(
+      writeError: ApiException(status: 422, message: _error.message),
+    ),
+  ),
 };
 
-/// Yazıların kontrastını hazır denetimle ölçer. Petrol banttaki sekmelerin
+/// Yazıların kontrastını hazır denetimle ölçer. Sekmelerin ve menü öğesinin
 /// yazısı incedir ve denetim kenarını yazı rengi sanabilir, onların rengi kendi
 /// testinde hesaplanır. Başka bir yazı yetersizse test düşer.
 Future<void> _expectReadable(WidgetTester tester) async {
   final reason = (await textContrastGuideline.evaluate(tester)).reason ?? '';
-  final onTabs = RegExp('label: "(Liglerim|Tüm ligler|Sıralama|Bilgi)"');
+  final measuredElsewhere = RegExp(
+    'label: "(Liglerim|Tüm ligler|Sıralama|Bilgi|'
+    'Favoriler|Liste \\d+|$_longListName|'
+    'Fiyat üstüne çıkınca|Fiyat altına inince|Fiyat alarmları)"',
+  );
   expect(
     'Expected contrast ratio'.allMatches(reason),
-    hasLength(onTabs.allMatches(reason).length),
+    hasLength(measuredElsewhere.allMatches(reason).length),
     reason: reason,
   );
 }
@@ -578,21 +694,59 @@ void main() {
     }
   });
 
-  testWidgets('NFR-MOB-11 banttaki sekmelerin yazıları iki temada okunur', (
+  testWidgets('NFR-MOB-11 menü öğelerinin yazıları iki temada okunur', (
     tester,
   ) async {
-    for (final name in ['Ligler', 'Lig detayı, süren']) {
+    for (final dark in [false, true]) {
+      await open(tester, _cases['Menü']!, dark: dark);
+      final tiles = find.byType(ListTile);
+      final surface = Theme.of(tester.element(tiles.first)).colorScheme.surface;
+      final texts = tester.renderObjectList<RenderParagraph>(
+        find.descendant(
+          of: tiles,
+          // Simge de yazı olarak çizilir, sadece metinlere bakılır.
+          matching: find.descendant(
+            of: find.byType(Text),
+            matching: find.byType(RichText),
+          ),
+        ),
+      );
+      expect([
+        for (final text in texts) text.text.toPlainText(),
+      ], contains('Fiyat alarmları'));
+      for (final text in texts) {
+        expect(
+          _contrast(text.text.style!.color!, surface),
+          greaterThanOrEqualTo(4.5),
+          reason: '${text.text.toPlainText()}, koyu: $dark',
+        );
+      }
+    }
+  });
+
+  testWidgets('NFR-MOB-11 sekmelerin yazıları iki temada okunur', (
+    tester,
+  ) async {
+    for (final (name, count) in [
+      ('Ligler', 2),
+      ('Lig detayı, süren', 2),
+      ('Takip ettiklerim', 10),
+      (_alertForm, 2),
+    ]) {
       for (final dark in [false, true]) {
         await open(tester, _cases[name]!, dark: dark);
         final tabs = find.byType(AppTabs);
-        final band = AppColors.of(tester.element(tabs)).band;
+        final context = tester.element(tabs);
+        final background = tester.widget<AppTabs>(tabs).onBand
+            ? AppColors.of(context).band
+            : Theme.of(context).colorScheme.surface;
         final texts = tester.renderObjectList<RenderParagraph>(
           find.descendant(of: tabs, matching: find.byType(RichText)),
         );
-        expect(texts, hasLength(2));
+        expect(texts, hasLength(count));
         for (final text in texts) {
           expect(
-            _contrast(text.text.style!.color!, band),
+            _contrast(text.text.style!.color!, background),
             greaterThanOrEqualTo(4.5),
             reason: '${text.text.toPlainText()}, koyu: $dark',
           );
@@ -647,6 +801,8 @@ void main() {
       (_joinError, 'Lige katıl'),
       (_leagueForm, 'Lig oluştur'),
       ('Ligi düzenle', 'Kaydet'),
+      (_nameDialog, 'Listeyi oluştur'),
+      (_alertForm, 'Alarm kur'),
     ]) {
       await open(tester, _cases[name]!, size: smallPhone, textScale: 1.3);
       tester.view.viewInsets = const FakeViewPadding(bottom: 280);

@@ -1,4 +1,7 @@
-// P04 – Router testleri, P06 – gerçek emir ve portföy sayfaları, P07 – ligler
+// P04 – Router testleri, P06 – gerçek emir ve portföy sayfaları, P07 – ligler,
+// P08 – izleme listeleri ve alarmlar
+import 'dart:async';
+
 import 'package:borsalig_mobile/core/router/app_router.dart';
 import 'package:borsalig_mobile/core/router/route_guard.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
@@ -7,6 +10,8 @@ import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/providers/app_providers.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
 import 'package:borsalig_mobile/providers/core_providers.dart';
+import 'package:borsalig_mobile/screens/alerts/alert_form_screen.dart';
+import 'package:borsalig_mobile/screens/alerts/alerts_screen.dart';
 import 'package:borsalig_mobile/screens/auth/login_screen.dart';
 import 'package:borsalig_mobile/screens/dashboard/dashboard_screen.dart';
 import 'package:borsalig_mobile/screens/leagues/join_league_screen.dart';
@@ -16,6 +21,9 @@ import 'package:borsalig_mobile/screens/leagues/leagues_screen.dart';
 import 'package:borsalig_mobile/screens/menu/menu_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/screens/trading/orders_screen.dart';
+import 'package:borsalig_mobile/screens/watchlist/add_to_watchlist_screen.dart';
+import 'package:borsalig_mobile/screens/watchlist/watchlists_screen.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -244,6 +252,77 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(DashboardScreen), findsOneWidget, reason: path);
       expect(messages, [noAccessMessage], reason: path);
+    }
+  });
+
+  final watchlistPages = [
+    (Routes.watchlists, WatchlistsScreen),
+    (Routes.addToWatchlist(1), AddToWatchlistScreen),
+  ];
+  final alertPages = [
+    (Routes.alerts, AlertsScreen),
+    (Routes.newAlert(1), AlertFormScreen),
+  ];
+
+  /// Sayfalar Yatırımcıda açılır, diğer üç rolde Ana sayfa ve mesaj görünür.
+  Future<void> expectInvestorOnly(
+    WidgetTester tester,
+    List<(String, Type)> pages,
+  ) async {
+    for (final user in [investor, viewer, marketManager, admin]) {
+      final (_, router, messages) = await open(
+        tester,
+        FakeAuthRepository(user: user),
+      );
+      for (final (path, screen) in pages) {
+        final reason = '${user.roleCode} $path';
+        final isAllowed = user == investor;
+        messages.clear();
+        unawaited(router.push(path));
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(isAllowed ? screen : DashboardScreen),
+          findsOneWidget,
+          reason: reason,
+        );
+        expect(
+          messages,
+          isAllowed ? isEmpty : [noAccessMessage],
+          reason: reason,
+        );
+        if (router.canPop()) router.pop();
+        await tester.pumpAndSettle();
+      }
+    }
+  }
+
+  testWidgets(
+    'FR-WCH-08 izleme listesi sayfaları sadece Yatırımcıya '
+    'açılır',
+    (tester) => expectInvestorOnly(tester, watchlistPages),
+  );
+
+  testWidgets(
+    'FR-ALR-09 alarm sayfaları sadece Yatırımcıya açılır',
+    (tester) => expectInvestorOnly(tester, alertPages),
+  );
+
+  testWidgets('FR-MOB-08 sayfa açıkken WATCHLIST_MANAGE veya ALERT_MANAGE '
+      'kalkarsa Ana sayfa', (tester) async {
+    for (final (path, screen) in [...watchlistPages, ...alertPages]) {
+      final repository = FakeAuthRepository();
+      final (container, router, messages) = await open(tester, repository);
+      unawaited(router.push(path));
+      await tester.pumpAndSettle();
+      expect(find.byType(screen), findsOneWidget, reason: path);
+
+      repository.user = viewer;
+      await refreshPermissions(tester, container);
+      expect(find.byType(screen), findsNothing, reason: path);
+      expect(find.byType(DashboardScreen), findsOneWidget, reason: path);
+      expect(messages, [noAccessMessage], reason: path);
+      // Ağaç boşaltılır: sonraki sayfa yeni oturumla açılır.
+      await tester.pumpWidget(const SizedBox.shrink());
     }
   });
 }

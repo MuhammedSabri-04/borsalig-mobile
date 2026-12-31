@@ -1,4 +1,4 @@
-// P06 – Portföy ekranı
+// P06 – Portföy ekranı, P08 – alarm kısayolu
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/core/utils/formatters.dart';
@@ -10,9 +10,11 @@ import 'package:borsalig_mobile/widgets/app_top_bar.dart';
 import 'package:borsalig_mobile/widgets/empty_state.dart';
 import 'package:borsalig_mobile/widgets/error_view.dart';
 import 'package:borsalig_mobile/widgets/info_box.dart';
+import 'package:borsalig_mobile/widgets/link_row.dart';
 import 'package:borsalig_mobile/widgets/loading_view.dart';
 import 'package:borsalig_mobile/widgets/portfolio_picker.dart';
 import 'package:borsalig_mobile/widgets/refresh_bar.dart';
+import 'package:borsalig_mobile/widgets/top_bar_shortcuts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,7 +52,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     final selected = ref.watch(selectedPortfolioProvider);
     if (selected == null) {
       return Scaffold(
-        appBar: const AppTopBar(title: 'Portföy'),
+        appBar: const AppTopBar(title: 'Portföy', actions: [AlertsShortcut()]),
         body: portfolios.hasError && !portfolios.isLoading
             ? ErrorView(
                 error: portfolios.error!,
@@ -119,7 +121,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
     );
     if (hasFixedTitle) {
       return Scaffold(
-        appBar: const AppTopBar(title: 'Portföy'),
+        appBar: const AppTopBar(title: 'Portföy', actions: [AlertsShortcut()]),
         body: content,
       );
     }
@@ -149,7 +151,7 @@ class _PortfolioScreenState extends ConsumerState<PortfolioScreen> {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
         child: InfoBox(message: notice, tone: InfoTone.gray),
       ),
-    _HistoryLink(onTap: () => context.push(Routes.trades)),
+    LinkRow(label: 'İşlem geçmişi', onTap: () => context.push(Routes.trades)),
     if (portfolio.holdings.isEmpty)
       EmptyState(
         title: 'Henüz pozisyonun yok',
@@ -203,10 +205,19 @@ class _Band extends StatelessWidget {
         children: [
           if (showTitle)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-              child: Text(
-                'Portföy',
-                style: styles.headlineMedium!.copyWith(color: colors.onBand),
+              padding: const EdgeInsets.only(left: 20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Portföy',
+                      style: styles.headlineMedium!.copyWith(
+                        color: colors.onBand,
+                      ),
+                    ),
+                  ),
+                  const AlertsShortcut(),
+                ],
               ),
             ),
           PortfolioPicker(
@@ -311,36 +322,6 @@ class _SummaryRow extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(Formatters.money(amount), style: style),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _HistoryLink extends StatelessWidget {
-  const _HistoryLink({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text('İşlem geçmişi', style: theme.textTheme.titleSmall),
-            ),
-            Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
           ],
         ),
       ),

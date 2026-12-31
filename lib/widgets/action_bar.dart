@@ -1,4 +1,4 @@
-// P06 – Alt eylem çubuğu
+// P06 – Alt eylem çubuğu, P08 – liste ekranlarında sabit durma ölçüsü
 import 'package:flutter/material.dart';
 
 /// Ekranın altındaki butonların çubuğu: üstte ince çizgi, tek [child].
@@ -6,6 +6,11 @@ class ActionBar extends StatelessWidget {
   const ActionBar({super.key, required this.child});
 
   final Widget child;
+
+  /// Alçak pencerede (yatay telefon) liste ekranının butonları altta sabit
+  /// durmaz, listeyle birlikte kayar. Yoksa satırlara yer kalmazdı.
+  static bool isPinned(BuildContext context) =>
+      MediaQuery.sizeOf(context).height >= 480;
 
   @override
   Widget build(BuildContext context) => Container(

@@ -1,4 +1,4 @@
-// P03 – Uygulama açılış testleri, P04 – mesajlar
+// P03 – Uygulama açılış testleri, P04 – mesajlar, P08 – mesajın eylemi
 import 'dart:async';
 
 import 'package:borsalig_mobile/app.dart';
@@ -80,5 +80,38 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('FR-WCH-06 eylemli mesajda buton çalışır ve mesajı kapatır', (
+    tester,
+  ) async {
+    final container = await pumpSession(tester, FakeAuthRepository());
+    var undone = 0;
+    container
+        .read(messageProvider.notifier)
+        .show('Çıkarıldı', action: MessageAction('Geri al', () => undone++));
+    await tester.pumpAndSettle();
+    expect(find.text('Çıkarıldı'), findsOneWidget);
+    await tester.tap(find.text('Geri al'));
+    await tester.pumpAndSettle();
+    expect(undone, 1);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('FR-WCH-06 eylemli mesaj basılmazsa kendiliğinden kapanır', (
+    tester,
+  ) async {
+    final container = await pumpSession(tester, FakeAuthRepository());
+    var undone = 0;
+    container
+        .read(messageProvider.notifier)
+        .show('Çıkarıldı', action: MessageAction('Geri al', () => undone++));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('Geri al'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
+    expect(undone, 0);
   });
 }

@@ -1,4 +1,4 @@
-// P04 – Menü öğeleri, P06 – Emirlerim
+// P04 – Menü öğeleri, P06 – Emirlerim, P08 – izleme listeleri ve alarmlar
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +39,20 @@ const menuItems = [
     icon: Icons.receipt_long_outlined,
     route: Routes.orders,
     anyOf: {Permissions.portfolioRead},
+  ),
+  MenuItem(
+    section: MenuSection.operations,
+    label: 'Takip ettiklerim',
+    icon: Icons.star_outline,
+    route: Routes.watchlists,
+    anyOf: {Permissions.watchlistManage},
+  ),
+  MenuItem(
+    section: MenuSection.operations,
+    label: 'Fiyat alarmları',
+    icon: Icons.alarm,
+    route: Routes.alerts,
+    anyOf: {Permissions.alertManage},
   ),
 ];
 

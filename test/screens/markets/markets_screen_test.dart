@@ -1,4 +1,4 @@
-// P05 – Piyasalar ekranı testleri
+// P05 – Piyasalar ekranı testleri, P08 – yeni satır alanları
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -49,7 +49,7 @@ void main() {
     for (final row in tester.widgetList<InstrumentRow>(
       find.byType(InstrumentRow),
     ))
-      row.instrument.symbol,
+      row.symbol,
   ];
 
   InstrumentFilter lastFilter() => repository.listRequests.last.filter;

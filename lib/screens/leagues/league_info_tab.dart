@@ -1,4 +1,4 @@
-// P07 – Lig detayının "Bilgi" sekmesi
+// P07 – Lig detayının "Bilgi" sekmesi, P08 – ortak bağlantı satırı
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/core/utils/formatters.dart';
@@ -7,6 +7,7 @@ import 'package:borsalig_mobile/providers/permission_providers.dart';
 import 'package:borsalig_mobile/providers/portfolio_providers.dart';
 import 'package:borsalig_mobile/widgets/info_row.dart';
 import 'package:borsalig_mobile/widgets/league_members_section.dart';
+import 'package:borsalig_mobile/widgets/link_row.dart';
 import 'package:borsalig_mobile/widgets/permission_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -94,28 +95,12 @@ class _MyPortfolioLink extends ConsumerWidget {
         .where((item) => item.leagueId == leagueId)
         .firstOrNull;
     if (portfolio == null) return const SizedBox.shrink();
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return InkWell(
+    return LinkRow(
+      label: 'Portföyüm',
       onTap: () {
         ref.read(selectedPortfolioIdProvider.notifier).select(portfolio.id);
         context.go(Routes.portfolio);
       },
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text('Portföyüm', style: theme.textTheme.titleSmall),
-            ),
-            Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
-          ],
-        ),
-      ),
     );
   }
 }

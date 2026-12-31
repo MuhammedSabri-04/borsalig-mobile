@@ -1,4 +1,4 @@
-// P04 – Form kuralı testleri, P07 – lig formu
+// P04 – Form kuralı testleri, P07 – lig formu, P08 – liste adı ve hedef fiyat
 import 'package:borsalig_mobile/core/utils/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -85,5 +85,42 @@ void main() {
     expect(Validators.inviteCode(' '), 'Davet kodu boş olamaz');
     expect(Validators.inviteCode(' kmp7x4qa '), isNull);
     expect(Validators.inviteCode('KMP'), isNull);
+  });
+
+  test('FR-WCH-01 liste adı boşluklar atılınca 1–50 karakterdir', () {
+    for (final name in ['', '   ']) {
+      expect(Validators.watchlistName(name), 'Liste adı boş olamaz');
+    }
+    expect(
+      Validators.watchlistName('a' * 51),
+      'Liste adı en fazla 50 karakter olabilir',
+    );
+    for (final name in ['a', ' ${'a' * 50} ']) {
+      expect(Validators.watchlistName(name), isNull, reason: name);
+    }
+  });
+
+  test('FR-ALR-01 hedef fiyat en az 0,0001, en fazla 10 tam ve 4 ondalık '
+      'hanedir', () {
+    for (final text in ['', ' ', ',']) {
+      expect(Validators.targetPrice(text), 'Hedef fiyat yaz', reason: text);
+    }
+    for (final text in ['0', '0,0', '0,00009']) {
+      expect(
+        Validators.targetPrice(text),
+        'Hedef fiyat en az 0,0001 olabilir',
+        reason: text,
+      );
+    }
+    for (final text in ['10000000000', '1,00005', '12345678901,5']) {
+      expect(
+        Validators.targetPrice(text),
+        'Hedef fiyat en fazla 10 tam ve 4 ondalık haneli olabilir',
+        reason: text,
+      );
+    }
+    for (final text in ['0,0001', '318,40', '318.40', '9999999999,9999']) {
+      expect(Validators.targetPrice(text), isNull, reason: text);
+    }
   });
 }

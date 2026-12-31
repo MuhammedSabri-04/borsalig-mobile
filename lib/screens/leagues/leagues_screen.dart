@@ -1,4 +1,4 @@
-// P07 – Ligler ekranı
+// P07 – Ligler ekranı, P08 – ortak çubuk ölçüsü
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/providers/league_providers.dart';
@@ -24,10 +24,6 @@ class LeaguesScreen extends ConsumerStatefulWidget {
 }
 
 class _LeaguesScreenState extends ConsumerState<LeaguesScreen> {
-  /// Bundan alçak pencerede (yatay telefon) butonlar listenin üstünde ve
-  /// onunla birlikte kayar, yoksa satırlara yer kalmazdı.
-  static const _pinnedActionsMinHeight = 480.0;
-
   int _tab = 0;
 
   @override
@@ -40,8 +36,7 @@ class _LeaguesScreenState extends ConsumerState<LeaguesScreen> {
     final list = leaguesProvider(scope);
     final notifier = ref.watch(list.notifier);
     final actions = _actions();
-    final isPinned =
-        MediaQuery.sizeOf(context).height >= _pinnedActionsMinHeight;
+    final isPinned = ActionBar.isPinned(context);
     return Scaffold(
       appBar: AppTopBar(
         title: 'Ligler',

@@ -1,4 +1,4 @@
-// P04 – Menü öğesi testleri, P06 – gerçek menü
+// P04 – Menü öğesi testleri, P06 – gerçek menü, P08 – takip ve alarm
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
@@ -62,17 +62,49 @@ void main() {
     ],
   );
 
+  /// Uygulamanın gerçek menüsünde kullanıcının gördükleri.
+  List<String> labels(User user) => [
+    for (final items in visibleSections(
+      menuItems,
+      user.permissions,
+      developerMode: false,
+    ).values)
+      for (final item in items) item.label,
+  ];
+
   test('FR-PRT-08 Yatırımcının menüsünde Emirlerim var, İzleyicide yok', () {
-    List<String> labels(User user) => [
-      for (final items in visibleSections(
-        menuItems,
-        user.permissions,
-        developerMode: false,
-      ).values)
-        for (final item in items) item.label,
-    ];
-    expect(labels(investor), ['Emirlerim']);
-    expect(labels(viewer), isEmpty);
+    expect(labels(investor), contains('Emirlerim'));
+    expect(labels(viewer), isNot(contains('Emirlerim')));
+  });
+
+  test('FR-MOB-09 İşlemler sırası: emirler, takip, alarmlar', () {
+    expect(labels(investor), [
+      'Emirlerim',
+      'Takip ettiklerim',
+      'Fiyat alarmları',
+    ]);
+  });
+
+  test('FR-WCH-08 "Takip ettiklerim" sadece Yatırımcının menüsündedir', () {
+    expect(labels(investor), contains('Takip ettiklerim'));
+    for (final user in [viewer, marketManager, admin]) {
+      expect(
+        labels(user),
+        isNot(contains('Takip ettiklerim')),
+        reason: user.roleCode,
+      );
+    }
+  });
+
+  test('FR-ALR-09 "Fiyat alarmları" sadece Yatırımcının menüsündedir', () {
+    expect(labels(investor), contains('Fiyat alarmları'));
+    for (final user in [viewer, marketManager, admin]) {
+      expect(
+        labels(user),
+        isNot(contains('Fiyat alarmları')),
+        reason: user.roleCode,
+      );
+    }
   });
 
   test('FR-MOB-09 öğeler koda göre süzülür, boş bölüm yazılmaz', () {

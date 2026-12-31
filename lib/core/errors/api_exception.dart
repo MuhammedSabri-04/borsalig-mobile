@@ -1,4 +1,4 @@
-// P03 – API hatası
+// P03 – API hatası, P08 – cevapsız yazma isteğinin metni
 class ApiException implements Exception {
   const ApiException({
     required this.message,
@@ -25,6 +25,11 @@ class ApiException implements Exception {
   final bool handledBySession;
 
   bool get isNetwork => status == null;
+
+  /// Yazma isteğinin hatasında gösterilecek metin. Cevap gelmediyse işlem
+  /// yapılmış olabilir, istek kendiliğinden yinelenmez (M27).
+  String get writeMessage =>
+      isNetwork ? 'Sunucudan cevap gelmedi. İşlem yapılmış olabilir.' : message;
 
   @override
   String toString() => 'ApiException($status, $code, $message)';

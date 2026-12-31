@@ -1,4 +1,5 @@
-// P05 – Fiyat, varlık satırı, sekme, seçim listesi ve küçük widget testleri
+// P05 – Fiyat, varlık satırı, sekme, seçim listesi ve küçük widget testleri,
+// P08 – satır menüsü ve "Pasif" rozeti
 import 'package:borsalig_mobile/core/theme/app_theme.dart';
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/models/priced_instrument.dart';
@@ -54,16 +55,14 @@ void main() {
       Column(
         children: [
           InstrumentRow(
-            instrument: instrument(
-              1,
-              'USDTRY',
-              name: 'Çok uzun adlı bir varlık ' * 4,
-              price: 95000,
-            ),
+            symbol: 'USDTRY',
+            name: 'Çok uzun adlı bir varlık ' * 4,
+            price: 95000,
+            note: 'FX',
             direction: PriceDirection.up,
           ),
           // Backend'in izin verdiği en uzun sembol 20 karakterdir.
-          InstrumentRow(instrument: instrument(2, 'W' * 20, price: 43.1234)),
+          InstrumentRow(symbol: 'W' * 20, name: 'Uzun', price: 43.1234),
         ],
       ),
       size: smallPhone,
@@ -84,7 +83,13 @@ void main() {
     var taps = 0;
     await pumpApp(
       tester,
-      InstrumentRow(instrument: thyao, onTap: () => taps++),
+      InstrumentRow(
+        symbol: thyao.symbol,
+        name: thyao.name,
+        price: thyao.currentPrice,
+        note: thyao.marketCode,
+        onTap: () => taps++,
+      ),
     );
     expect(tester.getSemantics(find.text('THYAO')).label.split('\n'), [
       'THYAO',
@@ -94,6 +99,47 @@ void main() {
     ]);
     await tester.tap(find.text('THYAO'));
     expect(taps, 1);
+    semantics.dispose();
+  });
+
+  testWidgets('FR-WCH-02 pasif varlık rozetli okunur, menü satırdan ayrıdır', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    var taps = 0;
+    var menuTaps = 0;
+    await pumpApp(
+      tester,
+      Align(
+        alignment: Alignment.topCenter,
+        child: InstrumentRow(
+          symbol: 'BTC',
+          name: 'Bitcoin',
+          price: 95000.1234,
+          isPassive: true,
+          onTap: () => taps++,
+          trailing: IconButton(
+            tooltip: 'BTC seçenekleri',
+            onPressed: () => menuTaps++,
+            icon: const Icon(Icons.more_vert),
+          ),
+        ),
+      ),
+      size: smallPhone,
+      textScale: 1.3,
+    );
+    expect(tester.takeException(), isNull);
+    // Menü, satırın okunan cümlesine karışmaz.
+    expect(tester.getSemantics(find.text('BTC')).label.split('\n'), [
+      'BTC',
+      'Bitcoin',
+      'Pasif',
+      '95.000,1234 lira',
+    ]);
+    await tester.tap(find.byTooltip('BTC seçenekleri'));
+    expect((taps, menuTaps), (0, 1));
+    await tester.tap(find.text('BTC'));
+    expect((taps, menuTaps), (1, 1));
     semantics.dispose();
   });
 

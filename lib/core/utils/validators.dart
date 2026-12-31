@@ -1,4 +1,4 @@
-// P04 – Form kuralları, P07 – lig formu
+// P04 – Form kuralları, P07 – lig formu, P08 – liste adı ve hedef fiyat
 import 'dart:convert';
 
 import 'package:borsalig_mobile/core/utils/decimal_input.dart';
@@ -62,6 +62,24 @@ abstract final class Validators {
   /// Uzunluğa bakılmaz: boşlukla yapıştırılan kodu da backend kabul eder.
   static String? inviteCode(String? value) =>
       _trimmed(value).isEmpty ? 'Davet kodu boş olamaz' : null;
+
+  static String? watchlistName(String? value) {
+    final name = _trimmed(value);
+    if (name.isEmpty) return 'Liste adı boş olamaz';
+    if (name.length > 50) return 'Liste adı en fazla 50 karakter olabilir';
+    return null;
+  }
+
+  static String? targetPrice(String? value) {
+    final text = _trimmed(value);
+    final price = parseDecimal(text);
+    if (price == null) return 'Hedef fiyat yaz';
+    if (price < 0.0001) return 'Hedef fiyat en az 0,0001 olabilir';
+    if (price >= 10000000000 || RegExp(r',\d{5,}$').hasMatch(text)) {
+      return 'Hedef fiyat en fazla 10 tam ve 4 ondalık haneli olabilir';
+    }
+    return null;
+  }
 
   static String _trimmed(String? value) => (value ?? '').trim();
 }

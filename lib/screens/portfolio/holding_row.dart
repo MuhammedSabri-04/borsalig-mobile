@@ -1,10 +1,11 @@
-// P06 – Pozisyon satırı
+// P06 – Pozisyon satırı, P08 – ortak satır menüsü
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/utils/formatters.dart';
 import 'package:borsalig_mobile/models/order.dart';
 import 'package:borsalig_mobile/models/portfolio.dart';
 import 'package:borsalig_mobile/widgets/permission_gate.dart';
 import 'package:borsalig_mobile/widgets/profit_loss_text.dart';
+import 'package:borsalig_mobile/widgets/row_menu.dart';
 import 'package:borsalig_mobile/widgets/split_row.dart';
 import 'package:borsalig_mobile/widgets/symbol_line.dart';
 import 'package:flutter/material.dart';
@@ -88,44 +89,16 @@ class HoldingRow extends StatelessWidget {
           if (onOrder != null)
             PermissionGate(
               permission: Permissions.orderCreate,
-              child: _OrderMenu(symbol: holding.symbol, onSelected: onOrder),
+              child: RowMenu(
+                tooltip: '${holding.symbol} seçenekleri',
+                options: [
+                  ('Al', () => onOrder(OrderSide.buy)),
+                  ('Sat', () => onOrder(OrderSide.sell)),
+                ],
+              ),
             ),
         ],
       ),
-    );
-  }
-}
-
-class _OrderMenu extends StatelessWidget {
-  const _OrderMenu({required this.symbol, required this.onSelected});
-
-  final String symbol;
-  final ValueChanged<OrderSide> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return PopupMenuButton(
-      tooltip: '$symbol seçenekleri',
-      icon: Icon(Icons.more_vert, color: scheme.onSurfaceVariant),
-      color: scheme.surface,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(4)),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      onSelected: onSelected,
-      itemBuilder: (context) => [
-        for (final (side, label) in [
-          (OrderSide.buy, 'Al'),
-          (OrderSide.sell, 'Sat'),
-        ])
-          PopupMenuItem(
-            value: side,
-            child: Text(label, style: theme.textTheme.bodyLarge),
-          ),
-      ],
     );
   }
 }
