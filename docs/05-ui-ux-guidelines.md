@@ -111,6 +111,21 @@ WCAG formülüyle hesaplandı. Metin için sınır 4,5, form kenarı ve grafik i
 - Madalya beyaz zeminde ve kehribar satırda dolgusuyla değil, `#0C2127` kenarıyla ayrılır (16,63 ve 10,51). Sıra bilgisi zaten içindeki numaradadır.
 - Sınırın altında kalanlar metin değildir ve tek bilgi taşımaz: göstergenin orta çubuğu `#D9820F` (2,94; yanında metin var), grafikte CRYPTO `#E08A1E` (2,68) ve FX `#8FB6BE` (2,19; her dilimin adı ve tutarı yanında yazar).
 
+### Uygulama simgesi (M43)
+
+Yükleme göstergesinin (`RankBarsIndicator`) durağan hâlidir: petrol zeminde, sola hizalı, aşağı doğru kısalan üç çubuk. Yazı ve harf yoktur. Tuvalde simge yoktu, 1 Oca'da kararlaştırıldı.
+
+| Parça | Renk | Genişlik oranı |
+|---|---|---|
+| Zemin | `#0B4A58` (`band`) | — |
+| 1. çubuk | `#FFFFFF` (`onBand`) | 1 |
+| 2. çubuk | `#FFC36B` (`accent`) | 0,72 |
+| 3. çubuk | `#FFFFFF` (`onBand`) | 0,44 |
+
+- Açık ve koyu temada aynıdır.
+- Android 8 ve üstünde uyarlanabilir simgedir: telefon kenarları yuvarlak da kare de kesse çubuklar tam görünür. Android 7'de köşeleri yuvarlatılmış resim kullanılır.
+- Ölçüleri ve dosyaları [P16](prompts/P16_release.md) bölüm 3.2 ve 3.4'tedir.
+
 ## 3. Yazı
 
 | Aile | Nerede | Kalınlık |

@@ -6,7 +6,7 @@ tags: [borsalig, mobil, pdd, yayın, android]
 
 Mobil uygulamanın derlenmesi, telefona kurulması ve canlı sunucuyla çalıştırılması. Backend'in yayını `borsalig-web` reposundadır (`docs/PLAN.md` K3, K4, K8); burada sadece mobilin bilmesi gerekenler yazılır. Şifre, bağlantı dizesi ve demo hesaplarının şifresi bu dosyada yer almaz.
 
-Bölüm 6'daki **Denendi** sütunu 30 Ara 2026 sonucudur.
+Bölüm 6'daki **Denendi** sütunu 30 Ara 2026 sonucudur. Sonradan denenen satırda tarihi yazar.
 
 ## 1. Genel resim
 
@@ -51,24 +51,22 @@ Tek yapılandırma değeri `API_BASE_URL`'dir. Koda yazılmaz, derlerken `--dart
 | `INTERNET` izni | `main` manifest'inde de var | `main` manifest'inde de | P03 ✅ |
 | Cleartext izni | Sadece debug manifest'inde | Sadece debug manifest'inde | P03 ✅ |
 | Yedekleme (`android:allowBackup`) | `false` | `false`: şifreli token yedekten dönünce okunamaz (06 bölüm 3) | P03 ✅ |
-| Uygulama simgesi | Flutter'ın varsayılanı | BorsaLig simgesi (öneri) | P16 |
-| Sürüm (`pubspec.yaml`) | `1.0.0+1` | Teslimde `1.0.0+1`. Sonraki her APK'da `+` sonrası bir artar | P16 |
-| Release imzası | Debug anahtarı | Bölüm 5 | P16 |
+| Uygulama simgesi | Flutter'ın varsayılanı | Petrol zeminde üç çubuk (M43, [05](05-ui-ux-guidelines.md) bölüm 2) | P16 adım 3 |
+| Sürüm (`pubspec.yaml`) | `1.0.0+1` | `1.0.0+1`, ilk teslim APK'sı. Sonraki her APK'da `+` sonrası bir artar | ✅ |
+| Release imzası | Debug anahtarı | Debug anahtarı (M42, bölüm 5) | ✅ |
 
 `INTERNET` izni eksik kalırsa debug sürüm çalışır, release APK hiçbir isteği gönderemez. Bu yüzden P03'te düzeltildi ve bölüm 8'de release APK'dan ayrıca okunur.
 
 ## 5. İmza
 
-`android/app/build.gradle.kts` şu an release derlemeyi de debug anahtarıyla imzalar. Bu APK telefona kurulur ve çalışır.
+**Karar A (M42, 1 Oca, kullanıcı):** Teslim APK'sı debug anahtarıyla imzalanır. Ödevde imza veya mağaza şartı yoktur, APK kullanıcının telefonuna kurulur. `android/app/build.gradle.kts` bunu zaten yapıyor, ayar değişmez.
 
 | Seçenek | Artı | Eksi |
 |---|---|---|
-| A. Debug anahtarı (şu anki) | Ek iş yok | Anahtar bilgisayara özeldir. Başka bilgisayarda derlenen APK eskisinin üstüne kurulmaz, önce eskisi silinir. Mağazaya konamaz |
+| A. Debug anahtarı (seçilen) | Ek iş yok | Anahtar bilgisayara özeldir. Başka bilgisayarda derlenen APK eskisinin üstüne kurulmaz, önce eskisi silinir. Mağazaya konamaz |
 | B. Kendi anahtarın | APK her bilgisayarda aynı imzayı taşır | Bir kez anahtar üretilir ve saklanır |
 
-**Öneri: B, P16'da.** Mağaza yayını olmadığı için vakit kalmazsa A teslim için yeterlidir.
-
-B seçilirse:
+B yapılmadı. İleride gerekirse (ör. mağaza yayını) adımları:
 
 1. **[İNSAN]** Anahtarı üretir, şifresini kendisi belirler ve saklar. Klasör reponun dışındadır:
 
@@ -114,14 +112,14 @@ Geri almak için aynı komutta yolun yerine `$null` yazılır. Paketler yeniden 
 | Test | `flutter test` | ✅ `PUB_CACHE` ayarlıyken. Ayarsız başlamadan duruyor |
 | Emülatörleri listele | `flutter emulators` | ✅ `Pixel_8` |
 | Emülatörü aç | `flutter emulators --launch Pixel_8` | ✅ (30 Ara, P03) |
-| Çalıştır, canlı | `flutter run --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1` | ✅ Android Studio'dan, emülatörde (30 Ara, P03). Telefonda denenmedi |
-| Çalıştır, yerel backend | `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1` | Denenmedi |
+| Çalıştır, canlı | `flutter run --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1` | ✅ Android Studio'dan, emülatörde (30 Ara, P03). Bilgisayara bağlı gerçek telefonda (31 Ara, P07) |
+| Çalıştır, yerel backend | `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1` | Denenmedi. İsteğe bağlı (P04 9.10), teslim için gerekmez |
 | Debug APK | `flutter build apk --debug --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1` | ✅ İlk derleme 341 sn sürdü, dosya 159 MB |
 | Release APK | `flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1` | ✅ İlk derleme 195 sn, P03'te 85 sn sürdü, dosya 47,0 MB. `INTERNET` izni var, emülatörde açıldı |
-| Bağlı cihaza kur | `flutter install --release` | Denenmedi |
+| Bağlı cihaza kur | `flutter install --release` | P16 adım 6'da denenir |
 | Bağlı cihazlar | `flutter devices` | ✅ Komut çalışıyor. Denendiğinde bağlı Android cihaz yoktu |
 
-"Denenmedi" yazanlar P03 ve P04'te denenir ve bu tablo güncellenir (bölüm 10). Tablet emülatörü şimdilik kurulmaz (M40).
+Tablet emülatörü kurulmaz (M41).
 
 ### Android Studio'dan çalıştırma
 
@@ -218,6 +216,7 @@ P16'da çalıştırılır, sonuç bitiş raporuna yazılır.
 
 ## 10. Açık noktalar
 
-- İmza seçeneği (bölüm 5): P16'dan önce kullanıcı karar verir.
-- "Denenmedi" yazan emülatör ve çalıştırma komutları P03'te; `flutter install --release` ve yerel `http://` adresiyle istek P04'te denenir (P03 henüz istek atmaz).
-- Uygulama simgesi: tasarımda yok. P16'da üç çubuklu işaretten türetilmesi önerilir.
+- İmza seçeneği (bölüm 5): kapandı (1 Oca). Debug anahtarı, M42.
+- `flutter install --release`: P16 adım 6'da denenir, sonuç bölüm 6'ya yazılır.
+- Yerel `http://` adresiyle çalıştırma: denenmedi. İsteğe bağlı (P04 9.10), teslim için gerekmez.
+- Uygulama simgesi: kapandı (1 Oca). Üç çubuklu işaret, M43. Dosyaları P16 adım 3'te üretilir.
