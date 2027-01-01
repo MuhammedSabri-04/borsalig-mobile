@@ -243,7 +243,7 @@ Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşi
 | [P12](P12_role-management.md) | Rol yönetimi (`role-management`) | 6 | 15 Roller ve yetkiler | P04, P10 | FR-ROLE-01…06 · FR-MOB-05, 06, 08, 09, 13 · INV-08 · NFR-MOB-01, 02, 06 | Çalıştırıldı (1 Oca, [rapor](raporlar/P12_rapor.md)) |
 | [P13](P13_market-management.md) | Piyasa ve varlık yönetimi (`market-management`) | 6 | 16 Piyasa yönetimi, Varlık ekle/düzenle, Duyuru yaz/düzenle | P05, P09B, P10 | FR-MKT-10…13 · FR-SIM-08…11 · FR-ANN-02…05 · FR-MOB-08, 09, 13, 14 · NFR-MOB-01, 02, 06 | Çalıştırıldı (1 Oca, [rapor](raporlar/P13_rapor.md)) |
 | [P14](P14_reporting.md) | Raporlar (`reporting`) | 6 | 20 Raporlar | P05, P10 | FR-RPT-01, 04 · FR-MOB-08, 09, 13 · NFR-MOB-01, 02, 06, 11 | Çalıştırıldı (1 Oca, [rapor](raporlar/P14_rapor.md)) |
-| [P15](P15_testing.md) | Test ve tutarlılık (`testing`) | 7 | `test/`, `docs/test-plan.md` | P03–P14 | FR-AUTH-11 · FR-MOB-09 · INV-01, 03, 05 · NFR-MOB-01, 08, 09, 10 | Taslak (1 Oca) |
+| [P15](P15_testing.md) | Test ve tutarlılık (`testing`) | 7 | `test/`, `docs/test-plan.md` | P03–P14 | FR-AUTH-11 · FR-MOB-09 · INV-01, 03, 05 · NFR-MOB-01, 08, 09, 10 | Çalıştırıldı (2 Oca, [rapor](raporlar/P15_rapor.md)) |
 | [P16](P16_release.md) | Yayın ve teslim (`release`) | 7 | Release APK, simge, kök `README.md`, demo provası | P15 | FR-MOB-12, 13 · NFR-MOB-05, 07, 08 | Taslak (1 Oca) |
 
 ### Birden çok prompt'a bölünen işler

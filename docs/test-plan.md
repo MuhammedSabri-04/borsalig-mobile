@@ -10,12 +10,12 @@ Prompt: `prompts/02-documentation.md` (P-2.20). Otomatik testler burada yazmaz; 
 
 - **Sonuç** üç değerden biridir: **geçti**, **kaldı**, **denenmedi**. "Geçti" sadece kullanıcının denediğini söylediği ve raporda yazan maddeye yazılır.
 - **Kaynak** sütunu, adımın yazıldığı prompt'un bitiş raporuna bağlantı verir. Yanındaki numara prompt'taki adımdır: "P05 9.1", P05'in 9. adımının 1. maddesidir.
-- Kullanıcı P05, P06 ve P08–P14'te bütün maddeler için toplu cevap verdi ("hepsi çalıştı"), maddelere ayrı not yazmadı.
+- Kullanıcı P05, P06, P08–P14 ve P15'te bütün maddeler için toplu cevap verdi ("hepsi çalıştı"), maddelere ayrı not yazmadı.
 - "Kaldı" yazılırsa sebebi ve düzeltmesi P15 veya P16 raporuna girer, düzeltmeden sonra madde yeniden denenir.
 - E-posta, şifre ve davet kodu bu dosyaya yazılmaz.
 - Roller: **Y** Yatırımcı, **İ** İzleyici, **PY** Piyasa Yöneticisi, **A** Admin. "—" rolün önemi yok demektir.
 
-**Özet (1 Oca 2027):** 113 senaryo. 98'i geçti, 15'i denenmedi. Demo provasının 11 maddesi bu sayının dışındadır, hiçbiri denenmedi.
+**Özet (2 Oca 2027):** 113 senaryo. 101'i geçti, 12'si denenmedi. Demo provasının 11 maddesi bu sayının dışındadır, hiçbiri denenmedi.
 
 ## 2. Kurulum ve iskelet
 
@@ -226,9 +226,9 @@ P15'in adım 11'idir. Cihazın yazı boyutu en büyüğe alınır, her sayfa dik
 
 | Senaryo | Gereksinim | Rol | Adımlar | Beklenen | Sonuç | Tarih | Kaynak |
 |---|---|---|---|---|---|---|---|
-| Piyasalar | NFR-MOB-01 | Y | Listeyi kaydır, telefonu yan çevir | Yazılar kesilmez, fiyatlar sağda hizalı | denenmedi | — | [P15](prompts/P15_testing.md) 11.1 |
-| Varlık detayı | NFR-MOB-01 | Y | Bir varlığı aç, telefonu yan çevir | Grafik, butonlar ve iki bağlantı görünür | denenmedi | — | [P15](prompts/P15_testing.md) 11.2 |
-| Portföy | NFR-MOB-01 | Y | Portföyü aç, telefonu yan çevir | Özet ve pozisyonlar okunur | denenmedi | — | [P15](prompts/P15_testing.md) 11.3 |
+| Piyasalar | NFR-MOB-01 | Y | Listeyi kaydır, telefonu yan çevir | Yazılar kesilmez, fiyatlar sağda hizalı | geçti | 2 Oca | [P15](prompts/raporlar/P15_rapor.md) 11.1 |
+| Varlık detayı | NFR-MOB-01 | Y | Bir varlığı aç, telefonu yan çevir | Grafik, butonlar ve iki bağlantı görünür | geçti | 2 Oca | [P15](prompts/raporlar/P15_rapor.md) 11.2 |
+| Portföy | NFR-MOB-01 | Y | Portföyü aç, telefonu yan çevir | Özet ve pozisyonlar okunur | geçti | 2 Oca | [P15](prompts/raporlar/P15_rapor.md) 11.3 |
 
 ## 16. Demo provası
 
