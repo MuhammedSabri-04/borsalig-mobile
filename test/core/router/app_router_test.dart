@@ -1,7 +1,8 @@
 // P04 – Router testleri, P06 – gerçek emir ve portföy sayfaları, P07 – ligler,
-// P08 – izleme listeleri ve alarmlar
+// P08 – izleme listeleri ve alarmlar, P15 – geçersiz oturum
 import 'dart:async';
 
+import 'package:borsalig_mobile/core/errors/api_exception.dart';
 import 'package:borsalig_mobile/core/router/app_router.dart';
 import 'package:borsalig_mobile/core/router/route_guard.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
@@ -25,6 +26,7 @@ import 'package:borsalig_mobile/screens/watchlist/add_to_watchlist_screen.dart';
 import 'package:borsalig_mobile/screens/watchlist/watchlists_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -154,6 +156,36 @@ void main() {
     expect(messages, isEmpty);
     expect(container.read(tokenStorageProvider).current, isNull);
   });
+
+  for (final (name, code, answer, shown) in [
+    ('pasifleştirilen', '1007', 'Hesabınız pasif', 'Hesabınız pasif'),
+    (
+      'silinen',
+      '1005',
+      'Kimlik doğrulaması gerekli',
+      'Oturumun sona erdi, yeniden giriş yap',
+    ),
+  ]) {
+    testWidgets('FR-AUTH-11 $name hesabın oturumu kapanır, Login sebebini '
+        'yazar', (tester) async {
+      final (container, router, messages) = await open(
+        tester,
+        FakeAuthRepository(),
+      );
+      container.read(apiClientProvider).onUnauthorized!(
+        'token-1',
+        ApiException(status: 401, code: code, message: answer),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsNothing);
+      expect(router.canPop(), isFalse, reason: 'geri dönülemez');
+      expect(find.text(shown), findsOneWidget);
+      expect(messages, [shown], reason: 'tek mesaj');
+      expect(container.read(tokenStorageProvider).current, isNull);
+      expect(await const FlutterSecureStorage().readAll(), isEmpty);
+    });
+  }
 
   testWidgets('FR-PRT-08 İzleyici emir ve portföy sayfalarını açamaz', (
     tester,

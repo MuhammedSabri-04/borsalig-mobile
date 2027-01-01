@@ -1,4 +1,5 @@
-// P05 – Varlık satırı, P08 – not, "Pasif" rozeti ve satır menüsü
+// P05 – Varlık satırı, P08 – not, "Pasif" rozeti ve satır menüsü,
+// P15 – uzun fiyat
 import 'package:borsalig_mobile/models/priced_instrument.dart';
 import 'package:borsalig_mobile/widgets/price_text.dart';
 import 'package:borsalig_mobile/widgets/status_badge.dart';
@@ -26,6 +27,9 @@ class InstrumentRow extends StatelessWidget {
   static const _symbolMaxWidth = 140.0;
   static const _symbolMaxWidthWithMenu = 100.0;
 
+  /// Sembol, ad ve fiyat arasındaki boşluk.
+  static const _gap = 10.0;
+
   final String symbol;
   final String name;
   final double price;
@@ -48,6 +52,9 @@ class InstrumentRow extends StatelessWidget {
     final scheme = theme.colorScheme;
     final note = this.note;
     final trailing = this.trailing;
+    final symbolMaxWidth = trailing == null
+        ? _symbolMaxWidth
+        : _symbolMaxWidthWithMenu;
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
@@ -67,62 +74,79 @@ class InstrumentRow extends StatelessWidget {
                     trailing == null ? 20 : 4,
                     8,
                   ),
-                  child: Row(
-                    children: [
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minWidth: _symbolWidth,
-                          maxWidth: trailing == null
-                              ? _symbolMaxWidth
-                              : _symbolMaxWidthWithMenu,
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            symbol,
-                            maxLines: 1,
-                            softWrap: false,
-                            style: theme.textTheme.titleLarge,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => Row(
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: _symbolWidth,
+                            maxWidth: symbolMaxWidth,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              symbol,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: theme.textTheme.titleLarge,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodyLarge,
-                            ),
-                            if (note != null)
+                        const SizedBox(width: _gap),
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                note,
+                                name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall!.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                ),
+                                style: theme.textTheme.bodyLarge,
                               ),
-                            if (isPassive)
-                              // Çok dar yerde bölünmez, küçülür.
-                              const FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: StatusBadge(
-                                  label: 'Pasif',
-                                  tone: BadgeTone.gray,
+                              if (note != null)
+                                Text(
+                                  note,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall!.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
                                 ),
-                              ),
-                          ],
+                              if (isPassive)
+                                // Çok dar yerde bölünmez, küçülür.
+                                const FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: StatusBadge(
+                                    label: 'Pasif',
+                                    tone: BadgeTone.gray,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      PriceText(price: price, direction: direction),
-                    ],
+                        const SizedBox(width: _gap),
+                        // Çok uzun fiyat kesilmez, sembolden kalan yere sığana
+                        // kadar küçülür.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth:
+                                constraints.maxWidth -
+                                symbolMaxWidth -
+                                2 * _gap,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: PriceText(
+                              price: price,
+                              direction: direction,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

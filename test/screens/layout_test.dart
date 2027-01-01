@@ -2,7 +2,7 @@
 // P06 – emir ve portföy ekranları, P07 – lig ekranları, P08 – izleme listeleri
 // ve alarmlar, P09 – bildirimler ve rozet, P09B – bildirim silme, P10 – ana
 // sayfa, duyurular, profil ve ayarlar, P11 – kullanıcı yönetimi, P12 – roller,
-// P13 – piyasa yönetimi, P14 – raporlar
+// P13 – piyasa yönetimi, P14 – raporlar, P15 – tablet ölçüsü
 import 'dart:async';
 import 'dart:math';
 
@@ -1790,6 +1790,13 @@ void main() {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       }
       semantics.dispose();
+    });
+
+    testWidgets('NFR-MOB-01 $name tablet genişliğine sığar', (tester) async {
+      for (final scale in [1.0, 1.3]) {
+        await open(tester, screen, size: tablet, textScale: scale);
+        expect(tester.takeException(), isNull, reason: 'x$scale');
+      }
     });
 
     // Hazır denetim ince yazıda harfin yumuşatılmış kenarını yazı rengi

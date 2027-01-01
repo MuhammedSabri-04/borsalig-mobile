@@ -1,5 +1,5 @@
 // P05 – Fiyat, varlık satırı, sekme, seçim listesi ve küçük widget testleri,
-// P08 – satır menüsü ve "Pasif" rozeti
+// P08 – satır menüsü ve "Pasif" rozeti, P15 – uzun fiyat
 import 'package:borsalig_mobile/core/theme/app_theme.dart';
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/models/priced_instrument.dart';
@@ -75,6 +75,92 @@ void main() {
       expect(rect.right, lessThanOrEqualTo(340), reason: text);
     }
   });
+
+  /// Dar ekranda, büyük yazıyla tek satır. Menülü satırda sağda menü vardır.
+  Future<void> pumpRow(
+    WidgetTester tester, {
+    required String symbol,
+    required double price,
+    required PriceDirection direction,
+    required bool withMenu,
+  }) => pumpApp(
+    tester,
+    Align(
+      alignment: Alignment.topCenter,
+      child: InstrumentRow(
+        symbol: symbol,
+        name: 'Uzun adlı varlık ' * 6,
+        price: price,
+        direction: direction,
+        trailing: withMenu
+            ? IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert))
+            : null,
+      ),
+    ),
+    size: smallPhone,
+    textScale: 1.3,
+  );
+
+  /// Fiyatın bitmesi gereken yer: satırın veya menünün soluna kalan boşluk.
+  double priceEnd(WidgetTester tester, {required bool withMenu}) =>
+      withMenu ? tester.getRect(find.byType(IconButton)).left - 4 : 360 - 20;
+
+  for (final withMenu in [false, true]) {
+    final kind = withMenu ? 'menülü' : 'menüsüz';
+
+    testWidgets('NFR-MOB-01 $kind satırda çok uzun fiyat kesilmez, sağda '
+        'küçülür', (tester) async {
+      for (final direction in PriceDirection.values) {
+        await pumpRow(
+          tester,
+          symbol: 'W' * 20,
+          price: 9999999999.9999,
+          direction: direction,
+          withMenu: withMenu,
+        );
+        expect(tester.takeException(), isNull, reason: direction.name);
+        final price = tester.getRect(find.byType(PriceText));
+        expect(
+          price.right,
+          moreOrLessEquals(priceEnd(tester, withMenu: withMenu)),
+          reason: direction.name,
+        );
+        expect(
+          price.left,
+          greaterThan(tester.getRect(find.text('W' * 20)).right),
+          reason: direction.name,
+        );
+        expect(find.text('9.999.999.999,9999'), findsOneWidget);
+      }
+    });
+
+    testWidgets('NFR-MOB-01 $kind satırda sığan fiyatın boyu ve yeri '
+        'değişmez', (tester) async {
+      for (final direction in PriceDirection.values) {
+        await pumpApp(
+          tester,
+          Center(child: PriceText(price: 318.4, direction: direction)),
+          size: smallPhone,
+          textScale: 1.3,
+        );
+        final alone = tester.getSize(find.byType(PriceText));
+        await pumpRow(
+          tester,
+          symbol: 'THYAO',
+          price: 318.4,
+          direction: direction,
+          withMenu: withMenu,
+        );
+        final price = tester.getRect(find.byType(PriceText));
+        expect(price.width, moreOrLessEquals(alone.width));
+        expect(price.height, moreOrLessEquals(alone.height));
+        expect(
+          price.right,
+          moreOrLessEquals(priceEnd(tester, withMenu: withMenu)),
+        );
+      }
+    });
+  }
 
   testWidgets('FR-MKT-02 varlık satırı tek cümle okunur ve dokunulur', (
     tester,

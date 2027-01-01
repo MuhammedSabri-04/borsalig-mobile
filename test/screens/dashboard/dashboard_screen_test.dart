@@ -1,6 +1,6 @@
 // P04 – Ana sayfa testleri, P10 – bölümler, P11 – gerçek Kullanıcılar öğesi,
 // P12 – gerçek Roller öğesi, P13 – gerçek Piyasa yönetimi öğesi, P14 –
-// gerçek Raporlar öğesi ve "Raporlara git"
+// gerçek Raporlar öğesi ve "Raporlara git", P15 – invariant'lar
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
@@ -287,6 +287,30 @@ void main() {
       });
     }
 
+    testWidgets('INV-05 sıralama backend\'in sırasıyla çizilir, yeniden '
+        'dizilmez', (tester) async {
+      // Ne sıra numarası ne de toplam varlık sıralı gelir.
+      backend.leagues
+        ..leagues = [_active(1)]
+        ..ranking = [
+          rank(4, totalValue: 90000),
+          rank(2, totalValue: 70000),
+          rank(5, userId: investor.id, totalValue: 80000),
+          rank(1, totalValue: 60000),
+          rank(3, totalValue: 110000),
+        ];
+      await open(tester);
+      double y(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(y('2. oyuncu'), lessThan(y('Sen')));
+      expect(y('Sen'), lessThan(y('1. oyuncu')));
+      expect(tester.widget<RankRow>(find.byType(RankRow)).rank, 5);
+      for (final text in ['70.000,00 ₺', '80.000,00 ₺', '60.000,00 ₺']) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(find.text('3. oyuncu'), findsNothing);
+      expect(find.text('4. oyuncu'), findsNothing);
+    });
+
     testWidgets('FR-LGE-12 dört devam eden ligde üç sıralama istenir', (
       tester,
     ) async {
@@ -369,6 +393,39 @@ void main() {
       expect(find.text('Zarar −1.234,50 ₺'), findsOneWidget);
       expect(find.text('777,25 ₺'), findsOneWidget);
       expect(backend.portfolios.detailRequests, [personal.id]);
+    });
+
+    testWidgets('INV-01 eksi nakit gizlenmez', (tester) async {
+      backend.portfolios.details = {
+        personal.id: portfolio(
+          personal.id,
+          cashBalance: -50,
+          reservedCash: 0,
+          availableCash: -50,
+        ),
+      };
+      await open(tester);
+      expect(find.text('−50,00 ₺'), findsOneWidget);
+    });
+
+    testWidgets('INV-03 nakit ve hisselerle uyuşmayan toplam olduğu gibi '
+        'yazılır', (tester) async {
+      backend.portfolios.details = {
+        personal.id: portfolio(
+          personal.id,
+          cashBalance: 10,
+          reservedCash: 0,
+          availableCash: 10,
+          holdingsValue: 20,
+          totalValue: 55555.55,
+          startingBalance: 100,
+          profitLoss: 7,
+        ),
+      };
+      await open(tester);
+      expect(find.text('55.555,55 ₺'), findsOneWidget);
+      expect(find.text('Kâr +7,00 ₺'), findsOneWidget);
+      expect(find.text('10,00 ₺'), findsOneWidget);
     });
 
     testWidgets('FR-PRT-02 "Portföye git" seçili lig portföyünü bırakıp '

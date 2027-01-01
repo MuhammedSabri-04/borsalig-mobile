@@ -1,4 +1,5 @@
-// P03 – Testlerde widget açma yardımcısı, P09 – bildirimler
+// P03 – Testlerde widget açma yardımcısı, P09 – bildirimler,
+// P15 – tablet ölçüsü
 import 'package:borsalig_mobile/core/theme/app_theme.dart';
 import 'package:borsalig_mobile/providers/core_providers.dart';
 import 'package:borsalig_mobile/providers/notification_providers.dart';
@@ -14,6 +15,7 @@ import 'fake_settings_storage.dart';
 const smallPhone = Size(360, 640);
 const normalPhone = Size(390, 844);
 const landscapePhone = Size(844, 390);
+const tablet = Size(800, 1280);
 
 /// Ekran ölçüsünü ve cihaz ayarlarını test bitince geri alarak değiştirir.
 /// Gösterge sürekli hareketli olduğu için animasyonlar varsayılan kapalıdır,
