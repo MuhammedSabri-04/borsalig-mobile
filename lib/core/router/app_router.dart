@@ -1,6 +1,7 @@
 // P03 – Yönlendirme, P04 – sayfa koruması ve sekmeler, P05 – piyasalar,
 // P06 – emir ve portföy, P07 – ligler, P08 – izleme listeleri ve alarmlar,
-// P09 – bildirimler, P10 – duyurular, profil ve ayarlar, P11 – kullanıcılar
+// P09 – bildirimler, P10 – duyurular, profil ve ayarlar, P11 – kullanıcılar,
+// P12 – roller
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
@@ -30,6 +31,7 @@ import 'package:borsalig_mobile/screens/notifications/notifications_screen.dart'
 import 'package:borsalig_mobile/screens/portfolio/portfolio_screen.dart';
 import 'package:borsalig_mobile/screens/profile/change_password_screen.dart';
 import 'package:borsalig_mobile/screens/profile/profile_screen.dart';
+import 'package:borsalig_mobile/screens/roles/roles_screen.dart';
 import 'package:borsalig_mobile/screens/settings/settings_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_screen.dart';
@@ -179,6 +181,13 @@ List<RouteBase> appRoutes() => [
     },
     builder: (context, state) =>
         UserDetailScreen(id: int.tryParse(state.pathParameters['id']!) ?? 0),
+  ),
+  GoRoute(
+    path: Routes.roles,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.roleManage},
+    },
+    builder: (context, state) => const RolesScreen(),
   ),
   // Yetki kodu olmayan sayfalar: giriş yapmış herkes açar.
   GoRoute(

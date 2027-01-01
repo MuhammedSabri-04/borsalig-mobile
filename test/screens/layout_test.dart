@@ -1,7 +1,7 @@
 // P04 – Ekranların ölçü ve kontrast testleri, P05 – Piyasalar ve varlık detayı,
 // P06 – emir ve portföy ekranları, P07 – lig ekranları, P08 – izleme listeleri
 // ve alarmlar, P09 – bildirimler ve rozet, P09B – bildirim silme, P10 – ana
-// sayfa, duyurular, profil ve ayarlar, P11 – kullanıcı yönetimi
+// sayfa, duyurular, profil ve ayarlar, P11 – kullanıcı yönetimi, P12 – roller
 import 'dart:async';
 import 'dart:math';
 
@@ -465,6 +465,7 @@ const _managementItems = [
 const _homeInvestor = 'Ana sayfa, Yatırımcı';
 const _users = 'Kullanıcılar, uzun metin';
 const _userForm = 'Kullanıcı ekle, bütün hatalar';
+const _adminRole = 'Roller, Admin';
 const _passwordForm = 'Şifre değiştir, bütün hatalar';
 const _profile = 'Profil, ad hatası';
 
@@ -1017,6 +1018,25 @@ final _cases = <String, _Case>{
     text: _error.writeMessage,
     overrides: () => _userOverrides(writeError: _error),
   ),
+  _adminRole: _Case(
+    repository: () => FakeAuthRepository(user: admin),
+    signedIn: true,
+    steps: _open(Routes.roles),
+    text: 'Admin bu yetkiyi kaybedemez',
+    overrides: () => FakeBackend().overrides,
+  ),
+  // En az yetkili rol: dört grup kapalı, "Kaydet" bir değişiklikle açık.
+  'Roller, İzleyici': _Case(
+    repository: () => FakeAuthRepository(user: admin),
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.roles)(tester);
+      await _tap(tester, find.text('İzleyici'));
+      await _tap(tester, find.text('LEAGUE_JOIN'));
+    },
+    text: '2 / 3',
+    overrides: () => FakeBackend().overrides,
+  ),
   // En dolu üst bant: iki kısayol, zil ve en geniş rozet.
   'Piyasalar, 99+ rozet': _Case(
     repository: FakeAuthRepository.new,
@@ -1160,6 +1180,7 @@ void main() {
       ('Lig detayı, süren', 2),
       ('Takip ettiklerim', 10),
       (_alertForm, 2),
+      (_adminRole, 8),
     ]) {
       for (final dark in [false, true]) {
         await open(tester, _cases[name]!, dark: dark);
@@ -1399,6 +1420,30 @@ void main() {
       }
     }
     semantics.dispose();
+  });
+
+  testWidgets('NFR-MOB-01 en uzun yetki açıklamasında kutu satırın başında '
+      'kalır', (tester) async {
+    for (final (size, textScale) in [
+      (smallPhone, 1.0),
+      (smallPhone, 1.3),
+      (normalPhone, 1.0),
+      (landscapePhone, 1.0),
+    ]) {
+      await open(tester, _cases[_adminRole]!, size: size, textScale: textScale);
+      final row = find.widgetWithText(
+        CheckboxListTile,
+        'Piyasa olayı tetikleme, simülatörü durdurma ve başlatma',
+      );
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      Rect inRow(Finder finder) =>
+          tester.getRect(find.descendant(of: row, matching: finder));
+      final text = inRow(find.textContaining('simülatörü'));
+      expect(inRow(find.byType(Checkbox)).right, lessThanOrEqualTo(text.left));
+      expect(text.right, lessThanOrEqualTo(size.width - 20));
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('NFR-MOB-01 en uzun ad taşmaz', (tester) async {

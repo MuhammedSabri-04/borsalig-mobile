@@ -1,4 +1,5 @@
-// P04 – Ana sayfa testleri, P10 – bölümler, P11 – gerçek Kullanıcılar öğesi
+// P04 – Ana sayfa testleri, P10 – bölümler, P11 – gerçek Kullanıcılar öğesi,
+// P12 – gerçek Roller öğesi
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
@@ -49,13 +50,6 @@ const _unreadable = 'Bu bölüm okunamadı';
 /// Gerçek menü ve ekranı henüz yazılmamış yönetim öğeleri.
 const _management = [
   ...menuItems,
-  MenuItem(
-    section: MenuSection.management,
-    label: 'Roller ve yetkiler',
-    icon: Icons.shield_outlined,
-    route: '/roles',
-    anyOf: {Permissions.roleManage},
-  ),
   MenuItem(
     section: MenuSection.management,
     label: 'Piyasa yönetimi',

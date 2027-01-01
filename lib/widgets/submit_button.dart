@@ -1,4 +1,4 @@
-// P04 – Gönder butonu, P11 – çerçeveli ve kilitli hâli
+// P04 – Gönder butonu, P11 – çerçeveli ve kilitli hâli, P12
 import 'package:borsalig_mobile/widgets/rank_bars_indicator.dart';
 import 'package:flutter/material.dart';
 
@@ -18,7 +18,8 @@ class SubmitButton extends StatelessWidget {
   final String busyLabel;
   final bool busy;
 
-  /// Null: kilitli, çünkü ekranda başka bir işlem sürüyor.
+  /// Null: kilitli, çünkü ekranda başka bir işlem sürüyor veya kaydedilecek
+  /// değişiklik yok.
   final VoidCallback? onPressed;
 
   /// Geri alınamayan işlem: kırmızı çerçeveli çizilir.

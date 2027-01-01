@@ -1,5 +1,5 @@
 // P04 – Menü öğesi testleri, P06 – gerçek menü, P08 – takip ve alarm,
-// P10 – Profil ve Ayarlar, P11 – Kullanıcılar
+// P10 – Profil ve Ayarlar, P11 – Kullanıcılar, P12 – Roller
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
@@ -138,6 +138,29 @@ void main() {
         isNot(contains('Kullanıcılar')),
         reason: user.roleCode,
       );
+    }
+  });
+
+  test('FR-ROLE-06 "Roller ve yetkiler" sadece ROLE_MANAGE ile görünür, '
+      '"Kullanıcılar"dan sonradır', () {
+    List<(String, String)> management(Set<String> codes) => [
+      for (final item
+          in visibleSections(
+                menuItems,
+                codes,
+                developerMode: false,
+              )[MenuSection.management] ??
+              const <MenuItem>[])
+        (item.label, item.route),
+    ];
+    const roles = ('Roller ve yetkiler', '/roles');
+    expect(management(const {Permissions.roleManage}), [roles]);
+    expect(management(admin.permissions).take(2), [
+      ('Kullanıcılar', '/users'),
+      roles,
+    ]);
+    for (final user in [investor, viewer, marketManager]) {
+      expect(management(user.permissions), isNot(contains(roles)));
     }
   });
 

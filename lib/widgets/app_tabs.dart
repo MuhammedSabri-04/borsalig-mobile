@@ -1,4 +1,5 @@
-// P05 – Sekme şeridi, P08 – kendi genişliğinde sekmeler
+// P05 – Sekme şeridi, P08 – kendi genişliğinde sekmeler,
+// P12 – sayılı sekmeler
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/widgets/equal_columns.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,8 @@ class AppTabs extends StatelessWidget {
     required this.onChanged,
     this.onBand = false,
     this.equalWidth = true,
+    this.counts,
+    this.semanticLabels,
   });
 
   final List<String> labels;
@@ -25,12 +28,20 @@ class AppTabs extends StatelessWidget {
   /// kadar geniştir, şerit yana kayar. Yoksa tek uzun ad hepsini genişletirdi.
   final bool equalWidth;
 
+  /// Verilirse her sekmenin metninin üstünde büyük yazılır, şerit 72 dp olur.
+  final List<int>? counts;
+
+  /// Ekran okuyucunun metin yerine okuduğu cümleler.
+  final List<String>? semanticLabels;
+
   @override
   Widget build(BuildContext context) {
     final tabs = [
       for (final (index, label) in labels.indexed)
         _Tab(
           label: label,
+          count: counts?[index],
+          semanticLabel: semanticLabels?[index],
           selected: index == selected,
           onBand: onBand,
           onTap: () => onChanged(index),
@@ -113,12 +124,16 @@ class _KeptVisibleState extends State<_KeptVisible> {
 class _Tab extends StatelessWidget {
   const _Tab({
     required this.label,
+    required this.count,
+    required this.semanticLabel,
     required this.selected,
     required this.onBand,
     required this.onTap,
   });
 
   final String label;
+  final int? count;
+  final String? semanticLabel;
   final bool selected;
   final bool onBand;
   final VoidCallback onTap;
@@ -131,13 +146,24 @@ class _Tab extends StatelessWidget {
     final (active, passive, line) = onBand
         ? (colors.onBand, colors.onBandSoft, colors.accent)
         : (scheme.primary, scheme.onSurfaceVariant, scheme.primary);
+    final color = selected ? active : passive;
+    final count = this.count;
+    final text = Text(
+      label,
+      maxLines: 1,
+      softWrap: false,
+      style:
+          (selected ? theme.textTheme.titleSmall! : theme.textTheme.bodyLarge!)
+              .copyWith(color: color),
+    );
     return Semantics(
       button: true,
       selected: selected,
+      label: semanticLabel,
       child: InkWell(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
+          constraints: BoxConstraints(minHeight: count == null ? 48 : 72),
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           decoration: BoxDecoration(
@@ -148,15 +174,22 @@ class _Tab extends StatelessWidget {
               ),
             ),
           ),
-          child: Text(
-            label,
-            maxLines: 1,
-            softWrap: false,
-            style:
-                (selected
-                        ? theme.textTheme.titleSmall!
-                        : theme.textTheme.bodyLarge!)
-                    .copyWith(color: selected ? active : passive),
+          child: ExcludeSemantics(
+            excluding: semanticLabel != null,
+            child: count == null
+                ? text
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$count',
+                        style: theme.textTheme.headlineMedium!.copyWith(
+                          color: color,
+                        ),
+                      ),
+                      text,
+                    ],
+                  ),
           ),
         ),
       ),
