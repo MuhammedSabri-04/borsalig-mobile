@@ -1,6 +1,6 @@
 // P03 – Yönlendirme, P04 – sayfa koruması ve sekmeler, P05 – piyasalar,
 // P06 – emir ve portföy, P07 – ligler, P08 – izleme listeleri ve alarmlar,
-// P09 – bildirimler, P10 – duyurular, profil ve ayarlar
+// P09 – bildirimler, P10 – duyurular, profil ve ayarlar, P11 – kullanıcılar
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
@@ -34,6 +34,9 @@ import 'package:borsalig_mobile/screens/settings/settings_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_screen.dart';
 import 'package:borsalig_mobile/screens/trading/orders_screen.dart';
+import 'package:borsalig_mobile/screens/users/user_detail_screen.dart';
+import 'package:borsalig_mobile/screens/users/user_form_screen.dart';
+import 'package:borsalig_mobile/screens/users/users_screen.dart';
 import 'package:borsalig_mobile/screens/watchlist/add_to_watchlist_screen.dart';
 import 'package:borsalig_mobile/screens/watchlist/watchlists_screen.dart';
 import 'package:borsalig_mobile/widgets/app_shell.dart';
@@ -153,6 +156,29 @@ List<RouteBase> appRoutes() => [
     builder: (context, state) => AlertFormScreen(
       instrumentId: int.tryParse(state.pathParameters['id']!) ?? 0,
     ),
+  ),
+  GoRoute(
+    path: Routes.users,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.userRead},
+    },
+    builder: (context, state) => const UsersScreen(),
+  ),
+  // Detaydan önce yazılır, yoksa `new` kullanıcının id'si sanılırdı.
+  GoRoute(
+    path: Routes.newUser,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.userCreate},
+    },
+    builder: (context, state) => const UserFormScreen(),
+  ),
+  GoRoute(
+    path: Routes.userPattern,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.userRead},
+    },
+    builder: (context, state) =>
+        UserDetailScreen(id: int.tryParse(state.pathParameters['id']!) ?? 0),
   ),
   // Yetki kodu olmayan sayfalar: giriş yapmış herkes açar.
   GoRoute(

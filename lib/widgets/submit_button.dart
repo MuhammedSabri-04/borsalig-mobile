@@ -1,4 +1,4 @@
-// P04 – Gönder butonu
+// P04 – Gönder butonu, P11 – çerçeveli ve kilitli hâli
 import 'package:borsalig_mobile/widgets/rank_bars_indicator.dart';
 import 'package:flutter/material.dart';
 
@@ -11,25 +11,33 @@ class SubmitButton extends StatelessWidget {
     required this.busy,
     required this.onPressed,
     this.danger = false,
+    this.outlined = false,
   });
 
   final String label;
   final String busyLabel;
   final bool busy;
-  final VoidCallback onPressed;
+
+  /// Null: kilitli, çünkü ekranda başka bir işlem sürüyor.
+  final VoidCallback? onPressed;
 
   /// Geri alınamayan işlem: kırmızı çerçeveli çizilir.
   final bool danger;
+
+  /// Birincil olmayan işlem: çerçeveli çizilir.
+  final bool outlined;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final onPressed = busy ? null : this.onPressed;
+    final isFilled = !danger && !outlined;
+    final outline = danger ? scheme.error : scheme.primary;
     final child = busy
         ? Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              RankBarsIndicator(onBand: !danger),
+              RankBarsIndicator(onBand: isFilled),
               const SizedBox(width: 12),
               Flexible(
                 child: Semantics(liveRegion: true, child: Text(busyLabel)),
@@ -38,23 +46,28 @@ class SubmitButton extends StatelessWidget {
           )
         : Text(label);
 
-    // Kilitliyken de renk aynı kalır, beklemeyi gösterge anlatır.
+    // Beklerken de renk aynı kalır, beklemeyi gösterge anlatır.
     return SizedBox(
       width: double.infinity,
-      child: danger
-          ? OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: scheme.error,
-                disabledForegroundColor: scheme.error,
-                side: BorderSide(color: scheme.error, width: 2),
+      child: isFilled
+          ? FilledButton(
+              style: FilledButton.styleFrom(
+                disabledBackgroundColor: busy ? scheme.primary : null,
+                disabledForegroundColor: busy ? scheme.onPrimary : null,
               ),
               onPressed: onPressed,
               child: child,
             )
-          : FilledButton(
-              style: FilledButton.styleFrom(
-                disabledBackgroundColor: scheme.primary,
-                disabledForegroundColor: scheme.onPrimary,
+          : OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: outline,
+                disabledForegroundColor: busy ? outline : null,
+                side: BorderSide(
+                  color: busy || onPressed != null
+                      ? outline
+                      : scheme.outlineVariant,
+                  width: 2,
+                ),
               ),
               onPressed: onPressed,
               child: child,

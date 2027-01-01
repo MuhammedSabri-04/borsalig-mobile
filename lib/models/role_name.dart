@@ -1,16 +1,26 @@
-// P04 – Rol adları
-/// Kullanıcının tek global rolü. Sadece etiket içindir: hiçbir karar rol
-/// adıyla verilmez, yetki koduna bakılır (M6).
+// P04 – Rol adları, P11 – açıklamalar
+/// Kullanıcının tek global rolü. Sadece etiket, açıklama ve istek değeridir:
+/// hiçbir karar rol adıyla verilmez, yetki koduna bakılır (M6).
+///
+/// Sıra, rol seçilen yerlerdeki sıradır.
 enum RoleName {
-  admin('ADMIN', 'Admin'),
-  marketManager('MARKET_MANAGER', 'Piyasa Yöneticisi'),
-  investor('INVESTOR', 'Yatırımcı'),
-  viewer('VIEWER', 'İzleyici');
+  investor('INVESTOR', 'Yatırımcı', 'Emir verir, lig kurar ve katılır'),
+  viewer('VIEWER', 'İzleyici', 'Sadece görür, işlem yapamaz'),
+  marketManager(
+    'MARKET_MANAGER',
+    'Piyasa Yöneticisi',
+    'Varlık, piyasa olayı ve duyuru yönetir',
+  ),
+  admin('ADMIN', 'Admin', 'Her şeyi yönetir, emir vermez');
 
-  const RoleName(this.code, this.label);
+  const RoleName(this.code, this.label, this.description);
 
   final String code;
   final String label;
+
+  /// Rolün başlangıçtaki yetkilerini anlatır. Yetkiler sonradan değişirse
+  /// metin değişmez.
+  final String description;
 
   static RoleName? fromCode(String code) {
     for (final value in values) {

@@ -1,4 +1,4 @@
-// P04 – Ana sayfa testleri, P10 – bölümler
+// P04 – Ana sayfa testleri, P10 – bölümler, P11 – gerçek Kullanıcılar öğesi
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
@@ -46,14 +46,9 @@ import '../../support/test_users.dart';
 const _offline = ApiException(message: 'Sunucuya ulaşılamadı');
 const _unreadable = 'Bu bölüm okunamadı';
 
+/// Gerçek menü ve ekranı henüz yazılmamış yönetim öğeleri.
 const _management = [
-  MenuItem(
-    section: MenuSection.management,
-    label: 'Kullanıcılar',
-    icon: Icons.people_outline,
-    route: '/users',
-    anyOf: {Permissions.userRead},
-  ),
+  ...menuItems,
   MenuItem(
     section: MenuSection.management,
     label: 'Roller ve yetkiler',
@@ -75,7 +70,6 @@ const _management = [
     route: '/reports',
     anyOf: {Permissions.reportRead},
   ),
-  ...menuItems,
 ];
 
 User _userWith(Set<String> codes) => User(
@@ -220,9 +214,16 @@ void main() {
 
     testWidgets('FR-MOB-09 menüde yönetim öğesi yokken kısayol '
         'yoktur', (tester) async {
-      await open(tester, user: admin);
+      await open(
+        tester,
+        user: admin,
+        menu: [
+          for (final item in menuItems)
+            if (item.section != MenuSection.management) item,
+        ],
+      );
       expect(titles(tester), ['Piyasalar', 'Son ligler', 'Duyurular']);
-      expect(find.text('Raporlar'), findsNothing);
+      expect(find.text('Kullanıcılar'), findsNothing);
     });
 
     testWidgets('FR-MOB-13 geliştirici modu kısayolları işaretiyle açar, '

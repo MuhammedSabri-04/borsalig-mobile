@@ -1,7 +1,7 @@
 // P04 – Ekranların ölçü ve kontrast testleri, P05 – Piyasalar ve varlık detayı,
 // P06 – emir ve portföy ekranları, P07 – lig ekranları, P08 – izleme listeleri
 // ve alarmlar, P09 – bildirimler ve rozet, P09B – bildirim silme, P10 – ana
-// sayfa, duyurular, profil ve ayarlar
+// sayfa, duyurular, profil ve ayarlar, P11 – kullanıcı yönetimi
 import 'dart:async';
 import 'dart:math';
 
@@ -41,6 +41,7 @@ import '../support/fake_auth_repository.dart';
 import '../support/fake_backend.dart';
 import '../support/fake_notification_repository.dart';
 import '../support/fake_settings_storage.dart';
+import '../support/fake_user_repository.dart';
 import '../support/fake_watchlist_repository.dart';
 import '../support/pump_app.dart';
 import '../support/pump_session.dart';
@@ -406,6 +407,36 @@ Future<void> _scrollHomeToEnd(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// 50 karakterlik ad ve 254 karakterlik e-postayla dört rol ve tanınmayan rol;
+/// yönetenin kendi hesabı en alttadır.
+List<Override> _userOverrides({
+  ApiException? writeError,
+  Completer<void>? writeGate,
+}) {
+  final backend = FakeBackend();
+  backend.users
+    ..writeError = writeError
+    ..writeGate = writeGate
+    ..users = [
+      for (final (index, role) in [
+        'INVESTOR',
+        'VIEWER',
+        'MARKET_MANAGER',
+        'ADMIN',
+        'AUDITOR',
+      ].indexed)
+        adminUser(
+          30 - index,
+          name: _longDisplayName,
+          email: '${'uzun.adres.' * 22}@example.com',
+          role: role,
+          isActive: index.isEven,
+        ),
+      adminUser(admin.id, name: admin.displayName, role: 'ADMIN'),
+    ];
+  return backend.overrides;
+}
+
 /// Üç öğe, biri dar sütunda iki satıra inen adla.
 const _managementItems = [
   MenuItem(
@@ -432,6 +463,8 @@ const _managementItems = [
 ];
 
 const _homeInvestor = 'Ana sayfa, Yatırımcı';
+const _users = 'Kullanıcılar, uzun metin';
+const _userForm = 'Kullanıcı ekle, bütün hatalar';
 const _passwordForm = 'Şifre değiştir, bütün hatalar';
 const _profile = 'Profil, ad hatası';
 
@@ -897,6 +930,93 @@ final _cases = <String, _Case>{
     steps: _open(Routes.notifications),
     text: 'Bildirimin yok',
   ),
+  _users: _Case(
+    repository: () => FakeAuthRepository(user: admin),
+    signedIn: true,
+    steps: _open(Routes.users),
+    text: 'Kullanıcı ekle',
+    overrides: _userOverrides,
+  ),
+  'Kullanıcılar, boş': _Case(
+    repository: () => FakeAuthRepository(user: admin),
+    signedIn: true,
+    steps: _open(Routes.users),
+    text: 'Aramana uyan kullanıcı yok',
+  ),
+  'Kullanıcı detayı': _Case(
+    repository: () => FakeAuthRepository(user: admin),
+    signedIn: true,
+    steps: _open(Routes.user(28)),
+    text: 'Kullanıcıyı sil',
+    overrides: _userOverrides,
+  ),
+  'Kullanıcı detayı, işlem sürüyor': _Case(
+    repository: () => FakeAuthRepository(user: admin),
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.user(29))(tester);
+      await _tap(tester, find.text('Aktifleştir'));
+    },
+    text: 'Aktifleştiriliyor',
+    overrides: () => _userOverrides(writeGate: Completer()),
+  ),
+  'Kullanıcı detayı, kendi hesabı': _Case(
+    repository: () => FakeAuthRepository(user: admin),
+    signedIn: true,
+    steps: _open(Routes.user(admin.id)),
+    text: "Bu senin hesabın. Adını ve şifreni Profil'den değiştirirsin.",
+    overrides: _userOverrides,
+  ),
+  'Rol diyaloğu': _Case(
+    repository: () => FakeAuthRepository(user: admin),
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.user(30))(tester);
+      await _tap(tester, find.text('Rolü değiştir'));
+      await _tap(tester, find.text('Admin'));
+    },
+    text: 'Her şeyi yönetir, emir vermez',
+    overrides: _userOverrides,
+  ),
+  'Pasifleştirme onayı': _Case(
+    repository: () => FakeAuthRepository(user: admin),
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.user(30))(tester);
+      await _tap(tester, find.text('Pasifleştir'));
+    },
+    text: '$_longDisplayName pasifleştirilsin mi?',
+    overrides: _userOverrides,
+  ),
+  _userForm: _Case(
+    repository: () => FakeAuthRepository(user: admin),
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.newUser)(tester);
+      await _tap(tester, find.widgetWithText(FilledButton, 'Kullanıcıyı ekle'));
+    },
+    text: 'Görünen ad boş olamaz',
+    overrides: _userOverrides,
+  ),
+  'Kullanıcı ekle, kutudaki hata': _Case(
+    repository: () => FakeAuthRepository(user: admin),
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.newUser)(tester);
+      for (final (index, text) in [
+        _longDisplayName,
+        'onur@example.com',
+        'ornek-sifre',
+      ].indexed) {
+        await tester.enterText(find.byType(TextFormField).at(index), text);
+      }
+      // Alan, yazdıktan sonraki karede kendini görünür yere kaydırır.
+      await tester.pumpAndSettle();
+      await _tap(tester, find.widgetWithText(FilledButton, 'Kullanıcıyı ekle'));
+    },
+    text: _error.writeMessage,
+    overrides: () => _userOverrides(writeError: _error),
+  ),
   // En dolu üst bant: iki kısayol, zil ve en geniş rozet.
   'Piyasalar, 99+ rozet': _Case(
     repository: FakeAuthRepository.new,
@@ -1155,6 +1275,7 @@ void main() {
       (_alertForm, 'Alarm kur'),
       (_profile, 'Kaydet'),
       (_passwordForm, 'Şifreyi değiştir'),
+      (_userForm, 'Kullanıcıyı ekle'),
     ]) {
       await open(tester, _cases[name]!, size: smallPhone, textScale: 1.3);
       tester.view.viewInsets = const FakeViewPadding(bottom: 280);
@@ -1200,14 +1321,16 @@ void main() {
   testWidgets('NFR-MOB-01 klavye açıkken arama kutusu görünür ve taşmaz', (
     tester,
   ) async {
-    for (final size in [smallPhone, landscapePhone]) {
-      await open(tester, _cases['Piyasalar']!, size: size);
-      await tester.showKeyboard(find.byType(TextField));
-      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
-      await tester.pumpAndSettle();
-      expect(find.byType(TextField).hitTestable(), findsOneWidget);
-      expect(tester.takeException(), isNull, reason: '$size');
-      tester.view.resetViewInsets();
+    for (final name in ['Piyasalar', _users]) {
+      for (final size in [smallPhone, landscapePhone]) {
+        await open(tester, _cases[name]!, size: size);
+        await tester.showKeyboard(find.byType(TextField));
+        tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+        await tester.pumpAndSettle();
+        expect(find.byType(TextField).hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: '$name, $size');
+        tester.view.resetViewInsets();
+      }
     }
   });
 

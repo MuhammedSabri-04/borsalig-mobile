@@ -1,5 +1,5 @@
 // P04 – Menü öğeleri, P06 – Emirlerim, P08 – izleme listeleri ve alarmlar,
-// P10 – Profil ve Ayarlar
+// P10 – Profil ve Ayarlar, P11 – Kullanıcılar
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:flutter/material.dart';
@@ -54,6 +54,13 @@ const menuItems = [
     icon: Icons.alarm,
     route: Routes.alerts,
     anyOf: {Permissions.alertManage},
+  ),
+  MenuItem(
+    section: MenuSection.management,
+    label: 'Kullanıcılar',
+    icon: Icons.group_outlined,
+    route: Routes.users,
+    anyOf: {Permissions.userRead},
   ),
   MenuItem(
     section: MenuSection.account,

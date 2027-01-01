@@ -1,4 +1,4 @@
-// P10 – Ayarlar ekranı testleri
+// P10 – Ayarlar ekranı testleri, P11 – yönetim kısayolu
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/config/app_config.dart';
@@ -7,6 +7,7 @@ import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/providers/settings_providers.dart';
 import 'package:borsalig_mobile/screens/alerts/alerts_screen.dart';
 import 'package:borsalig_mobile/screens/dashboard/dashboard_screen.dart';
+import 'package:borsalig_mobile/screens/menu/menu_items.dart';
 import 'package:borsalig_mobile/screens/settings/settings_screen.dart';
 import 'package:borsalig_mobile/widgets/info_row.dart';
 import 'package:flutter/material.dart';
@@ -125,7 +126,11 @@ void main() {
     router.go(Routes.dashboard);
     await tester.pumpAndSettle();
     expect(find.byTooltip('Fiyat alarmları'), findsOneWidget);
-    expect(find.text('geliştirici'), findsOneWidget);
+    // Üst banttaki alarm simgesi ve yönetim kısayolları işaretlidir.
+    final shortcuts = menuItems.where(
+      (item) => item.section == MenuSection.management,
+    );
+    expect(find.text('geliştirici'), findsNWidgets(1 + shortcuts.length));
 
     unawaited(router.push(Routes.settings));
     await tester.pumpAndSettle();

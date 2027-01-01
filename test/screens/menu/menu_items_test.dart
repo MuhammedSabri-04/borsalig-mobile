@@ -1,5 +1,5 @@
 // P04 – Menü öğesi testleri, P06 – gerçek menü, P08 – takip ve alarm,
-// P10 – Profil ve Ayarlar
+// P10 – Profil ve Ayarlar, P11 – Kullanıcılar
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
@@ -118,6 +118,24 @@ void main() {
       expect(
         labels(user),
         isNot(contains('Fiyat alarmları')),
+        reason: user.roleCode,
+      );
+    }
+  });
+
+  test('FR-USR-08 "Kullanıcılar" sadece Adminin menüsündedir', () {
+    final management = visibleSections(
+      menuItems,
+      admin.permissions,
+      developerMode: false,
+    )[MenuSection.management]!;
+    expect([
+      for (final item in management) (item.label, item.route),
+    ], contains(('Kullanıcılar', '/users')));
+    for (final user in [investor, viewer, marketManager]) {
+      expect(
+        labels(user),
+        isNot(contains('Kullanıcılar')),
         reason: user.roleCode,
       );
     }
