@@ -1,4 +1,4 @@
-// P09 – Bildirim repository implementasyonu
+// P09 – Bildirim repository implementasyonu, P09B – silme
 import 'package:borsalig_mobile/models/app_notification.dart';
 import 'package:borsalig_mobile/models/page_result.dart';
 import 'package:borsalig_mobile/repositories/notification_repository.dart';
@@ -38,4 +38,10 @@ class NotificationRepositoryImpl implements INotificationRepository {
 
   @override
   Future<void> markAllRead() => _api.put('/notifications/read-all');
+
+  @override
+  Future<void> delete(int id) => _api.delete('/notifications/$id');
+
+  @override
+  Future<void> deleteRead() => _api.delete('/notifications/read');
 }

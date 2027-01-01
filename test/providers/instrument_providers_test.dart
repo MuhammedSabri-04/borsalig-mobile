@@ -1,4 +1,4 @@
-// P05 – Yenileme, sayfalama ve fiyat yönü testleri
+// P05 – Yenileme, sayfalama ve fiyat yönü testleri, P09B – yenilemede bekleyen sayfa
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -261,13 +261,16 @@ void main() {
       await loadMore(tester);
       expect(listState().isLoadingMore, isTrue);
 
+      // Eski cevap atılır, yeni listenin aynı sayfası yeniden istenir.
       repository.gate = null;
       await container.read(list.notifier).reload();
+      await tester.pump();
+      expect([for (final r in repository.listRequests) r.page], [0, 1, 0, 1]);
+      final fresh = listState();
+      expect((fresh.items.length, fresh.pages), (40, 2));
       gate.complete();
       await tester.pump();
-      expect(symbols(), hasLength(20));
-      expect(listState().isLoadingMore, isFalse);
-      expect(listState().pages, 1);
+      expect(listState(), same(fresh));
     });
 
     providerTest('FR-MOB-14 sayfa hatası yenilemede kalır, kendiliğinden '

@@ -1,4 +1,4 @@
-// P09 – Testler için sahte bildirim repository'si
+// P09 – Testler için sahte bildirim repository'si, P09B – silme
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -23,7 +23,8 @@ AppNotification notification(
   createdAt: createdAt ?? DateTime(2026, 12, 24, 14, 12),
 );
 
-/// Gelen istekleri kaydeder, okundu işlemlerini sahte bildirimlere uygular.
+/// Gelen istekleri kaydeder, okundu ve silme işlemlerini sahte bildirimlere
+/// uygular.
 /// [error] doluysa hata verir, [gate] doluysa test onu tamamlayana kadar
 /// cevap vermez.
 class FakeNotificationRepository implements INotificationRepository {
@@ -37,7 +38,7 @@ class FakeNotificationRepository implements INotificationRepository {
   int? unreadCount;
   ApiException? error;
 
-  /// Sadece sayının ve sadece okundu işlemlerinin hatası.
+  /// Sadece sayının ve sadece yazma işlemlerinin hatası.
   ApiException? countError;
   ApiException? writeError;
   Completer<void>? gate;
@@ -46,6 +47,8 @@ class FakeNotificationRepository implements INotificationRepository {
   final listRequests = <({int page, int size})>[];
   final readIds = <int>[];
   int readAllCount = 0;
+  final deletedIds = <int>[];
+  int deleteReadCount = 0;
 
   Future<T> _answer<T>(T Function() value, [ApiException? ownError]) async {
     // Cevap istek anında belirlenir: test sonradan değiştirirse eski cevap gelir.
@@ -105,6 +108,30 @@ class FakeNotificationRepository implements INotificationRepository {
     readAllCount++;
     return _answer(
       () => notifications = [for (final item in notifications) _read(item)],
+      writeError,
+    );
+  }
+
+  @override
+  Future<void> delete(int id) {
+    deletedIds.add(id);
+    return _answer(
+      () => notifications = [
+        for (final item in notifications)
+          if (item.id != id) item,
+      ],
+      writeError,
+    );
+  }
+
+  @override
+  Future<void> deleteRead() {
+    deleteReadCount++;
+    return _answer(
+      () => notifications = [
+        for (final item in notifications)
+          if (!item.isRead) item,
+      ],
       writeError,
     );
   }

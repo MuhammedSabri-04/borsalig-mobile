@@ -1,4 +1,4 @@
-// P09 – Bildirim repository testleri
+// P09 – Bildirim repository testleri, P09B – silme
 import 'package:borsalig_mobile/repositories/impl/notification_repository_impl.dart';
 import 'package:borsalig_mobile/services/api_client.dart';
 import 'package:borsalig_mobile/services/token_storage.dart';
@@ -69,5 +69,17 @@ void main() {
     answerWith({'count': 3});
     expect(await repository.getUnreadCount(), 3);
     expect(sent(), ('GET', '/notifications/unread-count', null));
+  });
+
+  test('FR-NTF-07 silme gövdesizdir, cevabı boştur', () async {
+    answerWith(null);
+    await repository.delete(88);
+    expect(sent(), ('DELETE', '/notifications/88', null));
+  });
+
+  test('FR-NTF-08 okunmuşlar tek istekle silinir, cevabı boştur', () async {
+    answerWith(null);
+    await repository.deleteRead();
+    expect(sent(), ('DELETE', '/notifications/read', null));
   });
 }

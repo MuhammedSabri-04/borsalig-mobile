@@ -1,4 +1,4 @@
-// P09 – Bildirim provider testleri
+// P09 – Bildirim provider testleri, P09B – silme
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -210,5 +210,126 @@ void main() {
     expect(unreadIds(), [25, 24, 23]);
     expect(repository.listRequests, hasLength(1));
     expect((count().value, repository.countRequests), (3, 2));
+  });
+
+  List<int> ids() => [
+    for (final item in container.read(notificationsProvider).requireValue.items)
+      item.id,
+  ];
+
+  providerTest('FR-NTF-07 silinen satır kalkar, liste yeniden okunmaz, sayı '
+      'okunur', (tester) async {
+    container
+      ..listen(unreadCountProvider, (_, _) {})
+      ..listen(notificationsProvider, (_, _) {});
+    await tester.pump();
+    await actions().delete(notification(24));
+    await tester.pump();
+    expect(repository.deletedIds, [24]);
+    expect(ids(), [25, 23, for (var id = 22; id >= 6; id--) id]);
+    expect(repository.listRequests, hasLength(1));
+    expect((count().value, repository.countRequests), (2, 2));
+    expect(repository.readIds, isEmpty, reason: 'silmek okundu yapmaz');
+
+    // Silmeden sonra kalan kayıtların hepsi gelir.
+    final notifier = container.read(notificationsProvider.notifier);
+    while (container.read(notificationsProvider).requireValue.hasMore) {
+      await notifier.loadMore();
+    }
+    expect(ids(), [
+      for (var id = 25; id > 0; id--)
+        if (id != 24) id,
+    ]);
+  });
+
+  providerTest('FR-NTF-07 satır cevaptan önce kalkmaz', (tester) async {
+    container.listen(notificationsProvider, (_, _) {});
+    await tester.pump();
+    final gate = repository.gate = Completer<void>();
+    unawaited(actions().delete(notification(24)));
+    await tester.pump();
+    expect(ids(), contains(24));
+    gate.complete();
+    await tester.pump();
+    expect(ids(), isNot(contains(24)));
+  });
+
+  providerTest('FR-NTF-07 hata fırlatılır; 404\'te satır kalkar, diğerlerinde '
+      'kalır', (tester) async {
+    container
+      ..listen(unreadCountProvider, (_, _) {})
+      ..listen(notificationsProvider, (_, _) {});
+    await tester.pump();
+    for (final (error, id, isRemoved) in [
+      (
+        const ApiException(status: 404, message: 'Bildirim bulunamadı'),
+        25,
+        true,
+      ),
+      (const ApiException(status: 500, message: 'Hata'), 24, false),
+      (_offline, 23, false),
+    ]) {
+      final before = repository.countRequests;
+      repository.writeError = error;
+      await expectLater(
+        actions().delete(notification(id)),
+        throwsA(same(error)),
+      );
+      await tester.pump();
+      expect(ids().contains(id), !isRemoved, reason: error.message);
+      expect(repository.countRequests, before + 1, reason: error.message);
+    }
+    expect(repository.listRequests, hasLength(1));
+  });
+
+  providerTest('FR-NTF-07 okundu cevabı silinen satırı geri getirmez', (
+    tester,
+  ) async {
+    container.listen(notificationsProvider, (_, _) {});
+    await tester.pump();
+    final gate = repository.gate = Completer<void>();
+    unawaited(actions().markRead(notification(24)));
+    repository.gate = null;
+    await actions().delete(notification(24));
+    gate.complete();
+    await tester.pump();
+    expect(ids(), isNot(contains(24)));
+  });
+
+  providerTest('FR-NTF-08 okunmuşlar silinince liste ve sayı yeniden '
+      'okunur', (tester) async {
+    container
+      ..listen(unreadCountProvider, (_, _) {})
+      ..listen(notificationsProvider, (_, _) {});
+    await tester.pump();
+    await actions().deleteRead();
+    expect(ids(), [25, 24, 23]);
+    expect(count().value, 3);
+    expect((repository.deleteReadCount, repository.countRequests), (1, 2));
+    expect(repository.listRequests, hasLength(2));
+  });
+
+  providerTest('FR-NTF-08 hata fırlatılır, liste değişmez', (tester) async {
+    container
+      ..listen(unreadCountProvider, (_, _) {})
+      ..listen(notificationsProvider, (_, _) {});
+    await tester.pump();
+    repository.writeError = _offline;
+    await expectLater(actions().deleteRead(), throwsA(same(_offline)));
+    await tester.pump();
+    expect(ids(), hasLength(20));
+    expect(repository.listRequests, hasLength(1));
+    expect(repository.countRequests, 2);
+  });
+
+  providerTest('FR-NTF-04 sayfa kapanmışsa silmeden sonra liste ve sayı '
+      'okunmaz', (tester) async {
+    await actions().delete(notification(24));
+    await actions().deleteRead();
+    await tester.pump();
+    expect(repository.deletedIds, [24]);
+    expect(repository.deleteReadCount, 1);
+    expect(repository.listRequests, isEmpty);
+    expect(repository.countRequests, 0);
   });
 }

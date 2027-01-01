@@ -1,6 +1,6 @@
 // P04 – Ekranların ölçü ve kontrast testleri, P05 – Piyasalar ve varlık detayı,
 // P06 – emir ve portföy ekranları, P07 – lig ekranları, P08 – izleme listeleri
-// ve alarmlar, P09 – bildirimler ve rozet
+// ve alarmlar, P09 – bildirimler ve rozet, P09B – bildirim silme
 import 'dart:async';
 import 'dart:math';
 
@@ -14,6 +14,7 @@ import 'package:borsalig_mobile/models/order.dart';
 import 'package:borsalig_mobile/models/price_point.dart';
 import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/models/watchlist.dart';
+import 'package:borsalig_mobile/providers/notification_providers.dart';
 import 'package:borsalig_mobile/screens/markets/market_filter.dart';
 import 'package:borsalig_mobile/screens/notifications/notification_row.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
@@ -22,6 +23,7 @@ import 'package:borsalig_mobile/widgets/rank_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -266,6 +268,18 @@ FakeNotificationRepository _manyNotifications() => FakeNotificationRepository(
       ),
   ],
 )..unreadCount = 12345;
+
+/// İlk satır kaydırılmıştır, silme cevabı gelmez.
+Future<void> _swipeNotification(WidgetTester tester) async {
+  await _open(Routes.notifications)(tester);
+  final first = find.byType(NotificationRow).first;
+  final container = ProviderScope.containerOf(tester.element(first));
+  (container.read(
+    notificationRepositoryProvider,
+  ) as FakeNotificationRepository).gate = Completer<void>();
+  await tester.fling(first, const Offset(-200, 0), 1000);
+  await tester.pumpAndSettle();
+}
 
 const _notifications = 'Bildirimler, uzun metin';
 const _nameDialog = 'Liste adı penceresi';
@@ -647,6 +661,33 @@ final _cases = <String, _Case>{
     text: 'Tümünü okundu yap',
     notifications: _manyNotifications,
   ),
+  'Bildirimler, hepsi okunmuş': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _open(Routes.notifications),
+    text: 'Hepsini okudun',
+    notifications: () => FakeNotificationRepository(
+      notifications: [notification(1, isRead: true)],
+    ),
+  ),
+  'Bildirimler, satır siliniyor': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _swipeNotification,
+    text: 'Siliniyor',
+    notifications: _manyNotifications,
+  ),
+  'Okunmuşları sil onayı': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.notifications)(tester);
+      await tester.tap(find.text('Okunmuşları sil'));
+      await tester.pumpAndSettle();
+    },
+    text: 'Okunmuş bildirimler silinsin mi?',
+    notifications: _manyNotifications,
+  ),
   'Bildirimler, boş': _Case(
     repository: FakeAuthRepository.new,
     signedIn: true,
@@ -677,15 +718,15 @@ final _cases = <String, _Case>{
   ),
 };
 
-/// Yazıların kontrastını hazır denetimle ölçer. Sekmelerin ve menü öğesinin
-/// yazısı incedir ve denetim kenarını yazı rengi sanabilir, onların rengi kendi
-/// testinde hesaplanır. Başka bir yazı yetersizse test düşer.
+/// Yazıların kontrastını hazır denetimle ölçer. Sekmelerin, menü öğesinin ve
+/// "Hepsini okudun"un yazısı incedir ve denetim kenarını yazı rengi sanabilir,
+/// onların rengi kendi testinde hesaplanır. Başka bir yazı yetersizse test düşer.
 Future<void> _expectReadable(WidgetTester tester) async {
   final reason = (await textContrastGuideline.evaluate(tester)).reason ?? '';
   final measuredElsewhere = RegExp(
     'label: "(Liglerim|Tüm ligler|Sıralama|Bilgi|'
     'Favoriler|Liste \\d+|$_longListName|'
-    'Fiyat üstüne çıkınca|Fiyat altına inince|Fiyat alarmları)"',
+    'Fiyat üstüne çıkınca|Fiyat altına inince|Fiyat alarmları|Hepsini okudun)"',
   );
   expect(
     'Expected contrast ratio'.allMatches(reason),
@@ -881,6 +922,14 @@ void main() {
           reason: '${text.text.toPlainText()}, koyu: $dark',
         );
       }
+
+      await open(tester, _cases['Bildirimler, hepsi okunmuş']!, dark: dark);
+      final allRead = tester.widget<Text>(find.text('Hepsini okudun'));
+      expect(
+        _contrast(allRead.style!.color!, surface),
+        greaterThanOrEqualTo(4.5),
+        reason: 'Hepsini okudun, koyu: $dark',
+      );
     }
   });
 

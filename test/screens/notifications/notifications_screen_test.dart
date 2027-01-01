@@ -1,4 +1,4 @@
-// P09 – Bildirimler ekranı testleri
+// P09 – Bildirimler ekranı testleri, P09B – silme
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -28,6 +28,12 @@ import '../../support/pump_session.dart';
 import '../../support/test_users.dart';
 
 const _offline = ApiException(message: 'Sunucuya ulaşılamadı');
+const _noAnswer = 'Sunucudan cevap gelmedi. İşlem yapılmış olabilir.';
+const _forbidden = ApiException(
+  status: 403,
+  message: 'Bu işlem için yetkiniz yok',
+  handledBySession: true,
+);
 
 const _alertBody =
     'BTC 96.000,00 TL hedefinize ulaştı. Şu anki fiyat: 96.420,00 TL';
@@ -96,6 +102,19 @@ void main() {
   Finder row(int id) => find.byKey(ValueKey(id));
   Finder inRow(int id, Finder matching) =>
       find.descendant(of: row(id), matching: matching);
+
+  /// Türün simgesi ve satırın dokunma alanı. Menünün kendi simgesi ve alanı
+  /// onlardan sonra gelir.
+  Finder iconOf(int id) => inRow(id, find.byType(Icon)).first;
+  Finder contentOf(int id) => inRow(id, find.byType(InkWell)).first;
+
+  List<int> ids(WidgetTester tester) => [
+    for (final item in tester.widgetList<NotificationRow>(
+      find.byType(NotificationRow),
+    ))
+      item.notification.id,
+  ];
+
   bool isRead(WidgetTester tester, int id) =>
       tester.widget<NotificationRow>(row(id)).notification.isRead;
 
@@ -103,16 +122,7 @@ void main() {
       've noktalıdır', (tester) async {
     final semantics = tester.ensureSemantics();
     await open(tester);
-    expect(
-      [
-        for (final item in tester.widgetList<NotificationRow>(
-          find.byType(NotificationRow),
-        ))
-          item.notification.id,
-      ],
-      [5, 4, 3, 2],
-      reason: 'sıra backend\'indir',
-    );
+    expect(ids(tester), [5, 4, 3, 2], reason: 'sıra backend\'indir');
     expect(inRow(5, find.text('24.12 14:12')), findsOneWidget);
 
     FontWeight? weightOf(int id, String title) =>
@@ -120,16 +130,13 @@ void main() {
     expect(weightOf(5, 'Fiyat alarmı: BTC'), FontWeight.w700);
     expect(weightOf(2, 'Lig bitti'), FontWeight.w400);
 
-    final unread = tester.getSemantics(inRow(5, find.byType(InkWell))).label;
-    final read = tester.getSemantics(inRow(2, find.byType(InkWell))).label;
+    final unread = tester.getSemantics(contentOf(5)).label;
+    final read = tester.getSemantics(contentOf(2)).label;
     expect(unread, contains('okunmamış'));
     expect(unread, contains(_alertBody));
     expect(read, isNot(contains('okunmamış')));
     // Nokta gitse de simge yerinde kalır.
-    expect(
-      tester.getRect(inRow(5, find.byType(Icon))).left,
-      tester.getRect(inRow(2, find.byType(Icon))).left,
-    );
+    expect(tester.getRect(iconOf(5)).left, tester.getRect(iconOf(2)).left);
     semantics.dispose();
   });
 
@@ -173,7 +180,7 @@ void main() {
     String label, [
     Color Function(AppColors colors)? color,
   ]) async {
-    final widget = tester.widget<Icon>(inRow(id, find.byType(Icon)));
+    final widget = tester.widget<Icon>(iconOf(id));
     expect((widget.icon, widget.semanticLabel), (icon, label));
     final context = tester.element(row(id));
     expect(
@@ -409,21 +416,14 @@ void main() {
     repository.writeError = _offline;
     await tap(tester, find.text('Tümünü okundu yap'));
     expect(repository.readAllCount, 2);
-    expect(
-      find.text('Sunucudan cevap gelmedi. İşlem yapılmış olabilir.'),
-      findsOneWidget,
-    );
+    expect(find.text(_noAnswer), findsOneWidget);
   });
 
   testWidgets('FR-NTF-03 oturumun gösterdiği hata ekranda yinelenmez', (
     tester,
   ) async {
     await open(tester);
-    repository.writeError = const ApiException(
-      status: 403,
-      message: 'Bu işlem için yetkiniz yok',
-      handledBySession: true,
-    );
+    repository.writeError = _forbidden;
     await tap(tester, find.text('Tümünü okundu yap'));
     expect(find.byType(SnackBar), findsNothing);
   });
@@ -517,5 +517,296 @@ void main() {
     await tap(tester, find.text('Tekrar dene'));
     expect(find.text('Bildirimin yok'), findsOneWidget);
     expect(find.text('Tümünü okundu yap'), findsNothing);
+  });
+
+  Future<void> swipe(WidgetTester tester, int id, [double dx = -600]) async {
+    await tester.drag(row(id), Offset(dx, 0));
+    await tester.pumpAndSettle();
+  }
+
+  Finder menuOf(int id) => inRow(id, find.byIcon(Icons.more_vert));
+
+  Future<void> chooseDelete(WidgetTester tester, int id) async {
+    await tap(tester, menuOf(id));
+    await tap(tester, find.text('Sil'));
+  }
+
+  testWidgets('FR-NTF-07 sola kaydırınca silinir: onay yok, sayfa açılmaz, '
+      'okundu isteği gitmez', (tester) async {
+    await open(tester);
+    await swipe(tester, 5);
+    expect(repository.deletedIds, [5]);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(ids(tester), [4, 3, 2]);
+    expect(find.text('Bildirim silindi'), findsOneWidget);
+    expect(find.text('2 okunmamış'), findsOneWidget);
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+    expect(repository.readIds, isEmpty);
+    expect(repository.listRequests, hasLength(1));
+
+    await swipe(tester, 4, 600);
+    expect(repository.deletedIds, [5], reason: 'sağa kaydırma silmez');
+  });
+
+  testWidgets('FR-NTF-07 menüden de silinir, menü ekran okuyucuda ayrı bir '
+      'butondur', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await open(tester);
+    expect(
+      tester.getSemantics(find.byTooltip('Lig bitti seçenekleri')),
+      isSemantics(
+        isButton: true,
+        hasTapAction: true,
+        tooltip: 'Lig bitti seçenekleri',
+      ),
+    );
+    expect(
+      tester.getSemantics(contentOf(2)).label,
+      isNot(contains('seçenekleri')),
+    );
+    await chooseDelete(tester, 2);
+    expect(repository.deletedIds, [2]);
+    expect(ids(tester), [5, 4, 3]);
+    expect(find.text('3 okunmamış'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('FR-NTF-07 cevap beklerken satır çekili durur, tek istek '
+      'gider', (tester) async {
+    await open(tester);
+    var gate = repository.gate = Completer<void>();
+    await swipe(tester, 5);
+    expect(find.text('Siliniyor'), findsOneWidget);
+    expect(ids(tester), [5, 4, 3, 2], reason: 'satır daha listede');
+    await tester.dragFrom(
+      tester.getCenter(find.text('Siliniyor')),
+      const Offset(-300, 0),
+    );
+    await tester.pumpAndSettle();
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(repository.deletedIds, [5]);
+    expect(ids(tester), [4, 3, 2]);
+
+    // Menüden silinirken menü kapalıdır, kaydırma da istek göndermez.
+    gate = repository.gate = Completer<void>();
+    await chooseDelete(tester, 4);
+    await tap(tester, menuOf(4));
+    expect(find.text('Sil'), findsNothing);
+    await swipe(tester, 4);
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(repository.deletedIds, [5, 4]);
+  });
+
+  testWidgets('FR-NTF-07 başka cihazda silinmişse mesaj görünür, satır '
+      'kalkar', (tester) async {
+    await open(tester);
+    repository
+      ..notifications = [notification(4), notification(3)]
+      ..writeError = const ApiException(
+        status: 404,
+        message: 'Bildirim bulunamadı',
+      );
+    await swipe(tester, 5);
+    expect(find.text('Bildirim bulunamadı'), findsOneWidget);
+    expect(ids(tester), [4, 3, 2]);
+    expect(find.text('2 okunmamış'), findsOneWidget);
+  });
+
+  testWidgets('FR-NTF-07 hata alan satır yerine döner, yeniden '
+      'silinebilir', (tester) async {
+    await open(tester);
+    final left = tester.getTopLeft(iconOf(5)).dx;
+    for (final (error, message) in [
+      (
+        const ApiException(status: 500, message: 'Beklenmeyen hata'),
+        'Beklenmeyen hata',
+      ),
+      (_offline, _noAnswer),
+      (_forbidden, null),
+    ]) {
+      ScaffoldMessenger.of(tester.element(row(5))).clearSnackBars();
+      await tester.pumpAndSettle();
+      repository.writeError = error;
+      await swipe(tester, 5);
+      expect(ids(tester), [5, 4, 3, 2]);
+      expect(tester.getTopLeft(iconOf(5)).dx, left);
+      message == null
+          ? expect(find.byType(SnackBar), findsNothing)
+          : expect(find.text(message), findsOneWidget);
+    }
+    expect(repository.deletedIds, [5, 5, 5], reason: 'kendiliğinden denenmez');
+
+    repository.writeError = null;
+    await swipe(tester, 5);
+    expect(ids(tester), [4, 3, 2]);
+  });
+
+  testWidgets('FR-NTF-07 silme sürerken ekran kapanınca hata oluşmaz, sonuç ve '
+      'rozet görünür', (tester) async {
+    await open(tester);
+    final gate = repository.gate = Completer<void>();
+    await swipe(tester, 5);
+    await tap(tester, find.byTooltip('Geri'));
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    repository.gate = null;
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Bildirim silindi'), findsOneWidget);
+    expect(find.byTooltip('Bildirimler, 2 okunmamış'), findsOneWidget);
+  });
+
+  testWidgets('FR-NTF-07 günün ilk satırı silinince başlık kalan ilk satıra '
+      'geçer, günle birlikte kalkar', (tester) async {
+    await open(tester);
+    final day = find.text('24.12.2026');
+    await swipe(tester, 5);
+    expect(day, findsOneWidget);
+    expect(tester.getRect(day).bottom, lessThan(tester.getRect(row(4)).top));
+    await swipe(tester, 4);
+    expect(day, findsNothing);
+    expect(find.text('23.12.2026'), findsOneWidget);
+  });
+
+  testWidgets('FR-NTF-07 son bildirim silinince liste boştur, üst satır '
+      'kalkar', (tester) async {
+    repository.notifications = [notification(2, isRead: true)];
+    await open(tester);
+    await swipe(tester, 2);
+    expect(find.text('Bildirimin yok'), findsOneWidget);
+    expect(find.text('Hepsini okudun'), findsNothing);
+    expect(find.text('Okunmuşları sil'), findsNothing);
+  });
+
+  final deleteReadButton = find.widgetWithText(TextButton, 'Okunmuşları sil');
+
+  Future<void> confirmDeleteRead(WidgetTester tester) async {
+    await tap(tester, deleteReadButton);
+    await tap(tester, find.widgetWithText(FilledButton, 'Okunmuşları sil'));
+  }
+
+  testWidgets('FR-NTF-08 butonlar okunmuş ve okunmamış olmasına göre '
+      'görünür', (tester) async {
+    for (final (read, texts) in [
+      (<bool>[false, false], ['2 okunmamış', 'Tümünü okundu yap']),
+      ([true, true], ['Hepsini okudun', 'Okunmuşları sil']),
+      ([false, true], ['1 okunmamış', 'Tümünü okundu yap', 'Okunmuşları sil']),
+    ]) {
+      repository.notifications = [
+        for (final (index, isRead) in read.indexed)
+          notification(9 - index, isRead: isRead),
+      ];
+      await open(tester);
+      for (final text in [
+        '2 okunmamış',
+        '1 okunmamış',
+        'Hepsini okudun',
+        'Tümünü okundu yap',
+        'Okunmuşları sil',
+      ]) {
+        expect(
+          find.text(text),
+          texts.contains(text) ? findsOneWidget : findsNothing,
+          reason: '$read: $text',
+        );
+      }
+    }
+  });
+
+  testWidgets('FR-NTF-04 sayı okunamamışsa okunmamış bildirim varken "Hepsini '
+      'okudun" yazmaz', (tester) async {
+    repository.countError = _offline;
+    await open(tester);
+    expect(find.text('Hepsini okudun'), findsNothing);
+    expect(find.textContaining('okunmamış'), findsNothing);
+    expect(deleteReadButton, findsOneWidget);
+  });
+
+  testWidgets('FR-NTF-08 vazgeçince istek gitmez', (tester) async {
+    await open(tester);
+    await tap(tester, deleteReadButton);
+    expect(find.text('Okunmuş bildirimler silinsin mi?'), findsOneWidget);
+    expect(
+      find.text(
+        'Okunmuş bildirimlerinin hepsi silinir, geri getirilemez. '
+        'Okunmamış olanlar kalır.',
+      ),
+      findsOneWidget,
+    );
+    await tap(tester, find.text('Vazgeç'));
+    expect(repository.deleteReadCount, 0);
+    expect(ids(tester), [5, 4, 3, 2]);
+
+    // Onay penceresi açıkken ekran kapanır.
+    await tap(tester, deleteReadButton);
+    router.go(Routes.dashboard);
+    await tester.pumpAndSettle();
+    expect(repository.deleteReadCount, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('FR-NTF-08 onaylayınca okunmuşlar gider, okunmamışlar ve rozet '
+      'kalır', (tester) async {
+    await open(tester);
+    final before = repository.countRequests;
+    await confirmDeleteRead(tester);
+    expect(repository.deleteReadCount, 1);
+    expect(repository.deletedIds, isEmpty, reason: 'tek istek');
+    expect(ids(tester), [5, 4, 3]);
+    expect(find.text('Okunmuş bildirimler silindi'), findsOneWidget);
+    expect(deleteReadButton, findsNothing);
+    expect(find.text('3 okunmamış'), findsOneWidget);
+    expect(repository.countRequests, before + 1);
+    await tap(tester, find.byTooltip('Geri'));
+    expect(find.byTooltip('Bildirimler, 3 okunmamış'), findsOneWidget);
+  });
+
+  testWidgets('FR-NTF-08 toplu işlemler birbirini bekler', (tester) async {
+    await open(tester);
+    void expectLocked() {
+      final buttons = tester.widgetList<TextButton>(find.byType(TextButton));
+      expect([for (final button in buttons) button.enabled], [false, false]);
+    }
+
+    var gate = repository.gate = Completer<void>();
+    await tap(tester, find.text('Tümünü okundu yap'));
+    expectLocked();
+    await tap(tester, deleteReadButton);
+    expect(find.byType(AlertDialog), findsNothing);
+    repository.gate = null;
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    repository.notifications = [notification(9), ...repository.notifications];
+    await tester.fling(row(5), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    gate = repository.gate = Completer<void>();
+    await confirmDeleteRead(tester);
+    expectLocked();
+    await tap(tester, find.text('Tümünü okundu yap'));
+    await tap(tester, deleteReadButton);
+    expect(find.byType(AlertDialog), findsNothing);
+    repository.gate = null;
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect((repository.readAllCount, repository.deleteReadCount), (1, 1));
+    expect(ids(tester), [9]);
+  });
+
+  testWidgets('FR-NTF-08 hatada mesaj çıkar, liste değişmez, buton yeniden '
+      'kullanılır', (tester) async {
+    await open(tester);
+    repository.writeError = _forbidden;
+    await confirmDeleteRead(tester);
+    expect(find.byType(SnackBar), findsNothing);
+    repository.writeError = _offline;
+    await confirmDeleteRead(tester);
+    expect(find.text(_noAnswer), findsOneWidget);
+    expect(ids(tester), [5, 4, 3, 2]);
+    repository.writeError = null;
+    await confirmDeleteRead(tester);
+    expect(ids(tester), [5, 4, 3]);
   });
 }
