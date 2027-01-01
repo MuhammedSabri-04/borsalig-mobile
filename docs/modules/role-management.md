@@ -4,7 +4,7 @@ tags: [borsalig, mobil, pdd, modül, rol, yetki]
 
 # Rol ve yetki yönetimi
 
-**Durum:** Dokümanı 1 Oca 2027'de yazıldı, kodu [P12](../prompts/P12_role-management.md)'dedir.
+**Durum:** Dokümanı ve kodu 1 Oca 2027'de yazıldı ([P12](../prompts/P12_role-management.md), [rapor](../prompts/raporlar/P12_rapor.md)). Kullanıcı aynı gün canlı sunucuyla denedi.
 
 | Parça | Ekran | Prompt | Durum |
 |---|---|---|---|
@@ -33,7 +33,7 @@ Alanlar [09](../09-api-specification.md) bölüm 5.3 ile aynıdır.
 | Dart sınıfı | API'deki adı | Alanlar |
 |---|---|---|
 | `Role` | `DtoRole` | `id`, `name` → `code` ("ADMIN"), `permissions` (`Set<String>`). `label`: `RoleName`'deki Türkçe ad, tanınmazsa kodun kendisi |
-| `PermissionInfo` | `DtoPermission` | `id`, `code`, `description` |
+| `PermissionInfo` | `DtoPermission` | `code`, `description` |
 
 **API'den gelmeyen, bellekte duran sınıflar:**
 
@@ -86,6 +86,7 @@ Açıklamalar backend'den gelir, mobilde yazılı değildir. Backend yeni bir ko
 | İlk yükleme | Gösterge ve "Yükleniyor" |
 | Hata | `ErrorView` ve "Tekrar dene". İki istekten biri bile başarısızsa sayfa açılmaz: eksik listeyle kaydetmek yetki silerdi |
 | Kaydedilmemiş değişiklik varken geri veya başka rol | Onay: "Değişiklikler kaybolacak" · "Yatırımcı rolündeki değişiklikleri kaydetmedin." · "Değişiklikleri sil". "Vazgeç"te sayfada kalınır |
+| "Kaydediliyor" iken geri | Sorulmaz, sayfa kapanır. Kayıt arkada tamamlanır, sonucu SnackBar'da görünür |
 | Kaydedildi | SnackBar "Yetkiler güncellendi". Sekmedeki sayı ve kutular cevaptaki role göre çizilir |
 
 **Yatay telefon ve büyük yazı:** İçerik kayar. Kısa pencerede "Kaydet" çubuğu listeyle birlikte kayar. Sekmeler 360 dp'de ve 1,3 kat yazıda sığmazsa şerit yana kayar.
@@ -158,7 +159,7 @@ Test adı gereksinim numarasıyla başlar. Testler sahte repository kullanır, c
 |---|---|---|
 | FR-ROLE-01 | Dört sekme, adları ve sayıları; rol ekleme ve silme butonu yok | Widget |
 | FR-ROLE-02 | 22 kodun hepsi bir grupta ve bir kez; grupların sayısı 5, 5, 3, 3, 6; açıklama ve kod görünür; bilinmeyen kod "Diğer"de | Birim, widget |
-| FR-ROLE-03 | Değişmeden "Kaydet" kapalı, değişince açık, geri alınca kapalı; gövdede kodların tamamı; boş liste gider; cevaptaki rol çizilir; geri ve rol değişiminde onay; sayfa yeniden açılınca yeniden okunur | Birim, widget |
+| FR-ROLE-03 | Değişmeden "Kaydet" kapalı, değişince açık, geri alınca kapalı; gövdede kodların tamamı; boş liste gider; cevaptaki rol çizilir; geri ve rol değişiminde onay; kaydederken geri sormadan çıkar; sayfa yeniden açılınca yeniden okunur | Birim, widget |
 | FR-ROLE-04, FR-MOB-06 | Başka rolde `/users/me` yenilenmez, kendi rolünde yenilenir ve menü değişir | Widget |
 | FR-ROLE-05 | Admin'de `ROLE_MANAGE` işaretli ve kapalı, diğer rollerde açık; 422 mesajı aynen, seçim kalır | Widget |
 | FR-ROLE-06, FR-MOB-13 | Kodu olmayana menü öğesi ve sayfa yok; geliştirici modunda 403 mesajı | Birim, widget |

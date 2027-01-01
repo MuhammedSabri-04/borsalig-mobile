@@ -50,7 +50,7 @@ Yeni paket yoktur, `pubspec.yaml` ve `android/` değişmez. Ekranda periyodik ye
 | Sekmeler | `AppTabs`'a isteğe bağlı `counts` (`List<int>?`) ve `semanticLabels` eklenir. Verilince sekme 72 dp, sayı üstte büyük. Verilmeyen yerlerde görünüm değişmez |
 | Kısa ad | Sadece bu ekranda "Piyasa Yön.". `RoleName.label` değişmez, ekran okuyucu onu okur |
 | "Kaydet"in kapalı hâli | `SubmitButton.onPressed` null olabilir: temanın soluk rengiyle çizilir. `busy` iken bugünkü gibi rengini korur |
-| Çıkma uyarısı | `PopScope(canPop: !değişti)`. Geri tuşu ve `AppTopBar`'ın oku (`Navigator.maybePop`) aynı yoldan geçer. Rol sekmesi değişirken aynı diyalog sorulur |
+| Çıkma uyarısı | `PopScope(canPop: !değişti \|\| kaydediliyor)`. Geri tuşu ve `AppTopBar`'ın oku (`Navigator.maybePop`) aynı yoldan geçer. Kayıt sürerken sorulmaz: istek gitmiştir, uyarı onu durduramaz. Rol sekmesi değişirken aynı diyalog sorulur |
 | Route | `/roles`, `ROLE_MANAGE`, çerçevenin dışında. Yetki kalkınca router'ın yönlendirmesi uyarıyı beklemez |
 | Menü | Yönetim: "Roller ve yetkiler", `Icons.admin_panel_settings_outlined`, `ROLE_MANAGE`. "Kullanıcılar"dan sonra |
 
@@ -80,6 +80,7 @@ Yeni paket yoktur, `pubspec.yaml` ve `android/` değişmez. Ekranda periyodik ye
 | Kaydederken rol sekmesi değiştirilir | Sekmeler ve kutular istek bitene kadar kapalı | Test, adım 3 |
 | Kaydetme 422 veya ağ hatası | Mesaj, seçim ve "Kaydet" durur | Test, adım 3 |
 | Değişiklik varken geri ve "Vazgeç" | Sayfa ve seçim kalır | Test, adım 3 |
+| "Kaydediliyor" iken geri | Sormadan çıkılır, kayıt arkada tamamlanır, sonucu mesajla görünür | Test, adım 3 |
 | Başka rol kaydedilir | `/users/me` istenmez | Test, adım 2 |
 | Kendi rolü kaydedilir | `/users/me` bir kez istenir, menü değişir | Test, adım 2 ve 3 |
 | Backend 23. kodu gönderir | "Diğer"in sonunda, kaydedince kaybolmaz | Test, adım 1 ve 3 |
@@ -163,3 +164,4 @@ INV-08'in mobil testi, kilitli satırı ve 422 mesajını FR-ROLE-05 ile göster
 ## Sürüm notları
 
 - v1 (1 Oca 2027): ilk yazım. Grupların kodları ve sayıları backend'deki 22 kayıtla karşılaştırıldı. `SubmitButton` bugün kapalıyken de rengini koruyor, "değişiklik yok" hâli için null `onPressed` kararı eklendi.
+- v2 (1 Oca 2027): kodlamadan önce, kullanıcı onayıyla. "Kaydediliyor" iken geri basılınca uyarı çıkmaz (3.2 "Çıkma uyarısı", 3.4): istek gitmiş olduğu için "Değişiklikleri sil" kaydı durdurmazdı. Aynı incelemede modül dokümanındaki `PermissionInfo.id` çıkarıldı, backend'de ve 09'da yoktur.

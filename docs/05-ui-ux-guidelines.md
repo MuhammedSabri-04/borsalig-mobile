@@ -204,10 +204,10 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `ActionBar`, `ButtonPair`, `ActionBarBody` | `action_bar.dart` | çubuğun içi · iki buton · içerik ve çubuk | 5, 6, emir sonucu, P08'in iki formu ve 14 Kullanıcı ekle. Yükseklik 400 dp'den azsa çubuk içerikle kayar. Liste ekranlarında (9, 14, 17, 18) `ActionBar.isPinned`: pencere 480 dp'den alçaksa butonlar listenin üstündedir |
 | `SymbolLine` | `symbol_line.dart` | `symbol`, `text`, `color` (soluk satırda) | 7, 8 ve 18'in satırları: "THYAO  Alım, 10 adet" |
 | `SplitRow` | `split_row.dart` | `left`, `right`, `minWidth` (varsayılan 240) | 7 (işlemler), 8 ve `RankRow`. Genişlik `minWidth`'ten azsa sağdaki alta iner; sınır yazıyla birlikte büyür |
-| `AppTabs` | `app_tabs.dart` | `labels`, `selected`, `onChanged`, `onBand`, `equalWidth` (17'de kapalı: sekmeler adları kadar geniş, şerit yana kayar) | 5 (grafik aralığı), 6, 7, 9, 11, 16, 17, Alarm kur |
+| `AppTabs` | `app_tabs.dart` | `labels`, `selected`, `onChanged`, `onBand`, `equalWidth` (17'de kapalı: sekmeler adları kadar geniş, şerit yana kayar), `counts` (verilirse sayı adın üstünde büyük, şerit 72 dp), `semanticLabels` (ekran okuyucunun okuduğu cümle) | 5 (grafik aralığı), 6, 7, 9, 11, 15 (sayılı), 16, 17, Alarm kur |
 | `EqualColumns` | `equal_columns.dart` | `children`, `minColumnWidth` | `AppTabs` ve 4'teki piyasa süzgeci: sığarsa eşit sütunlar, sığmazsa yana kayar |
 | `AppTextField` | `app_text_field.dart` | `label`, `helper`, `errorText`, `obscure`, `enabled`; P07'de `suffixText`, `inputFormatters`, `autocorrect` | Bütün formlar |
-| `SubmitButton` | `submit_button.dart` | `label`, `busyLabel`, `busy`, `onPressed` (null: ekranda başka işlem sürüyor, kilitli), `danger`, `outlined` (birincil olmayan işlem, çerçeveli) | Bütün formlar, 13'te çıkış, 14'te detayın üç butonu |
+| `SubmitButton` | `submit_button.dart` | `label`, `busyLabel`, `busy`, `onPressed` (null: ekranda başka işlem sürüyor veya kaydedilecek değişiklik yok, kilitli ve soluk), `danger`, `outlined` (birincil olmayan işlem, çerçeveli) | Bütün formlar, 13'te çıkış, 14'te detayın üç butonu, 15 |
 | `InfoBox` | `info_box.dart` | `message`, `tone` | 1 ve 2 (form hatası, kırmızı), 6 (kapalı piyasa), 8 (biten lig), 11 |
 | `RankBarsHeader` | `rank_bars_header.dart` | `busy`, `compact`, `userBarKey` (sadece 1 verir, geçiş oradan başlar) | Açılış, 1. Beş çubuklu petrol bant (bölüm 11) |
 | `WelcomeTransition` | `welcome_transition.dart` | `child` | `app.dart`: girişten ana sayfaya geçiş, router'ın üstünde (bölüm 11) |
