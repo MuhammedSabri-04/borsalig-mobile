@@ -12,7 +12,7 @@ tags: [borsalig, mobil, pdd, modül, ana sayfa]
 | **Duyuruları okuma** | 3 Duyurular, Duyuru detayı | P10 | Yazıldı (1 Oca) |
 | **Ayarlar** | 19 Ayarlar | P10 | Yazıldı (1 Oca) |
 | Duyuru yazma, düzenleme, silme | 16 → Duyurular | [P13](../prompts/P13_market-management.md) | Yazıldı (1 Oca), [market.md](market.md)'de |
-| Raporlar ekranı | 20 Raporlar | [P14](../prompts/P14_reporting.md) | [reporting.md](reporting.md)'de |
+| Raporlar ekranı | 20 Raporlar | [P14](../prompts/P14_reporting.md) | Yazıldı (1 Oca), [reporting.md](reporting.md)'de |
 
 Aynı prompt'un yazdığı 13 Profil ve "Şifre değiştir" [user-management.md](user-management.md)'dedir.
 
@@ -74,7 +74,7 @@ Renk, yazı ve ölçüler [05](../05-ui-ux-guidelines.md)'tedir. Metinler aynen 
 
 | # | Bölüm | Koşul | İçerik |
 |---|---|---|---|
-| 1 | Bugün | `REPORT_READ` | Bandın devamında iki büyük sayı: bugünkü işlem ve hacim. Altlarında "işlem" ve "hacim". Üst bandın başlığı "Bugün" değilse (portföyü de olan rol) sayıların üstünde "Bugün" yazar |
+| 1 | Bugün | `REPORT_READ` | Bandın devamında iki büyük sayı: bugünkü işlem ve hacim. Altlarında "işlem" ve "hacim". Üst bandın başlığı "Bugün" değilse (portföyü de olan rol) sayıların üstünde "Bugün" yazar. Sayıların altında "Raporlara git" ve sağda ok; bölümün tamamı dokunulabilir, 20 Raporlar'ı açar |
 | 2 | Piyasalar (yönetici yeri) | Yönetici sayfası | 7. bölümün kendisi, burada durur |
 | 3 | Yönetim kısayolları | Menü'nün Yönetim bölümünde görünen öğe varsa | 2 sütun, çerçeveli, simge ve ad: "Kullanıcılar", "Roller ve yetkiler", "Piyasa yönetimi", "Raporlar" |
 | 4 | Lig sırası | `LEAGUE_READ`, `LEAGUE_JOIN` ve devam eden lig | Bandın devamında, listedeki ilk ligde bir üst komşu, kullanıcı, bir alt komşu |

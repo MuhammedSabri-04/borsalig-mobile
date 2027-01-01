@@ -4,12 +4,12 @@ tags: [borsalig, mobil, pdd, modül, rapor]
 
 # Raporlar
 
-**Durum:** Dokümanı 1 Oca 2027'de yazıldı, kodu [P14](../prompts/P14_reporting.md)'tedir.
+**Durum:** Dokümanı ve kodu ([P14](../prompts/P14_reporting.md)) 1 Oca 2027'de yazıldı.
 
 | Parça | Ekran | Prompt | Durum |
 |---|---|---|---|
 | Model, repository, provider; ana sayfadaki iki sayı | 3 Dashboard, "Bugün" | [P10](../prompts/P10_dashboard.md) | [dashboard.md](dashboard.md)'de |
-| **Raporlar ekranı ve iki grafik** | 20 Raporlar | [P14](../prompts/P14_reporting.md) | Yazıldı (1 Oca) |
+| **Raporlar ekranı ve iki grafik** | 20 Raporlar | [P14](../prompts/P14_reporting.md) | Yazıldı (1 Oca, [rapor](../prompts/raporlar/P14_rapor.md)) |
 
 ## 1. Amaç ve kapsam
 
@@ -78,13 +78,13 @@ Geri oklu sayfa, Menü → Yönetim → "Raporlar". Ana sayfadaki kısayol ve "B
 
 **Yatay telefon ve büyük yazı:** Sayfa kaydırılabilir. Dört sayı 360 dp'de ve 1,3 kat yazıda da 2×2'dir; uzun hacim kesilmez, sığana kadar küçülür. Genişlik yetmezse pasta grafiğin açıklaması altına iner.
 
-**Tuvalden ayrılan yerler:** Pastadaki "%53" yazılmaz (M38). Başka fark yoktur.
+**Tuvalden ayrılan yerler:** Pastadaki "%53" yazılmaz (M38). Dört sayı 26 değil 32 puntodur (`displaySmall`, 05 bölüm 3). Pastanın açıklamasında piyasanın kodu değil adı yazar. İşlem sayısı çubuğun ucunda değil, sağ kenarda alt alta durur.
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
 
 | İşlem | Kural |
 |---|---|
-| Açma | Rapor okunur. Ana sayfadan gelindiyse eldeki rapor hemen görünür, arkadan yenilenir |
+| Açma | Rapor okunur. Ana sayfadan gelindiyse eldeki rapor hemen görünür ve 60 saniyelik sırası gelince yenilenir, açılışta ayrıca istek atılmaz. Menü'den gelindiyse eldeki rapor görünürken hemen okunur |
 | Yenileme | Aşağı çekince. Sayfa açıkken 60 saniyede bir kendiliğinden de okunur (ana sayfayla ortak provider) |
 | Pastanın dilimi | `volume` değeri grafiğe olduğu gibi verilir, oranı çizim sırasında `fl_chart` bulur. Ekranda gösterilen bir hesap yoktur (B11) |
 | Çubuğun boyu | İşlem sayısıyla orantılı, en uzun çubuk ilk varlıktır |
@@ -139,7 +139,7 @@ Test adı gereksinim numarasıyla başlar. Testler sahte repository kullanır, c
 | FR-RPT-01 | Dört sayı ve biçimleri; 5 çubuk, tek çubuk; pastada iki piyasa, tek piyasa; açıklamada ad ve tutar, "%" yok; işlem yokken metin ve sayılar; aşağı çekince yeni istek | Widget |
 | FR-RPT-01 | Piyasa adı gelmezse kod yazılır | Widget |
 | FR-RPT-04, FR-MOB-13 | Kodu olmayana menü öğesi, kısayol ve sayfa yok; geliştirici modunda 403 mesajı | Birim, widget |
-| NFR-MOB-02 | Loading, Error, "işlem yok" | Widget |
+| NFR-MOB-02 | Loading, Error, "işlem yok"; ana sayfadan gelince Loading görünmez, ikinci istek atılmaz | Widget |
 | NFR-MOB-01 | 360×640, 390×844, 844×390 ve 1,3 kat yazıda taşma yok; uzun hacim ve 20 karakterlik sembol | Widget |
 | NFR-MOB-11 | Aşağı çekmede Flutter'ın yuvarlak göstergesi yok | Widget |
 

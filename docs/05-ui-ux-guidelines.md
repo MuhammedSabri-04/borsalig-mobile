@@ -330,7 +330,7 @@ Bildirimler her ekranın üst bandındaki zilden açılır. Menü öğeleri yetk
 | 17 İzleme listesi | Izleme, Bos | Liste sekmeleri, varlık sayısı ve "Listeyi düzenle", varlık satırları (sola kaydırınca veya satır menüsünden "Çıkar") | `AppTabs`, `InstrumentRow`, `EmptyState`, `showConfirmDialog` | Varlık ekle (yanında Yeni liste). Boşken Liste oluştur |
 | 18 Fiyat alarmları | Alarmlar | Alarm satırları, durum rozeti, satır menüsü | `StatusBadge`, `RowMenu`, `PagedListView` | Yeni alarm |
 | 19 Ayarlar | Ayarlar | Tema, yenileme aralığı, geliştirici modu, sürüm ve sunucu | `InfoRow` | — |
-| 20 Raporlar | Raporlar | Dört sayı (2×2), çubuk grafik, pasta grafik ve açıklaması | `InfoRow` | — |
+| 20 Raporlar | Raporlar | Dört sayı (2×2), çubuk grafik, pasta grafik ve açıklaması | Yok: grafikler ve açıklama `report_charts.dart`'ta | — |
 
 ## 9. Responsive
 

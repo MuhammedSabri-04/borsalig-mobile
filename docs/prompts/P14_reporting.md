@@ -39,7 +39,7 @@ Yeni paket yoktur (`fl_chart` 1.3.2 zaten var), `pubspec.yaml` ve `android/` de�
 
 | Konu | Karar |
 |---|---|
-| Veri | P10'un `reportProvider`'ı değişmeden kullanılır. Ana sayfayla ortaktır: sayfa açılınca eldeki değer hemen görünür |
+| Veri | P10'un `reportProvider`'ı değişmeden kullanılır. Ana sayfayla ortaktır: sayfa açılınca eldeki değer hemen görünür, 60 saniyelik sırası gelince yenilenir. Ana sayfadan açılışta ayrıca istek atılmaz. Ana sayfa bir süredir görünmüyorsa (Menü'den açılış) provider'ın kendi kuralıyla hemen okunur |
 | Piyasa adı | `marketsProvider`'ın `value`'su, kod eşleşmezse kod. Yüklenirken veya hatada sayfa beklemez |
 | Grafikler | `lib/screens/reports/report_charts.dart`: `TopInstrumentsChart(items)` ve `MarketVolumeChart(items, nameOf)`. Ekran `fl_chart` import etmez |
 | Çubuk grafik | `BarChart`, `rotationQuarterTurns: 1`. Sembol ve işlem sayısı eksen başlığıdır (`SideTitleWidget` metni düz tutar). Yükseklik satır sayısına göre: her çubuk 24 dp, aralarında boşluk. `maxY` ilk varlığın sayısı |
@@ -51,7 +51,7 @@ Yeni paket yoktur (`fl_chart` 1.3.2 zaten var), `pubspec.yaml` ve `android/` de�
 | Dört sayı | `GridView` değil, iki satır iki sütun (`Row` + `Expanded`). Uzun hacim `FittedBox(fit: BoxFit.scaleDown)` ile küçülür |
 | Route | `/reports`, `REPORT_READ`, çerçevenin dışında |
 | Menü | Yönetim'in son öğesi: "Raporlar", `Icons.bar_chart_outlined`, `REPORT_READ` |
-| Ana sayfa | "Bugün" bölümü dokununca `Routes.reports`, yanında "Raporlara git" |
+| Ana sayfa | "Bugün" bölümünün tamamı dokunulabilir, `Routes.reports`'u açar. Sayıların altında ayrı satır: solda "Raporlara git", sağda ok |
 
 ### 3.3 Dosyalar
 
@@ -78,6 +78,7 @@ Yeni paket yoktur (`fl_chart` 1.3.2 zaten var), `pubspec.yaml` ve `android/` de�
 | Bilinmeyen piyasa kodu | `marketColor`'ın varsayılan rengi, hata yok | Test, adım 2 |
 | Yenileme hata alır | Son veri ve "Rapor güncellenemiyor" | Test, adım 1 |
 | Gün değişir | Yenilemede gelen değer yazılır, mobil tarih denetlemez | Test, adım 1 (değer değişince ekran değişir) |
+| Ana sayfadan açılış | Eldeki rapor hemen görünür, ikinci istek atılmaz | Test, adım 1 |
 | Yetkisiz, geliştirici modu açık | 403 mesajı, `ErrorView`, istek yinelenmez | Test, adım 1 |
 | Sayfa açıkken `REPORT_READ` kalkar | Dashboard, "Bugün" de yok | Test, adım 1 |
 
@@ -151,3 +152,4 @@ done
 ## Sürüm notları
 
 - v1 (1 Oca 2027): ilk yazım. Yatay çubuğun yazılarının düz kaldığı `fl_chart` 1.3.2 kaynağından doğrulandı, ek çizim kodu gerekmiyor.
+- v2 (1 Oca 2027): kod yazılmadan önce koda ve tasarım tuvaline bakılarak netleştirildi, kararları kullanıcı verdi. (1) "Raporlara git"in yeri belirsizdi ("yanında"): sayıların altında ayrı satırdır, bölümün tamamı dokunulabilir. (2) Ana sayfadan açılışta rapor hemen yeniden okunmaz, ortak 60 saniyelik sıra yeter. (3) 05'te ekran 20'nin ortak widget'ı `InfoRow` yazıyordu, pastanın açıklaması ayrı widget olduğu için düzeltildi; reporting.md'ye tuvalden ayrılan üç yer daha yazıldı.

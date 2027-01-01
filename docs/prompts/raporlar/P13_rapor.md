@@ -1,6 +1,6 @@
 # P13 raporu
 
-Tarih: 1 Oca 2027 · Prompt sürümü: v2 (kod), v3 (koddan sonra, sapma 1) · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: ⏳
+Tarih: 1 Oca 2027 · Prompt sürümü: v2 (kod), v3 (koddan sonra, sapma 1) · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: doküman `4819cec`, kod `61924a3`
 
 ## Adım sonuçları
 
