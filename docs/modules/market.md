@@ -9,7 +9,7 @@ tags: [borsalig, mobil, pdd, modül, piyasa]
 | Parça | Ekran | Prompt | Durum |
 |---|---|---|---|
 | **Piyasalar ve varlık detayı** | 4 Piyasalar, 5 Varlık detayı | [P05](../prompts/P05_market.md) | Yazıldı (30 Ara) |
-| **Yönetim: varlıklar, piyasa olayı, simülatör, duyuru yazma** | 16 Piyasa ve varlık yönetimi | [P13](../prompts/P13_market-management.md) | Dokümanı yazıldı (1 Oca) |
+| **Yönetim: varlıklar, piyasa olayı, simülatör, duyuru yazma** | 16 Piyasa ve varlık yönetimi | [P13](../prompts/P13_market-management.md) | Yazıldı (1 Oca, [rapor](../prompts/raporlar/P13_rapor.md)) |
 
 Her bölümde önce ilk parça, sonra "Yönetim (P13)" alt başlığıyla ikinci parça durur. Alt başlığı olmayan metin ilk parçanındır.
 
@@ -233,7 +233,7 @@ Mobil piyasanın açık olup olmadığını, fiyat değişim yüzdesini veya gü
 | Liste yenileme | 4 Piyasalar'daki gibi periyodik. Formdan dönünce kendiliğinden bir kez okunur, silinen satır hemen çıkar |
 | Ekleme | Sembol ve adın boşlukları atılır. Piyasa ve sektör ayrı listelerdir, birbirini süzmez |
 | Düzenleme | Değişmeyen alan da gönderilir. Fiyat, sembol ve piyasa değiştirilemez; fiyatı simülatör ve piyasa olayı değiştirir |
-| "Pasifleştir" önerisi | Varlığın bugünkü adı ve sektörüyle `active: false` gönderir. Aynı diyalog onaydır, ikinci kez sorulmaz. SnackBar "Varlık pasifleştirildi" |
+| "Pasifleştir" önerisi | Varlığın bugünkü adı ve sektörüyle `active: false` gönderir. Aynı diyalog onaydır, ikinci kez sorulmaz. SnackBar "Varlık pasifleştirildi", liste hemen bir kez okunur |
 | Piyasa olayı | Sadece aktif varlıkları etkiler, yeni fiyatı backend hesaplar. Fiyat alarmları da bu anda denetlenir |
 | Simülatör | Sekme her açıldığında durumu okunur, işlemden sonra işlemin cevabı kullanılır |
 | Duyuru düzenleme | Yazanı ve yayın zamanı değişmez, "düzenlendi" eklenir. Kodu olan herkes herkesin duyurusunu düzenler |
@@ -294,7 +294,7 @@ Backend'deki yazma işlemlerinden varlığın üçü, olay, simülatörün ikisi
 | Varlık ekle · düzenle · sil | `INSTRUMENT_CREATE` · `INSTRUMENT_UPDATE` · `INSTRUMENT_DELETE` |
 | Duyuru yaz · düzenle · sil | `ANNOUNCEMENT_CREATE` · `ANNOUNCEMENT_UPDATE` · `ANNOUNCEMENT_DELETE` |
 
-Başlangıçta hepsi Admin'de ve Piyasa Yöneticisi'ndedir. Geliştirici modunda bütün sekmeler ve butonlar görünür, izinsiz olan "geliştirici" etiketi taşır ve 403 alır.
+Başlangıçta hepsi Admin'de ve Piyasa Yöneticisi'ndedir. Geliştirici modunda bütün sekmeler ve butonlar görünür. İzinsiz buton "geliştirici" etiketi taşır; izinsiz sekmenin ve menü seçeneğinin adı "(geliştirici)" ile biter. İstek 403 alır. Simülatörün durumunu okumak da `MARKET_EVENT_TRIGGER` ister: kodu olmayan, durum yerine hata görür, olay formu açıktır.
 
 ## 8. Hata yönetimi ve validasyon kuralları
 
@@ -321,6 +321,8 @@ Başlangıçta hepsi Admin'de ve Piyasa Yöneticisi'ndedir. Geliştirici modunda
 | Yüzde | 0'dan büyük, en fazla 50, en fazla 2 ondalık | "Yüzde yaz" · "Yüzde 0 olamaz" · "Yüzde en fazla 50 olabilir" · "Yüzde en fazla 2 ondalık haneli olabilir" |
 | Başlık | Kırpılmış 3–100 | "Başlık 3-100 karakter olmalı" |
 | Metin | Kırpılmış 1–2.000 | "Metin boş olamaz" · "Metin en fazla 2000 karakter olabilir" |
+
+Hata çıkınca ekran kayar, hatalı alan alttaki butonun arkasında kalmasın diye: varlık formlarında ilk hatalı alana, Piyasa olayı'nda hedefe veya yüzdeye, duyuru formunda formun başına. Varlık ve duyuru formlarında backend'in alan hatasında da kayar.
 
 **Yönetim (P13), backend cevapları:**
 
@@ -381,7 +383,7 @@ Test adı gereksinim numarasıyla başlar. Testler sahte repository kullanır, c
 | FR-SIM-09, 10 | Durum metni; "Durdur" ve "Başlat" cevaba göre değişir; iki dokunuşta tek istek | Widget |
 | FR-ANN-02, 03 | Sayaç kırpılmış uzunlukla ve emojiyle; satır sonu korunur; düzenlemede form dolu; listeler yeniden okunur | Birim, widget |
 | FR-ANN-04 | Onay; satır kalkar; 404'te mesaj ve satır kalkar | Widget |
-| NFR-MOB-01 | Üç sekme ve dört form üç ölçüde ve 1,3 kat yazıda taşmaz | Widget |
+| NFR-MOB-01 | Üç sekme ve dört form üç ölçüde ve 1,3 kat yazıda taşmaz; alçak ekranda hatalı alan görünür: varlık ve duyuru formunda, Piyasa olayı'nda | Widget |
 
 **Emülatörde, canlı backend'le [İNSAN]:** arama ve süzme, fiyatların okla değişmesi, grafik aralıkları ve dokunma, uçak modunda son verinin kalması, arkaya alıp öne getirme. Adımları P05'tedir. Varlık ekleme ve silme, piyasa olayının fiyatı ve alarmı etkilemesi, simülatörü durdurma, duyuru yazma P13'tedir.
 

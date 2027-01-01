@@ -39,21 +39,22 @@ Yeni paket yoktur, `pubspec.yaml` ve `android/` değişmez. Yönetim listesi ekr
 
 | Konu | Karar |
 |---|---|
-| Sekmeler | `ManagementTab` enum'u: ad ve `anyOf` kümesi. Görünen sekmeler `Permissions.matches` ile. Sekizlik küme `ManagementTab.allCodes` + `MARKET_MANAGE`; menü öğesi ve route aynı sabiti kullanır |
+| Sekmeler | `ManagementTab` enum'u: ad ve `anyOf` kümesi. Görünen sekmeler `Permissions.matches` ile. Geliştirici modunda izinsiz sekme de vardır, adı "(geliştirici)" ile biter. Sekizlik küme `ManagementTab.allCodes` + `MARKET_MANAGE`; menü öğesi ve route aynı sabiti kullanır |
 | Sekme içeriği | Her sekme ayrı widget. Açılmayan sekme kurulmaz, isteği gitmez |
 | Yönetim listesi | Aynı `instrumentsProvider`, süzgecinde `includeInactive: true`. `InstrumentFilter`'ın varsayılanı `false`; `withMarket`, `withSector`, `withQuery` değeri korur; `==` ve `hashCode` onu da içerir. Repository parametreyi sadece doğruyken gönderir |
 | Yazma | `instrumentActionsProvider` → `InstrumentActions`: `create`, `update`, `delete`. `IInstrumentRepository`'ye üç metot |
-| Listenin güncellenmesi | Formdan dönünce `PeriodicRefresh` kendisi okur. Silinen veya 404 alan satır `removeItem` ile kalkar |
+| Listenin güncellenmesi | Formdan dönünce `PeriodicRefresh` kendisi okur. Silinen veya 404 alan satır `removeItem` ile kalkar. "Pasifleştir" önerisinden sonra liste hemen bir kez okunur, ağ hatasında da |
 | Satır menüsü | `RowMenu`: kodu olan seçenekler. Geliştirici modunda izinsiz seçenek de vardır, metni "(geliştirici)" ile biter |
 | Silinemeyen varlık | `delete` 422 verirse `showInstrumentInUseDialog(context, message, canDeactivate)` → `bool`. `canDeactivate`: varlık aktif ve `INSTRUMENT_UPDATE` var |
 | Formların kaydı | Düzenleme route'ları `extra` alır (`Instrument`, `Announcement`). `redirect`: nesne yoksa `Routes.marketManagement` |
 | Sembol alanı | `symbolInputFormatters`: küçük harfi `toUpperCase()` ile büyütür, `[A-Z0-9]` dışını ve 20'den sonrasını yazdırmaz. "i" harfi "I" olur, Türkçe "İ" yazılmaz |
 | Başlangıç fiyatı | `decimalInputFormatters` ve `Validators.initialPrice`, hedef fiyattaki gibi |
 | Simülatör ve olay | `ISimulatorRepository`: `getStatus`, `pause`, `resume`, `triggerEvent`. `simulatorProvider` (`autoDispose`), cevap provider'a yazılır, yeniden okunmaz |
-| Yüzde | "Artış" / "Düşüş" `AppTabs`'ı ve işaretsiz ondalık alan. Gönderilen değer düşüşte eksidir. Onay cümlesi "%−5" veya "%+2,5" biçimindedir |
+| Yüzde | "Artış" / "Düşüş" `AppTabs`'ı ve işaretsiz ondalık alan. Gönderilen değer düşüşte eksidir. Onay cümlesi "%−5" veya "%+2,5" biçimindedir, `Formatters.percentChange` yazar |
 | Hedef değişimi | Piyasa / Sektör değişince hedef seçimi sıfırlanır, yüzde kalır |
 | Olay isteği | Onaydan sonra bir kez gider. Ağ hatasında `writeMessage` gösterilir, form dolu kalır, kendiliğinden yinelenmez |
 | Çok satırlı alan | `AppTextField`'a `minLines`, `maxLines` eklenir. Çok satırlıyken klavye `multiline`, `textInputAction` `newline` |
+| Hatalı alana kaydırma | Gönderince hata çıkarsa ekran kayar, çünkü buton altta sabittir ve hatalı alan görünmeyebilir. Varlık formlarında ilk hatalı alana, Piyasa olayı'nda hedefe veya yüzdeye, duyuru formunda formun başına kayar. Varlık ve duyuru formlarında backend'in alan hatasında da kayar |
 | Sayaç | `2000 - metin.trim().length`, binlik ayraçla. `ValueListenableBuilder` ile sadece sayaç yeniden çizilir |
 | Duyuru işlemleri | `announcementActionsProvider`: `create`, `update`, `delete`. Sonra `announcementsProvider` (`exists` ise `reload` veya `removeItem`) ve `latestAnnouncementsProvider` yenilenir |
 | Ana sayfa | Duyuru bölümünün altında `PermissionGate(ANNOUNCEMENT_CREATE)` içinde "Yeni duyuru" |
@@ -71,12 +72,14 @@ Yeni paket yoktur, `pubspec.yaml` ve `android/` değişmez. Yönetim listesi ekr
 | `lib/providers/instrument_providers.dart`, `announcement_providers.dart` | değişir | İşlem sınıfları |
 | `lib/providers/simulator_providers.dart` | yeni | `simulatorProvider` |
 | `lib/core/utils/validators.dart`, `lib/core/utils/symbol_input.dart` | değişir, yeni | Altı kural · sembol biçimleyici |
+| `lib/core/utils/formatters.dart` | değişir | `percentChange`. Eski biçimler aynı kalır |
 | `lib/core/router/routes.dart`, `app_router.dart`, `lib/screens/menu/menu_items.dart` | değişir | Beş route, bir öğe |
 | `lib/widgets/app_text_field.dart` | değişir | `minLines`, `maxLines` |
+| `lib/widgets/announcement_row.dart` | değişir | İsteğe bağlı `actions`: metnin altında, satırın alt çizgisinden önce. Verilmezse satır eskisi gibidir |
 | `lib/screens/management/` | yeni | `management_tab`, `market_management_screen`, `instruments_tab`, `market_event_tab`, `announcements_tab`, `instrument_form_screen`, `announcement_form_screen`, `instrument_in_use_dialog` |
 | `lib/screens/dashboard/` (duyuru bölümü) | değişir | "Yeni duyuru" |
 | `test/support/` | değişir, yeni | `fake_instrument_repository`, `fake_announcement_repository`, `fake_backend` · `fake_simulator_repository.dart` |
-| `test/screens/layout_test.dart` | değişir | Üç sekme, üç form |
+| `test/screens/layout_test.dart` | değişir | Üç sekme, dört form (duyuru yaz ve düzenle ayrı) |
 | `test/…` | yeni | Adım 1–6'daki testler |
 
 ### 3.4 Uç durumlar
@@ -88,6 +91,7 @@ Yeni paket yoktur, `pubspec.yaml` ve `android/` değişmez. Yönetim listesi ekr
 | Açık sekmenin yetkisi kalkar | Kalan ilk sekme açılır, hiçbiri yoksa Dashboard | Test, adım 3 |
 | Aynı satır iki kez silinmek istenir | Tek istek, satırın menüsü kapalı | Test, adım 3 |
 | 422 ve varlık zaten pasif | Diyalogda öneri yok | Test, adım 3 |
+| "Pasifleştir" önerisi kabul edilir | Liste hemen bir kez okunur, satırda "Pasif" görünür | Test, adım 3 |
 | Silme sürerken periyodik yenileme gelir | Silinen satır geri gelmez | Test, adım 3 |
 | Sembol "thyao", "İŞ", "A-1" | "THYAO", yazılmaz, "A1" | Test, adım 2 |
 | Fiyat 0,0001 · 0,00001 · 9.999.999.999,9999 · 11 hane | Geçer · hata · geçer · hata | Test, adım 2 |
@@ -99,6 +103,9 @@ Yeni paket yoktur, `pubspec.yaml` ve `android/` değişmez. Yönetim listesi ekr
 | 2.000 karakter ve emojiler | Sayaç backend gibi sayar, 2.001'de gönderilmez | Test, adım 2 ve 6 |
 | Düzenlenen duyuru başkası tarafından silinmiş | Formda 404 mesajı, liste yenilenir | Test, adım 6 |
 | 360 dp, 1,3 kat yazı, 100 karakterlik ad, klavye açık | Taşma yok, buton görünür veya kayar | Test, adım 7 |
+| Alçak ekranda yüzde boşken "Uygula"ya basılır | Ekran kayar, hata butonun arkasında kalmaz | Test, adım 5 |
+| Alçak ekranda varlık formu aşağı kaymışken hata çıkar (form kuralı veya backend) | İlk hatalı alan ve mesajı görünür | Test, adım 4 |
+| Alçak ekranda duyuru formu aşağı kaymışken başlıkta hata çıkar (form kuralı veya backend) | Başlık ve mesajı görünür | Test, adım 6 |
 
 ### 3.5 YAPMA listesi
 
@@ -120,13 +127,13 @@ Yeni paket yoktur, `pubspec.yaml` ve `android/` değişmez. Yönetim listesi ekr
    Kontrol: `flutter test test/core` → hepsi geçer
 3. **[AJAN] Sayfa ve Varlıklar sekmesi**: sekmeler, liste, silme, öneri diyaloğu, route, menü. Testler `test/screens/management/market_management_screen_test.dart`, `instruments_tab_test.dart`: FR-MKT-11…13, FR-SIM-11, FR-ANN-05, FR-MOB-09, 13, 14.
    Kontrol: `flutter test test/screens/management test/screens/menu test/screens/markets` → hepsi geçer
-4. **[AJAN] Varlık formları**: Testler `instrument_form_screen_test.dart`: FR-MKT-10, 11.
+4. **[AJAN] Varlık formları**: Testler `instrument_form_screen_test.dart`: FR-MKT-10, 11, NFR-MOB-01 (hatalı alana kaydırma).
    Kontrol: `flutter test test/screens/management` → hepsi geçer
 5. **[AJAN] Piyasa olayı sekmesi**: Testler `market_event_tab_test.dart`: FR-SIM-08…10.
    Kontrol: `flutter test test/screens/management` → hepsi geçer
-6. **[AJAN] Duyurular sekmesi, form ve ana sayfa bağlantısı**: Testler `announcements_tab_test.dart`, `announcement_form_screen_test.dart`: FR-ANN-02…05.
+6. **[AJAN] Duyurular sekmesi, form ve ana sayfa bağlantısı**: Testler `announcements_tab_test.dart`, `announcement_form_screen_test.dart`: FR-ANN-02…05, NFR-MOB-01 (hatalı alana kaydırma).
    Kontrol: `flutter test test/screens/management test/screens/dashboard` → hepsi geçer
-7. **[AJAN] Ölçü ve doküman eşitliği**: üç sekme ve üç form `layout_test.dart`'a eklenir: üç ölçü, 1,3 kat yazı, iki tema. `docs/05` bölüm 5'te `AppTextField` satırı güncellenir. Görüntülere açık ve koyu temada bakılır.
+7. **[AJAN] Ölçü ve doküman eşitliği**: üç sekme ve dört form `layout_test.dart`'a eklenir: üç ölçü, 1,3 kat yazı, iki tema. `docs/05` bölüm 5'te `AppTextField` satırı güncellenir. Görüntülere açık ve koyu temada bakılır.
    Kontrol: `flutter test test/screens/layout_test.dart` → hepsi geçer
 8. **[İNSAN] Emülatör denemesi**, canlı backend'le, Piyasa Yöneticisi hesabıyla. Deneme kayıtları sonunda silinir.
    1. Menü'de ve ana sayfada "Piyasa yönetimi" var, üç sekme açılıyor. Yatırımcı ve İzleyici'de yok.
@@ -136,7 +143,7 @@ Yeni paket yoktur, `pubspec.yaml` ve `android/` değişmez. Yönetim listesi ekr
    5. Yatırımcı'da hedefi yakın bir alarm kur. Piyasa Yöneticisi'nden o sektöre +5 olay uygula: fiyat değişir, Yatırımcı'ya bildirim gelir.
    6. Simülatörü durdur: Piyasalar'da fiyatlar durur. Başlat: yeniden değişir.
    7. Ana sayfadaki "Yeni duyuru" ile satır sonu ve emoji içeren bir duyuru yaz: Yatırımcı'nın ana sayfasında görünür. Düzenle: "düzenlendi" yazar. Sil.
-   8. İzleyici'de geliştirici modunu aç, "Durdur"a bas: "Bu işlem için yetkiniz yok".
+   8. İzleyici'de geliştirici modunu aç, "Piyasa olayı (geliştirici)" sekmesine geç: simülatör satırında durum yerine hata görünür. Olay formunu doldur, "Uygula"ya bas ve onayla: "Bu işlem için yetkiniz yok", fiyat değişmez.
 9. **[AJAN] Doğrulama**: Bölüm 5'teki komutlar çalıştırılır, gerçek çıktı rapora yazılır.
 
 ## 5. Kabul kriterleri
@@ -183,3 +190,5 @@ done
 ## Sürüm notları
 
 - v1 (1 Oca 2027): ilk yazım. Backend'den iki davranış alındı: `includeInactive` sadece düzenleme veya silme yetkisi olana işler, piyasa olayında 0 etkilenen varlık hata değildir. Yüzdenin işareti tuvaldekinden farklı olarak ayrı seçilir.
+- v2 (1 Oca 2027): kod yazılmadan önce koda ve backend'e bakılarak düzeltildi, kararları kullanıcı verdi. (1) Adım 8'in 8. maddesi uygulanamazdı: `GET /admin/simulator` da `MARKET_EVENT_TRIGGER` ister, İzleyici "Durdur"u göremez. Deneme "Uygula" ile yapılır. (2) "Pasifleştir" önerisinden sonra liste hemen okunur; v1'de yazmıyordu, satır 5 saniyeye kadar eski kalırdı. (3) Geliştirici modunda izinsiz sekmenin adı "(geliştirici)" ile biter; v1 nasıl işaretleneceğini söylemiyordu. (4) Dosya tablosuna `announcement_row.dart` ve `formatters.dart` eklendi, form sayısı market.md gibi dört oldu.
+- v3 (1 Oca 2027): "Hatalı alana kaydırma" kararı ve uç durumu eklendi. Davranış kodda vardı, prompt'ta yazmıyordu; kabul kriterleri tekrar kontrol edilirken bulundu. Kullanıcı kalmasını ve yazılmasını istedi, `lib/` değişmedi. Varlık ve duyuru formunda testi olmadığı görüldü; kullanıcının isteğiyle adım 4 ve 6'ya birer test yazıldı.

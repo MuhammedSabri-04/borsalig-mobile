@@ -195,7 +195,7 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `InstrumentSummary` | `instrument_summary.dart` | `instrument` | 5 Takip listesine ekle, Alarm kur: üstte sembol, ad, güncel fiyat |
 | `RowMenu` | `row_menu.dart` | `tooltip`, `options` (metin ve iş), `enabled`, `child` (simge yerine) | 8, 12, 17, 18: satırın "⋮" menüsü ve "Listeyi düzenle" |
 | `LinkRow` | `link_row.dart` | `label`, `onTap`, `icon` (isteğe bağlı) | 5, 8, 11, 13: başka sayfayı açan satır |
-| `AnnouncementRow`, `AnnouncementByline` | `announcement_row.dart` | `announcement`, `onTap` · `announcement` | 3 ve Duyurular: başlık, iki satır metin, yazan ve zaman · yazan ve zaman satırı, detayda da |
+| `AnnouncementRow`, `AnnouncementByline` | `announcement_row.dart` | `announcement`, `onTap`; P13'te `actions` (metnin altında) · `announcement` | 3 ve Duyurular: başlık, iki satır metin, yazan ve zaman · yazan ve zaman satırı, detayda da |
 | `WatchlistShortcut`, `AlertsShortcut` | `top_bar_shortcuts.dart` | — | Üst bant: takip 4'te, alarm 3, 4, 8 ve 17'de. Yetkisi olmayanda çizilmez |
 | `InfoRow` | `info_row.dart` | `label`, `value`, `tone` (isteğe bağlı: değer `StatusBadge` olarak çizilir, 14'teki "Durum") | 5, 6, 8, 11, 14, 19 |
 | `SearchField` | `search_field.dart` | `controller`, `hint`, `onSearch` (yazma 400 ms durunca, klavyede "ara"ya veya "Aramayı temizle"ye basınca) | 4, 14: `AppTopBar.bottom` içindeki arama kutusu |
@@ -206,7 +206,7 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `SplitRow` | `split_row.dart` | `left`, `right`, `minWidth` (varsayılan 240) | 7 (işlemler), 8 ve `RankRow`. Genişlik `minWidth`'ten azsa sağdaki alta iner; sınır yazıyla birlikte büyür |
 | `AppTabs` | `app_tabs.dart` | `labels`, `selected`, `onChanged`, `onBand`, `equalWidth` (17'de kapalı: sekmeler adları kadar geniş, şerit yana kayar), `counts` (verilirse sayı adın üstünde büyük, şerit 72 dp), `semanticLabels` (ekran okuyucunun okuduğu cümle) | 5 (grafik aralığı), 6, 7, 9, 11, 15 (sayılı), 16, 17, Alarm kur |
 | `EqualColumns` | `equal_columns.dart` | `children`, `minColumnWidth` | `AppTabs` ve 4'teki piyasa süzgeci: sığarsa eşit sütunlar, sığmazsa yana kayar |
-| `AppTextField` | `app_text_field.dart` | `label`, `helper`, `errorText`, `obscure`, `enabled`; P07'de `suffixText`, `inputFormatters`, `autocorrect` | Bütün formlar |
+| `AppTextField` | `app_text_field.dart` | `label`, `helper`, `errorText`, `obscure`, `enabled`; P07'de `suffixText`, `inputFormatters`, `autocorrect`; P13'te `minLines`, `maxLines` (çok satırlı) | Bütün formlar |
 | `SubmitButton` | `submit_button.dart` | `label`, `busyLabel`, `busy`, `onPressed` (null: ekranda başka işlem sürüyor veya kaydedilecek değişiklik yok, kilitli ve soluk), `danger`, `outlined` (birincil olmayan işlem, çerçeveli) | Bütün formlar, 13'te çıkış, 14'te detayın üç butonu, 15 |
 | `InfoBox` | `info_box.dart` | `message`, `tone` | 1 ve 2 (form hatası, kırmızı), 6 (kapalı piyasa), 8 (biten lig), 11 |
 | `RankBarsHeader` | `rank_bars_header.dart` | `busy`, `compact`, `userBarKey` (sadece 1 verir, geçiş oradan başlar) | Açılış, 1. Beş çubuklu petrol bant (bölüm 11) |

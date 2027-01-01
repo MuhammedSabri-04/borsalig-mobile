@@ -11,7 +11,7 @@ tags: [borsalig, mobil, pdd, modül, ana sayfa]
 | **Ana sayfa ve giriş geçişi** | 3 Dashboard | [P10](../prompts/P10_dashboard.md) | Yazıldı (1 Oca) |
 | **Duyuruları okuma** | 3 Duyurular, Duyuru detayı | P10 | Yazıldı (1 Oca) |
 | **Ayarlar** | 19 Ayarlar | P10 | Yazıldı (1 Oca) |
-| Duyuru yazma, düzenleme, silme | 16 → Duyurular | [P13](../prompts/P13_market-management.md) | [market.md](market.md)'de |
+| Duyuru yazma, düzenleme, silme | 16 → Duyurular | [P13](../prompts/P13_market-management.md) | Yazıldı (1 Oca), [market.md](market.md)'de |
 | Raporlar ekranı | 20 Raporlar | [P14](../prompts/P14_reporting.md) | [reporting.md](reporting.md)'de |
 
 Aynı prompt'un yazdığı 13 Profil ve "Şifre değiştir" [user-management.md](user-management.md)'dedir.

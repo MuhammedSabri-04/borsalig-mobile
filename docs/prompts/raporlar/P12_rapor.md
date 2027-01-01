@@ -1,6 +1,6 @@
 # P12 raporu
 
-Tarih: 1 Oca 2027 · Prompt sürümü: v2 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: ⏳
+Tarih: 1 Oca 2027 · Prompt sürümü: v2 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: doküman `38f288d`, kod `b1c341a`
 
 ## Adım sonuçları
 
