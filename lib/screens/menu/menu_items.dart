@@ -1,6 +1,6 @@
 // P04 – Menü öğeleri, P06 – Emirlerim, P08 – izleme listeleri ve alarmlar,
 // P10 – Profil ve Ayarlar, P11 – Kullanıcılar,
-// P12 – Roller ve yetkiler, P13 – Piyasa yönetimi
+// P12 – Roller ve yetkiler, P13 – Piyasa yönetimi, P14 – Raporlar
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/screens/management/management_tab.dart';
@@ -77,6 +77,13 @@ const menuItems = [
     icon: Icons.tune,
     route: Routes.marketManagement,
     anyOf: ManagementTab.pageCodes,
+  ),
+  MenuItem(
+    section: MenuSection.management,
+    label: 'Raporlar',
+    icon: Icons.bar_chart_outlined,
+    route: Routes.reports,
+    anyOf: {Permissions.reportRead},
   ),
   MenuItem(
     section: MenuSection.account,

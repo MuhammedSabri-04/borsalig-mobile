@@ -2,7 +2,7 @@
 // P06 – emir ve portföy ekranları, P07 – lig ekranları, P08 – izleme listeleri
 // ve alarmlar, P09 – bildirimler ve rozet, P09B – bildirim silme, P10 – ana
 // sayfa, duyurular, profil ve ayarlar, P11 – kullanıcı yönetimi, P12 – roller,
-// P13 – piyasa yönetimi
+// P13 – piyasa yönetimi, P14 – raporlar
 import 'dart:async';
 import 'dart:math';
 
@@ -26,11 +26,13 @@ import 'package:borsalig_mobile/screens/dashboard/management_section.dart';
 import 'package:borsalig_mobile/screens/markets/market_filter.dart';
 import 'package:borsalig_mobile/screens/menu/menu_items.dart';
 import 'package:borsalig_mobile/screens/notifications/notification_row.dart';
+import 'package:borsalig_mobile/screens/reports/report_charts.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/widgets/app_tabs.dart';
 import 'package:borsalig_mobile/widgets/app_text_field.dart';
 import 'package:borsalig_mobile/widgets/rank_row.dart';
 import 'package:borsalig_mobile/widgets/row_menu.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -529,6 +531,37 @@ const _adminRole = 'Roller, Admin';
 const _passwordForm = 'Şifre değiştir, bütün hatalar';
 const _profile = 'Profil, ad hatası';
 
+const _report = 'Raporlar, uzun metin';
+
+/// Raporun en uzun hâlleri: 20 harf sembol, milyarlık hacim, adı bilinen dört
+/// piyasa ve listede olmayan bir piyasa.
+List<Override> _reportOverrides({bool empty = false}) {
+  final backend = FakeBackend();
+  backend.reports.report = Report(
+    activeUserCount: 1234567,
+    activeLeagueCount: 12345,
+    todayTradeCount: empty ? 0 : 9999999,
+    todayVolume: empty ? 0 : 1234567890.12,
+    topInstruments: [
+      if (!empty)
+        for (final (symbol, count) in [
+          ('W' * 20, 9999999),
+          ('USDTRY', 7654321),
+          ('THYAO', 1000),
+          ('BTC', 21),
+          ('ETH', 1),
+        ])
+          TopInstrument(symbol: symbol, tradeCount: count),
+    ],
+    volumeByMarket: [
+      if (!empty)
+        for (final code in ['BIST', 'CRYPTO', 'FX', 'NASDAQ', 'W' * 20])
+          MarketVolume(marketCode: code, volume: 1234567890.12),
+    ],
+  );
+  return backend.overrides;
+}
+
 _Steps _go(String route) => (tester) async {
   GoRouter.of(tester.element(find.byType(Scaffold).last)).go(route);
   await tester.pumpAndSettle();
@@ -630,6 +663,20 @@ final _cases = <String, _Case>{
     steps: _scrollHomeToEnd,
     text: 'Tümünü gör',
     overrides: _homeOverrides,
+  ),
+  _report: _Case(
+    repository: () => FakeAuthRepository(user: marketManager),
+    signedIn: true,
+    steps: _open(Routes.reports),
+    text: 'Bugün en çok işlem gören varlıklar',
+    overrides: _reportOverrides,
+  ),
+  'Raporlar, işlem yok': _Case(
+    repository: () => FakeAuthRepository(user: marketManager),
+    signedIn: true,
+    steps: _open(Routes.reports),
+    text: 'Bugün henüz işlem yok',
+    overrides: () => _reportOverrides(empty: true),
   ),
   'Duyurular': _Case(
     repository: FakeAuthRepository.new,
@@ -1669,6 +1716,62 @@ void main() {
     await _open(Routes.profile)(tester);
     expect(find.text(name), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('NFR-MOB-01 raporda uzun hacim küçülür, uzun sembol kısalır, '
+      'çubuğa ve açıklamaya yer kalır', (tester) async {
+    for (final (size, scale, isBelow) in [
+      (smallPhone, 1.0, true),
+      (smallPhone, 1.3, true),
+      (normalPhone, 1.0, true),
+      (landscapePhone, 1.0, false),
+    ]) {
+      await open(tester, _cases[_report]!, size: size, textScale: scale);
+      final reason = '$size x$scale';
+      // Yazı ekranda göründüğü hâliyle sütununa sığar.
+      final volume = tester.getRect(
+        find.descendant(
+          of: find.byType(FittedBox),
+          matching: find.text('1.234.567.890,12 ₺'),
+        ),
+      );
+      expect(volume.left, greaterThan(size.width / 2), reason: reason);
+      expect(volume.right, lessThanOrEqualTo(size.width - 20), reason: reason);
+      // Küçülen sayı satırı uzatmaz, adı da yanındakiyle aynı hizadadır.
+      final label = tester.getRect(find.text('Bugünkü hacim'));
+      final title = tester.getRect(
+        find.text('Bugün en çok işlem gören varlıklar'),
+      );
+      expect(
+        label.bottom,
+        tester.getRect(find.text('Bugünkü işlem')).bottom,
+        reason: reason,
+      );
+      expect(title.top - label.bottom, lessThan(36), reason: reason);
+
+      final symbol = tester.getRect(
+        find.descendant(
+          of: find.byType(TopInstrumentsChart),
+          matching: find.text('W' * 20),
+        ),
+      );
+      expect(symbol.left, 20, reason: reason);
+      final count = tester.getRect(
+        find.descendant(
+          of: find.byType(TopInstrumentsChart),
+          matching: find.text('9.999.999'),
+        ),
+      );
+      expect(count.right, closeTo(size.width - 20, 1), reason: reason);
+      expect(count.left - symbol.right, greaterThan(40), reason: reason);
+
+      // Açıklama yana sığmayınca pastanın altına iner.
+      final pie = tester.getRect(find.byType(PieChart));
+      final name = tester.getRect(find.text('Borsa İstanbul'));
+      expect(pie.size, const Size(132, 132), reason: reason);
+      expect(name.top > pie.bottom, isBelow, reason: reason);
+      expect(name.left > pie.right, !isBelow, reason: reason);
+    }
   });
 
   for (final MapEntry(key: name, value: screen) in _cases.entries) {

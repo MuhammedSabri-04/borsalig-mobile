@@ -1,5 +1,6 @@
 // P04 – Ana sayfa testleri, P10 – bölümler, P11 – gerçek Kullanıcılar öğesi,
-// P12 – gerçek Roller öğesi, P13 – gerçek Piyasa yönetimi öğesi
+// P12 – gerçek Roller öğesi, P13 – gerçek Piyasa yönetimi öğesi, P14 –
+// gerçek Raporlar öğesi ve "Raporlara git"
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
@@ -20,6 +21,7 @@ import 'package:borsalig_mobile/screens/leagues/leagues_screen.dart';
 import 'package:borsalig_mobile/screens/markets/instrument_detail_screen.dart';
 import 'package:borsalig_mobile/screens/markets/markets_screen.dart';
 import 'package:borsalig_mobile/screens/menu/menu_items.dart';
+import 'package:borsalig_mobile/screens/reports/reports_screen.dart';
 import 'package:borsalig_mobile/screens/portfolio/portfolio_screen.dart';
 import 'package:borsalig_mobile/screens/watchlist/watchlists_screen.dart';
 import 'package:borsalig_mobile/widgets/announcement_row.dart';
@@ -46,18 +48,6 @@ import '../../support/test_users.dart';
 
 const _offline = ApiException(message: 'Sunucuya ulaşılamadı');
 const _unreadable = 'Bu bölüm okunamadı';
-
-/// Gerçek menü ve ekranı henüz yazılmamış yönetim öğeleri.
-const _management = [
-  ...menuItems,
-  MenuItem(
-    section: MenuSection.management,
-    label: 'Raporlar',
-    icon: Icons.bar_chart,
-    route: '/reports',
-    anyOf: {Permissions.reportRead},
-  ),
-];
 
 User _userWith(Set<String> codes) => User(
   id: investor.id,
@@ -92,7 +82,7 @@ void main() {
       auth,
       savedToken: 'token-1',
       settings: FakeSettingsStorage(developerMode: developerMode),
-      // Kısayolların sayfaları henüz yoktur, menü örneğiyle denenir.
+      // Menü verilirse kısayollar onunla ve örnek sayfayla denenir.
       routes: menu == null
           ? null
           : [
@@ -175,11 +165,11 @@ void main() {
     ]) {
       testWidgets('FR-MOB-09 ${user.roleCode} bölümleri ve '
           'kısayolları', (tester) async {
-        await open(tester, user: user, menu: _management);
+        await open(tester, user: user, menu: menuItems);
         expect(topBar(tester).title, 'Bugün');
         expect(titles(tester), ['Piyasalar', 'Son ligler', 'Duyurular']);
         final labels = [
-          for (final item in _management)
+          for (final item in menuItems)
             if (find.text(item.label).evaluate().isNotEmpty) item.label,
         ];
         expect(labels, shortcuts);
@@ -194,7 +184,7 @@ void main() {
     }
 
     testWidgets('FR-MOB-09 kısayol kendi sayfasını açar', (tester) async {
-      await open(tester, user: admin, menu: _management);
+      await open(tester, user: admin, menu: menuItems);
       await tap(tester, find.text('Kullanıcılar'));
       expect(find.text('Kullanıcı sayfası'), findsOneWidget);
     });
@@ -215,7 +205,7 @@ void main() {
 
     testWidgets('FR-MOB-13 geliştirici modu kısayolları işaretiyle açar, '
         'bölümleri açmaz', (tester) async {
-      await open(tester, user: viewer, menu: _management, developerMode: true);
+      await open(tester, user: viewer, menu: menuItems, developerMode: true);
       expect(find.text('Kullanıcılar'), findsOneWidget);
       // Dört kısayol, üst banttaki alarm simgesi ve "Yeni duyuru".
       expect(find.text('geliştirici'), findsNWidgets(6));
@@ -516,6 +506,55 @@ void main() {
       expect(find.text('777.135,75 ₺'), findsOneWidget);
       expect(find.text('hacim'), findsOneWidget);
       expect(find.text('Bugün'), findsOneWidget, reason: 'sadece üst bantta');
+    });
+
+    testWidgets('FR-RPT-01 bölümün tamamı Raporlar\'ı açar, "Raporlara git" '
+        'sayıların altındadır', (tester) async {
+      await open(tester, user: marketManager);
+      Rect rect(String text) => tester.getRect(find.text(text));
+      expect(rect('Raporlara git').top, greaterThan(rect('hacim').bottom));
+      expect(rect('Raporlara git').left, rect('164').left);
+      for (final text in ['Raporlara git', '164', 'hacim']) {
+        await tap(tester, find.text(text));
+        expect(find.byType(ReportsScreen), findsOneWidget, reason: text);
+        await tap(tester, find.byTooltip('Geri'));
+        expect(find.byType(ReportsScreen), findsNothing);
+      }
+      // Yazının sağındaki boşluk da bölümdür.
+      await tester.tapAt(Offset(300, rect('Raporlara git').center.dy));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReportsScreen), findsOneWidget);
+    });
+
+    testWidgets('NFR-MOB-11 bölüm ekran okuyucuya tek butondur', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester, user: marketManager);
+      expect(
+        tester.getSemantics(find.text('Raporlara git')),
+        isSemantics(
+          label: '164\nişlem\n777.135,75 ₺\nhacim\nRaporlara git',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+
+      // Sayıların adı da yazıyorsa o da aynı butonun içinde okunur.
+      backend.leagues.leagues = [_active(1)];
+      await open(
+        tester,
+        user: _userWith({...investor.permissions, Permissions.reportRead}),
+      );
+      expect(
+        tester.getSemantics(find.text('Raporlara git')),
+        isSemantics(
+          label: 'Bugün\n164\nişlem\n777.135,75 ₺\nhacim\nRaporlara git',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
     });
 
     testWidgets('FR-RPT-01 portföyü de olan rolde sayıların adı yazar', (

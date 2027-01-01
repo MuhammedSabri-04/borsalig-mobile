@@ -1,6 +1,6 @@
 // P04 – Menü öğesi testleri, P06 – gerçek menü, P08 – takip ve alarm,
 // P10 – Profil ve Ayarlar, P11 – Kullanıcılar, P12 – Roller,
-// P13 – Piyasa yönetimi
+// P13 – Piyasa yönetimi, P14 – Raporlar
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
@@ -192,11 +192,33 @@ void main() {
     }
     expect(
       [for (final (label, _) in management(admin.permissions)) label],
-      ['Kullanıcılar', 'Roller ve yetkiler', 'Piyasa yönetimi'],
+      ['Kullanıcılar', 'Roller ve yetkiler', 'Piyasa yönetimi', 'Raporlar'],
     );
-    expect(management(marketManager.permissions), [market]);
+    expect(management(marketManager.permissions).first, market);
     for (final user in [investor, viewer]) {
       expect(management(user.permissions), isEmpty, reason: user.roleCode);
+    }
+  });
+
+  test('FR-RPT-04 "Raporlar" sadece REPORT_READ ile görünür, Yönetim\'in son '
+      'öğesidir', () {
+    List<(String, String)> management(Set<String> codes) => [
+      for (final item
+          in visibleSections(
+                menuItems,
+                codes,
+                developerMode: false,
+              )[MenuSection.management] ??
+              const <MenuItem>[])
+        (item.label, item.route),
+    ];
+    const reports = ('Raporlar', '/reports');
+    expect(management(const {Permissions.reportRead}), [reports]);
+    for (final user in [marketManager, admin]) {
+      expect(management(user.permissions).last, reports);
+    }
+    for (final user in [investor, viewer]) {
+      expect(management(user.permissions), isNot(contains(reports)));
     }
   });
 
