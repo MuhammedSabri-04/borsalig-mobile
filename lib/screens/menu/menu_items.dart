@@ -1,8 +1,9 @@
 // P04 – Menü öğeleri, P06 – Emirlerim, P08 – izleme listeleri ve alarmlar,
 // P10 – Profil ve Ayarlar, P11 – Kullanıcılar,
-// P12 – Roller ve yetkiler
+// P12 – Roller ve yetkiler, P13 – Piyasa yönetimi
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
+import 'package:borsalig_mobile/screens/management/management_tab.dart';
 import 'package:flutter/material.dart';
 
 enum MenuSection {
@@ -69,6 +70,13 @@ const menuItems = [
     icon: Icons.admin_panel_settings_outlined,
     route: Routes.roles,
     anyOf: {Permissions.roleManage},
+  ),
+  MenuItem(
+    section: MenuSection.management,
+    label: 'Piyasa yönetimi',
+    icon: Icons.tune,
+    route: Routes.marketManagement,
+    anyOf: ManagementTab.pageCodes,
   ),
   MenuItem(
     section: MenuSection.account,

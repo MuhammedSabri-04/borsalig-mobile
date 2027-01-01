@@ -1,6 +1,7 @@
-// P05 – Varlık repository implementasyonu
+// P05 – Varlık repository implementasyonu, P13 – ekleme, düzenleme, silme
 import 'package:borsalig_mobile/models/instrument.dart';
 import 'package:borsalig_mobile/models/instrument_filter.dart';
+import 'package:borsalig_mobile/models/instrument_request.dart';
 import 'package:borsalig_mobile/models/page_result.dart';
 import 'package:borsalig_mobile/models/price_point.dart';
 import 'package:borsalig_mobile/repositories/instrument_repository.dart';
@@ -24,6 +25,7 @@ class InstrumentRepositoryImpl implements IInstrumentRepository {
         'market': ?filter.marketCode,
         'sector': ?filter.sectorId,
         if (filter.query.isNotEmpty) 'q': filter.query,
+        if (filter.includeInactive) 'includeInactive': true,
         'page': page,
         'size': size,
       },
@@ -51,4 +53,26 @@ class InstrumentRepositoryImpl implements IInstrumentRepository {
         PricePoint.fromJson(item as Map<String, dynamic>),
     ];
   }
+
+  @override
+  Future<Instrument> createInstrument(InstrumentCreateRequest request) async {
+    final data = await _api.post('/admin/instruments', data: request.toJson());
+    return Instrument.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<Instrument> updateInstrument(
+    int id,
+    InstrumentUpdateRequest request,
+  ) async {
+    final data = await _api.put(
+      '/admin/instruments/$id',
+      data: request.toJson(),
+    );
+    return Instrument.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> deleteInstrument(int id) =>
+      _api.delete('/admin/instruments/$id');
 }

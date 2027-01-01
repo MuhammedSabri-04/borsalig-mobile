@@ -1,4 +1,4 @@
-// P05 – Sayı ve zaman biçimi testleri, P07 – tarih
+// P05 – Sayı ve zaman biçimi testleri, P07 – tarih, P13 – olay yüzdesi
 import 'package:borsalig_mobile/core/utils/formatters.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,6 +29,13 @@ void main() {
     expect(Formatters.percent(2.35), '+%2,35');
     expect(Formatters.percent(-1.2), '−%1,20');
     expect(Formatters.percent(0), '%0,00');
+  });
+
+  test('FR-SIM-08 piyasa olayının yüzdesi', () {
+    expect(Formatters.percentChange(-5), '%−5');
+    expect(Formatters.percentChange(2.5), '%+2,5');
+    expect(Formatters.percentChange(-0.01), '%−0,01');
+    expect(Formatters.percentChange(50), '%+50');
   });
 
   test('NFR-API-07 adet ve komisyon oranı', () {

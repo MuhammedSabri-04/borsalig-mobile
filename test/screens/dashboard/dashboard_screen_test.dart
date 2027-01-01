@@ -1,5 +1,5 @@
 // P04 – Ana sayfa testleri, P10 – bölümler, P11 – gerçek Kullanıcılar öğesi,
-// P12 – gerçek Roller öğesi
+// P12 – gerçek Roller öğesi, P13 – gerçek Piyasa yönetimi öğesi
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
@@ -50,13 +50,6 @@ const _unreadable = 'Bu bölüm okunamadı';
 /// Gerçek menü ve ekranı henüz yazılmamış yönetim öğeleri.
 const _management = [
   ...menuItems,
-  MenuItem(
-    section: MenuSection.management,
-    label: 'Piyasa yönetimi',
-    icon: Icons.tune,
-    route: '/management',
-    anyOf: {Permissions.marketManage, Permissions.announcementCreate},
-  ),
   MenuItem(
     section: MenuSection.management,
     label: 'Raporlar',
@@ -224,8 +217,8 @@ void main() {
         'bölümleri açmaz', (tester) async {
       await open(tester, user: viewer, menu: _management, developerMode: true);
       expect(find.text('Kullanıcılar'), findsOneWidget);
-      // Dört kısayol ve üst banttaki alarm simgesi.
-      expect(find.text('geliştirici'), findsNWidgets(5));
+      // Dört kısayol, üst banttaki alarm simgesi ve "Yeni duyuru".
+      expect(find.text('geliştirici'), findsNWidgets(6));
       expect(titles(tester), ['Piyasalar', 'Son ligler', 'Duyurular']);
       expect(backend.reports.requests, 0);
       expect(backend.portfolios.listRequests, 0);

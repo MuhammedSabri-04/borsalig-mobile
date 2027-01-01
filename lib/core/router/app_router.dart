@@ -1,13 +1,14 @@
 // P03 – Yönlendirme, P04 – sayfa koruması ve sekmeler, P05 – piyasalar,
 // P06 – emir ve portföy, P07 – ligler, P08 – izleme listeleri ve alarmlar,
 // P09 – bildirimler, P10 – duyurular, profil ve ayarlar, P11 – kullanıcılar,
-// P12 – roller
+// P12 – roller, P13 – piyasa yönetimi
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/router/route_guard.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/models/announcement.dart';
+import 'package:borsalig_mobile/models/instrument.dart';
 import 'package:borsalig_mobile/models/order.dart';
 import 'package:borsalig_mobile/providers/app_providers.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
@@ -24,6 +25,10 @@ import 'package:borsalig_mobile/screens/leagues/join_league_screen.dart';
 import 'package:borsalig_mobile/screens/leagues/league_detail_screen.dart';
 import 'package:borsalig_mobile/screens/leagues/league_form_screen.dart';
 import 'package:borsalig_mobile/screens/leagues/leagues_screen.dart';
+import 'package:borsalig_mobile/screens/management/announcement_form_screen.dart';
+import 'package:borsalig_mobile/screens/management/instrument_form_screen.dart';
+import 'package:borsalig_mobile/screens/management/management_tab.dart';
+import 'package:borsalig_mobile/screens/management/market_management_screen.dart';
 import 'package:borsalig_mobile/screens/markets/instrument_detail_screen.dart';
 import 'package:borsalig_mobile/screens/markets/markets_screen.dart';
 import 'package:borsalig_mobile/screens/menu/menu_screen.dart';
@@ -188,6 +193,46 @@ List<RouteBase> appRoutes() => [
       RouteMeta.anyOf: {Permissions.roleManage},
     },
     builder: (context, state) => const RolesScreen(),
+  ),
+  GoRoute(
+    path: Routes.marketManagement,
+    metadata: const {RouteMeta.anyOf: ManagementTab.pageCodes},
+    builder: (context, state) => const MarketManagementScreen(),
+  ),
+  GoRoute(
+    path: Routes.newInstrument,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.instrumentCreate},
+    },
+    builder: (context, state) => const InstrumentFormScreen(),
+  ),
+  // Düzenlenen kayıt listeden gelir. Adres elle açılırsa listeye dönülür.
+  GoRoute(
+    path: Routes.editInstrument,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.instrumentUpdate},
+    },
+    redirect: (context, state) =>
+        state.extra is Instrument ? null : Routes.marketManagement,
+    builder: (context, state) =>
+        InstrumentFormScreen(instrument: state.extra! as Instrument),
+  ),
+  GoRoute(
+    path: Routes.newAnnouncement,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.announcementCreate},
+    },
+    builder: (context, state) => const AnnouncementFormScreen(),
+  ),
+  GoRoute(
+    path: Routes.editAnnouncement,
+    metadata: const {
+      RouteMeta.anyOf: {Permissions.announcementUpdate},
+    },
+    redirect: (context, state) =>
+        state.extra is Announcement ? null : Routes.marketManagement,
+    builder: (context, state) =>
+        AnnouncementFormScreen(announcement: state.extra! as Announcement),
   ),
   // Yetki kodu olmayan sayfalar: giriş yapmış herkes açar.
   GoRoute(

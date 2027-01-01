@@ -1,5 +1,6 @@
-// P05 – Piyasa ve varlık repository testleri
+// P05 – Piyasa ve varlık repository testleri, P13 – varlık yazma istekleri
 import 'package:borsalig_mobile/models/instrument_filter.dart';
+import 'package:borsalig_mobile/models/instrument_request.dart';
 import 'package:borsalig_mobile/repositories/impl/instrument_repository_impl.dart';
 import 'package:borsalig_mobile/repositories/impl/market_repository_impl.dart';
 import 'package:borsalig_mobile/services/api_client.dart';
@@ -111,5 +112,74 @@ void main() {
     expect(http.requests.single.path, '/instruments/1/prices');
     expect(http.requests.single.queryParameters, {'limit': 240});
     expect([for (final point in prices) point.price], [311.79, 318.4]);
+  });
+
+  test('FR-MKT-11 pasif varlıklar sadece yönetim listesinde istenir', () async {
+    final repository = InstrumentRepositoryImpl(api);
+    await repository.getInstruments(
+      const InstrumentFilter(includeInactive: true),
+      page: 0,
+      size: 20,
+    );
+    await repository.getInstruments(
+      const InstrumentFilter(),
+      page: 0,
+      size: 20,
+    );
+    final [managed, listed] = http.requests;
+    expect(managed.queryParameters, {
+      'includeInactive': true,
+      'page': 0,
+      'size': 20,
+    });
+    expect(listed.queryParameters, {'page': 0, 'size': 20});
+  });
+
+  test('FR-MKT-10 varlık ekleme isteği ve dönen varlık', () async {
+    final created = await InstrumentRepositoryImpl(api).createInstrument(
+      const InstrumentCreateRequest(
+        marketId: 1,
+        sectorId: 4,
+        symbol: 'THYAO',
+        name: 'Türk Hava Yolları',
+        initialPrice: 318.4,
+      ),
+    );
+    expect(created.symbol, 'THYAO');
+    final request = http.requests.single;
+    expect((request.method, request.path), ('POST', '/admin/instruments'));
+    expect(request.data, {
+      'marketId': 1,
+      'sectorId': 4,
+      'symbol': 'THYAO',
+      'name': 'Türk Hava Yolları',
+      'initialPrice': 318.4,
+    });
+  });
+
+  test('FR-MKT-11 varlık düzenleme isteği numarasıyla gider', () async {
+    final updated = await InstrumentRepositoryImpl(api).updateInstrument(
+      1,
+      const InstrumentUpdateRequest(
+        name: 'Türk Hava Yolları',
+        sectorId: 4,
+        active: false,
+      ),
+    );
+    expect(updated.id, 1);
+    final request = http.requests.single;
+    expect((request.method, request.path), ('PUT', '/admin/instruments/1'));
+    expect(request.data, {
+      'name': 'Türk Hava Yolları',
+      'sectorId': 4,
+      'active': false,
+    });
+  });
+
+  test('FR-MKT-12 varlık silme gövdesizdir', () async {
+    await InstrumentRepositoryImpl(api).deleteInstrument(1);
+    final request = http.requests.single;
+    expect((request.method, request.path), ('DELETE', '/admin/instruments/1'));
+    expect(request.data, isNull);
   });
 }

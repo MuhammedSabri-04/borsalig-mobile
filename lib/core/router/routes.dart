@@ -1,7 +1,7 @@
 // P03 – Sayfa yolları, P04 – giriş, kayıt, ana sayfa ve menü, P05 – piyasalar,
 // P06 – emir ve portföy, P07 – ligler, P08 – izleme listeleri ve alarmlar,
 // P09 – bildirimler, P10 – duyurular, profil ve ayarlar, P11 – kullanıcılar,
-// P12 – roller
+// P12 – roller, P13 – piyasa yönetimi
 import 'package:borsalig_mobile/models/order.dart';
 
 /// Yol metinleri sadece burada durur, ekranlar sabitleri kullanır.
@@ -49,6 +49,10 @@ abstract final class Routes {
 
   static const announcements = '/announcements';
   static const announcement = '/announcements/detail';
+  static const newAnnouncement = '/announcements/new';
+
+  /// Duyuru `extra` ile verilir.
+  static const editAnnouncement = '/announcements/edit';
 
   static const profile = '/profile';
   static const changePassword = '/profile/password';
@@ -60,6 +64,12 @@ abstract final class Routes {
   static String user(int id) => '/users/$id';
 
   static const roles = '/roles';
+
+  static const marketManagement = '/market-management';
+  static const newInstrument = '/market-management/instruments/new';
+
+  /// Varlık `extra` ile verilir.
+  static const editInstrument = '/market-management/instruments/edit';
 
   static const alerts = '/alerts';
   static const newAlertPattern = '/instruments/:id/alert';

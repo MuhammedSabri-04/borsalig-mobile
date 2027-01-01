@@ -1,7 +1,8 @@
 // P04 – Ekranların ölçü ve kontrast testleri, P05 – Piyasalar ve varlık detayı,
 // P06 – emir ve portföy ekranları, P07 – lig ekranları, P08 – izleme listeleri
 // ve alarmlar, P09 – bildirimler ve rozet, P09B – bildirim silme, P10 – ana
-// sayfa, duyurular, profil ve ayarlar, P11 – kullanıcı yönetimi, P12 – roller
+// sayfa, duyurular, profil ve ayarlar, P11 – kullanıcı yönetimi, P12 – roller,
+// P13 – piyasa yönetimi
 import 'dart:async';
 import 'dart:math';
 
@@ -15,6 +16,7 @@ import 'package:borsalig_mobile/models/league.dart';
 import 'package:borsalig_mobile/models/order.dart';
 import 'package:borsalig_mobile/models/price_point.dart';
 import 'package:borsalig_mobile/models/report.dart';
+import 'package:borsalig_mobile/models/sector.dart';
 import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/models/watchlist.dart';
 import 'package:borsalig_mobile/providers/notification_providers.dart';
@@ -28,6 +30,7 @@ import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/widgets/app_tabs.dart';
 import 'package:borsalig_mobile/widgets/app_text_field.dart';
 import 'package:borsalig_mobile/widgets/rank_row.dart';
+import 'package:borsalig_mobile/widgets/row_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -39,6 +42,7 @@ import '../support/fake_alert_repository.dart';
 import '../support/fake_announcement_repository.dart';
 import '../support/fake_auth_repository.dart';
 import '../support/fake_backend.dart';
+import '../support/fake_instrument_repository.dart';
 import '../support/fake_notification_repository.dart';
 import '../support/fake_settings_storage.dart';
 import '../support/fake_user_repository.dart';
@@ -95,7 +99,8 @@ List<Override> _marketOverrides({
 }
 
 /// Adın ve fiyatın en uzun hâlleri: 100 karakter ad, 6 harf sembol.
-final _longInstruments = [
+/// Piyasalar'da sadece aktif varlıklar gelir.
+List<Instrument> _longInstruments({bool active = true}) => [
   for (final item in instruments)
     instrument(
       item.id,
@@ -103,7 +108,7 @@ final _longInstruments = [
       name: 'Uzun adlı varlık ' * 6,
       marketCode: item.marketCode,
       price: 95000.1234,
-      active: false,
+      active: active,
     ),
 ];
 
@@ -228,7 +233,7 @@ final _longListName = '${'Uzun adlı liste ' * 3}12';
 /// ve kapalı piyasa.
 List<Override> _watchlistOverrides({ApiException? writeError}) {
   final backend = FakeBackend()..setBistOpen(false);
-  backend.instruments.instruments = _longInstruments;
+  backend.instruments.instruments = _longInstruments(active: false);
   backend.watchlists
     ..writeError = writeError
     ..lists = [
@@ -436,6 +441,61 @@ List<Override> _userOverrides({
     ];
   return backend.overrides;
 }
+
+/// 20 harf sembol, 100 karakter ad ve milyonluk fiyat (BTC gibi). Uzun adlı
+/// sektörde, aktif ve pasif.
+const _longSector = 'Gıda, içecek ve tütün ürünleri perakende ticareti';
+final _longManaged = [
+  for (final active in [true, false])
+    instrument(
+      active ? 1 : 2,
+      (active ? 'W' : 'M') * 20,
+      name: '${'Uzun adlı varlık ' * 5}on beş karakter',
+      sectorId: 9,
+      sectorName: _longSector,
+      price: 9999999.9999,
+      active: active,
+    ),
+];
+
+List<Override> _managementOverrides({
+  ApiException? readError,
+  ApiException? writeError,
+}) {
+  final backend = FakeBackend();
+  backend.instruments
+    ..instruments = [..._longManaged, ...instruments]
+    ..writeError = writeError;
+  backend.markets
+    ..sectors = const [Sector(id: 9, name: _longSector), ...sectors]
+    ..error = readError;
+  backend.simulator
+    ..error = readError
+    ..writeError = writeError;
+  backend.announcements
+    ..announcements = [_longAnnouncement, ...manyAnnouncements(3)]
+    ..writeError = writeError;
+  return backend.overrides;
+}
+
+/// Piyasa yönetimi'nin [label] sekmesi.
+_Steps _openManagementTab(String label) => (tester) async {
+  await _open(Routes.marketManagement)(tester);
+  await _tap(tester, find.text(label));
+};
+
+/// Alan, yazdıktan sonraki karede kendini görünür yere kaydırır.
+Future<void> _enter(WidgetTester tester, int index, String text) async {
+  await tester.enterText(find.byType(TextFormField).at(index), text);
+  await tester.pumpAndSettle();
+}
+
+const _managedInstruments = 'Piyasa yönetimi, varlıklar';
+const _marketEvent = 'Piyasa olayı, bütün hatalar';
+const _newInstrument = 'Varlık ekle, bütün hatalar';
+const _editInstrument = 'Varlık düzenle, kutudaki hata';
+const _newAnnouncement = 'Duyuru yaz, bütün hatalar';
+const _editAnnouncement = 'Duyuru düzenle, kutudaki hata';
 
 /// Üç öğe, biri dar sütunda iki satıra inen adla.
 const _managementItems = [
@@ -651,7 +711,7 @@ final _cases = <String, _Case>{
       await _tap(tester, find.widgetWithText(InkWell, 'CRYPTO').first);
     },
     text: 'Kripto para piyasası: Gün boyu açık',
-    overrides: () => _marketOverrides(instruments: _longInstruments),
+    overrides: () => _marketOverrides(instruments: _longInstruments()),
   ),
   'Piyasalar, boş': _Case(
     repository: FakeAuthRepository.new,
@@ -676,10 +736,12 @@ final _cases = <String, _Case>{
   'Varlık detayı, uzun metin ve grafik hatası': _Case(
     repository: FakeAuthRepository.new,
     signedIn: true,
-    steps: _openDetail,
+    steps: _open(Routes.instrument(8)),
     text: 'Pasif',
-    overrides: () =>
-        _marketOverrides(instruments: _longInstruments, pricesError: _offline),
+    overrides: () => _marketOverrides(
+      instruments: _longInstruments(active: false),
+      pricesError: _offline,
+    ),
   ),
   'Varlık detayı, geçmiş yok': _Case(
     repository: FakeAuthRepository.new,
@@ -1037,6 +1099,110 @@ final _cases = <String, _Case>{
     text: '2 / 3',
     overrides: () => FakeBackend().overrides,
   ),
+  _managedInstruments: _Case(
+    repository: () => FakeAuthRepository(user: marketManager),
+    signedIn: true,
+    steps: _open(Routes.marketManagement),
+    text: 'Varlık ekle',
+    overrides: _managementOverrides,
+  ),
+  'Silinemeyen varlık diyaloğu': _Case(
+    repository: () => FakeAuthRepository(user: marketManager),
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.marketManagement)(tester);
+      await _tap(tester, find.byType(RowMenu).first);
+      await _tap(tester, find.text('Sil'));
+      await _tap(tester, find.text('Varlığı sil'));
+    },
+    text: 'Varlık silinemedi',
+    overrides: () => _managementOverrides(writeError: instrumentInUse),
+  ),
+  _newInstrument: _Case(
+    repository: () => FakeAuthRepository(user: marketManager),
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.newInstrument)(tester);
+      await _tap(tester, find.widgetWithText(FilledButton, 'Varlığı ekle'));
+    },
+    text: 'Varlık adı boş olamaz',
+    overrides: _managementOverrides,
+  ),
+  _editInstrument: _Case(
+    repository: () => FakeAuthRepository(user: marketManager),
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.editInstrument, extra: _longManaged.first)(tester);
+      await _tap(tester, find.widgetWithText(FilledButton, 'Kaydet'));
+    },
+    text: _error.writeMessage,
+    overrides: () => _managementOverrides(writeError: _error),
+  ),
+  _marketEvent: _Case(
+    repository: () => FakeAuthRepository(user: marketManager),
+    signedIn: true,
+    steps: (tester) async {
+      await _openManagementTab('Piyasa olayı')(tester);
+      await _tap(tester, find.widgetWithText(FilledButton, 'Uygula'));
+      // Yatayda sayfa kaymıştır, kesik kalan buton küçük ölçülürdü.
+      await tester.ensureVisible(
+        find.ancestor(
+          of: find.text('Durdur'),
+          matching: find.bySubtype<ButtonStyleButton>(),
+        ),
+      );
+    },
+    text: 'Yüzde yaz',
+    overrides: _managementOverrides,
+  ),
+  'Piyasa olayı, okunamayan durum ve hedefler': _Case(
+    repository: () => FakeAuthRepository(user: marketManager),
+    signedIn: true,
+    steps: _openManagementTab('Piyasa olayı'),
+    text: 'Piyasa olayı uygula',
+    overrides: () => _managementOverrides(readError: _error),
+  ),
+  'Piyasa olayı onayı': _Case(
+    repository: () => FakeAuthRepository(user: marketManager),
+    signedIn: true,
+    steps: (tester) async {
+      await _openManagementTab('Piyasa olayı')(tester);
+      await _tap(tester, find.text('Sektör'));
+      await _tap(tester, find.text('Seç'));
+      await _tap(tester, find.text(_longSector));
+      await _enter(tester, 0, '12,75');
+      await _tap(tester, find.widgetWithText(FilledButton, 'Uygula'));
+    },
+    text: 'Olay uygulansın mı?',
+    overrides: _managementOverrides,
+  ),
+  'Piyasa yönetimi, duyurular': _Case(
+    repository: () => FakeAuthRepository(user: marketManager),
+    signedIn: true,
+    steps: _openManagementTab('Duyurular'),
+    text: 'Yeni duyuru',
+    overrides: _managementOverrides,
+  ),
+  _newAnnouncement: _Case(
+    repository: () => FakeAuthRepository(user: marketManager),
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.newAnnouncement)(tester);
+      await _tap(tester, find.widgetWithText(FilledButton, 'Duyuruyu yayınla'));
+    },
+    text: 'Metin boş olamaz',
+    overrides: _managementOverrides,
+  ),
+  _editAnnouncement: _Case(
+    repository: () => FakeAuthRepository(user: marketManager),
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.editAnnouncement, extra: _longAnnouncement)(tester);
+      await _tap(tester, find.widgetWithText(FilledButton, 'Kaydet'));
+    },
+    text: _error.writeMessage,
+    overrides: () => _managementOverrides(writeError: _error),
+  ),
   // En dolu üst bant: iki kısayol, zil ve en geniş rozet.
   'Piyasalar, 99+ rozet': _Case(
     repository: FakeAuthRepository.new,
@@ -1181,6 +1347,7 @@ void main() {
       ('Takip ettiklerim', 10),
       (_alertForm, 2),
       (_adminRole, 8),
+      (_managedInstruments, 3),
     ]) {
       for (final dark in [false, true]) {
         await open(tester, _cases[name]!, dark: dark);
@@ -1297,6 +1464,11 @@ void main() {
       (_profile, 'Kaydet'),
       (_passwordForm, 'Şifreyi değiştir'),
       (_userForm, 'Kullanıcıyı ekle'),
+      (_newInstrument, 'Varlığı ekle'),
+      (_editInstrument, 'Kaydet'),
+      (_marketEvent, 'Uygula'),
+      (_newAnnouncement, 'Duyuruyu yayınla'),
+      (_editAnnouncement, 'Kaydet'),
     ]) {
       await open(tester, _cases[name]!, size: smallPhone, textScale: 1.3);
       tester.view.viewInsets = const FakeViewPadding(bottom: 280);
@@ -1443,6 +1615,35 @@ void main() {
       expect(inRow(find.byType(Checkbox)).right, lessThanOrEqualTo(text.left));
       expect(text.right, lessThanOrEqualTo(size.width - 20));
       expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('NFR-MOB-01 geliştirici modunda uzun adlı yönetim sekmeleri ve '
+      'etiketli butonlar taşmaz', (tester) async {
+    for (final (size, textScale) in [
+      (smallPhone, 1.0),
+      (smallPhone, 1.3),
+      (normalPhone, 1.0),
+      (landscapePhone, 1.0),
+    ]) {
+      await pumpSession(
+        tester,
+        FakeAuthRepository(user: viewer),
+        savedToken: 'token-1',
+        size: size,
+        textScale: textScale,
+        settings: FakeSettingsStorage(developerMode: true),
+        overrides: _managementOverrides(),
+      );
+      await _open(Routes.marketManagement)(tester);
+      for (final label in [
+        'Piyasa olayı (geliştirici)',
+        'Duyurular (geliştirici)',
+        'Varlıklar (geliştirici)',
+      ]) {
+        await _tap(tester, find.text(label));
+        expect(tester.takeException(), isNull, reason: '$label, $size');
+      }
     }
   });
 

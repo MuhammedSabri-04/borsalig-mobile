@@ -1,5 +1,6 @@
 // P04 – Menü öğesi testleri, P06 – gerçek menü, P08 – takip ve alarm,
-// P10 – Profil ve Ayarlar, P11 – Kullanıcılar, P12 – Roller
+// P10 – Profil ve Ayarlar, P11 – Kullanıcılar, P12 – Roller,
+// P13 – Piyasa yönetimi
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
@@ -161,6 +162,41 @@ void main() {
     ]);
     for (final user in [investor, viewer, marketManager]) {
       expect(management(user.permissions), isNot(contains(roles)));
+    }
+  });
+
+  test('FR-MKT-13 FR-SIM-11 FR-ANN-05 "Piyasa yönetimi" sekiz koddan her '
+      'biriyle görünür, "Roller ve yetkiler"den sonradır', () {
+    List<(String, String)> management(Set<String> codes) => [
+      for (final item
+          in visibleSections(
+                menuItems,
+                codes,
+                developerMode: false,
+              )[MenuSection.management] ??
+              const <MenuItem>[])
+        (item.label, item.route),
+    ];
+    const market = ('Piyasa yönetimi', '/market-management');
+    for (final code in const [
+      Permissions.instrumentCreate,
+      Permissions.instrumentUpdate,
+      Permissions.instrumentDelete,
+      Permissions.marketEventTrigger,
+      Permissions.announcementCreate,
+      Permissions.announcementUpdate,
+      Permissions.announcementDelete,
+      Permissions.marketManage,
+    ]) {
+      expect(management({code}), [market], reason: code);
+    }
+    expect(
+      [for (final (label, _) in management(admin.permissions)) label],
+      ['Kullanıcılar', 'Roller ve yetkiler', 'Piyasa yönetimi'],
+    );
+    expect(management(marketManager.permissions), [market]);
+    for (final user in [investor, viewer]) {
+      expect(management(user.permissions), isEmpty, reason: user.roleCode);
     }
   });
 

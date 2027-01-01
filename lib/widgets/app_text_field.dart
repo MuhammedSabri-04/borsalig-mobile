@@ -1,4 +1,4 @@
-// P04 – Form alanı, P07 – sayı, kod ve kilitli alan
+// P04 – Form alanı, P07 – sayı, kod ve kilitli alan, P13 – çok satırlı alan
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -21,6 +21,8 @@ class AppTextField extends StatefulWidget {
     this.textInputAction = TextInputAction.next,
     this.autofillHints,
     this.onSubmitted,
+    this.minLines,
+    this.maxLines = 1,
   });
 
   final String label;
@@ -47,6 +49,13 @@ class AppTextField extends StatefulWidget {
   final Iterable<String>? autofillHints;
   final VoidCallback? onSubmitted;
 
+  /// Boşken görünen satır sayısı.
+  final int? minLines;
+
+  /// 1'den büyükse veya null ise (sınırsız) alan çok satırlıdır: klavyenin
+  /// tuşu sonraki alana geçmez, satır sonu yazar.
+  final int? maxLines;
+
   @override
   State<AppTextField> createState() => _AppTextFieldState();
 }
@@ -62,6 +71,7 @@ class _AppTextFieldState extends State<AppTextField> {
         widget.autocorrect &&
         !widget.obscure &&
         widget.keyboardType != TextInputType.emailAddress;
+    final isMultiline = widget.maxLines != 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -81,10 +91,16 @@ class _AppTextFieldState extends State<AppTextField> {
             obscureText: _hidden,
             autocorrect: isPlainText,
             enableSuggestions: isPlainText,
-            keyboardType: widget.keyboardType,
+            minLines: widget.minLines,
+            maxLines: widget.maxLines,
+            keyboardType: isMultiline
+                ? TextInputType.multiline
+                : widget.keyboardType,
             inputFormatters: widget.inputFormatters,
             textCapitalization: widget.textCapitalization,
-            textInputAction: widget.textInputAction,
+            textInputAction: isMultiline
+                ? TextInputAction.newline
+                : widget.textInputAction,
             autofillHints: widget.autofillHints,
             style: text.bodyLarge,
             validator: widget.validator,

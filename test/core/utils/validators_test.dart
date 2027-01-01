@@ -1,4 +1,5 @@
-// P04 – Form kuralı testleri, P07 – lig formu, P08 – liste adı ve hedef fiyat
+// P04 – Form kuralı testleri, P07 – lig formu, P08 – liste adı ve hedef fiyat,
+// P13 – varlık, piyasa olayı ve duyuru
 import 'package:borsalig_mobile/core/utils/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -121,6 +122,107 @@ void main() {
     }
     for (final text in ['0,0001', '318,40', '318.40', '9999999999,9999']) {
       expect(Validators.targetPrice(text), isNull, reason: text);
+    }
+  });
+
+  test('FR-MKT-10 sembol 1–20 büyük harf ve rakamdır', () {
+    for (final symbol in ['', ' ', 'A-1', 'İŞ', 'thyao', 'A' * 21]) {
+      expect(
+        Validators.instrumentSymbol(symbol),
+        'Sembol 1-20 karakter olmalı, sadece harf (A-Z) ve rakam içerebilir',
+        reason: symbol,
+      );
+    }
+    for (final symbol in ['A', 'DENEME1', ' THYAO ', 'A' * 20]) {
+      expect(Validators.instrumentSymbol(symbol), isNull, reason: symbol);
+    }
+  });
+
+  test('FR-MKT-10 varlık adı boşluklar atılınca 1–100 karakterdir', () {
+    for (final name in ['', '   ']) {
+      expect(Validators.instrumentName(name), 'Varlık adı boş olamaz');
+    }
+    expect(
+      Validators.instrumentName('a' * 101),
+      'Varlık adı en fazla 100 karakter olabilir',
+    );
+    for (final name in ['a', ' ${'a' * 100} ']) {
+      expect(Validators.instrumentName(name), isNull, reason: name);
+    }
+  });
+
+  test('FR-MKT-10 başlangıç fiyatı en az 0,0001, en fazla 10 tam ve 4 ondalık '
+      'hanedir', () {
+    for (final text in ['', ',']) {
+      expect(
+        Validators.initialPrice(text),
+        'Başlangıç fiyatı yaz',
+        reason: text,
+      );
+    }
+    for (final text in ['0', '0,00001']) {
+      expect(
+        Validators.initialPrice(text),
+        'Başlangıç fiyatı en az 0,0001 olabilir',
+        reason: text,
+      );
+    }
+    for (final text in ['12345678901', '10000000000', '1,00005']) {
+      expect(
+        Validators.initialPrice(text),
+        'Başlangıç fiyatı en fazla 10 tam ve 4 ondalık haneli olabilir',
+        reason: text,
+      );
+    }
+    for (final text in ['0,0001', '12,5', '9999999999,9999']) {
+      expect(Validators.initialPrice(text), isNull, reason: text);
+    }
+  });
+
+  test('FR-SIM-08 yüzde 0’dan büyük, en fazla 50 ve 2 ondalıktır', () {
+    const messages = {
+      '': 'Yüzde yaz',
+      ',': 'Yüzde yaz',
+      '0': 'Yüzde 0 olamaz',
+      '0,00': 'Yüzde 0 olamaz',
+      '50,01': 'Yüzde en fazla 50 olabilir',
+      '51': 'Yüzde en fazla 50 olabilir',
+      '2,345': 'Yüzde en fazla 2 ondalık haneli olabilir',
+      '0,001': 'Yüzde en fazla 2 ondalık haneli olabilir',
+    };
+    for (final MapEntry(key: text, value: message) in messages.entries) {
+      expect(Validators.eventPercent(text), message, reason: text);
+    }
+    for (final text in ['50', '50,00', '0,01', '2,5', '5']) {
+      expect(Validators.eventPercent(text), isNull, reason: text);
+    }
+  });
+
+  test('FR-ANN-02 duyuru başlığı boşluklar atılınca 3–100 karakterdir', () {
+    for (final title in ['', '     ', 'ab', ' ab ', 'a' * 101]) {
+      expect(
+        Validators.announcementTitle(title),
+        'Başlık 3-100 karakter olmalı',
+        reason: title,
+      );
+    }
+    for (final title in ['abc', 'a' * 100, ' ${'a' * 100} ']) {
+      expect(Validators.announcementTitle(title), isNull, reason: title);
+    }
+  });
+
+  test('FR-ANN-02 duyuru metni 1–2000 karakterdir, emoji iki sayılır', () {
+    for (final body in ['', ' \n ']) {
+      expect(Validators.announcementBody(body), 'Metin boş olamaz');
+    }
+    for (final body in ['a' * 2001, '🚀' * 1000 + 'a']) {
+      expect(
+        Validators.announcementBody(body),
+        'Metin en fazla 2000 karakter olabilir',
+      );
+    }
+    for (final body in ['a', 'Bir\nİki', ' ${'a' * 2000}\n', '🚀' * 1000]) {
+      expect(Validators.announcementBody(body), isNull);
     }
   });
 }

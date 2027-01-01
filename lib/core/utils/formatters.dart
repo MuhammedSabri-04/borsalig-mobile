@@ -1,4 +1,4 @@
-// P05 – Sayı ve zaman biçimleri, P07 – tarih
+// P05 – Sayı ve zaman biçimleri, P07 – tarih, P13 – piyasa olayının yüzdesi
 
 /// Para, fiyat, oran ve zamanın ekranda yazılışı (02 "Mobilde ortak
 /// kurallar"). Sadece gösterim içindir, burada hesap yapılmaz.
@@ -24,6 +24,11 @@ abstract final class Formatters {
         ? '$_minus%${number.substring(1)}'
         : '${_plus(value)}%$number';
   }
+
+  /// Piyasa olayının yüzdesi, cümle içinde: `%−5` · `%+2,5`.
+  static String percentChange(double value) =>
+      '%${value < 0 ? _minus : '+'}'
+      '${_number(value.abs(), 2, minDecimals: 0)}';
 
   /// `1.000`
   static String quantity(int value) => _number(value.toDouble(), 0);

@@ -1,4 +1,4 @@
-// P10 – Ayarlar ekranı testleri, P11 – yönetim kısayolu
+// P10 – Ayarlar ekranı testleri, P11 – yönetim kısayolu, P13 – "Yeni duyuru"
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/config/app_config.dart';
@@ -126,11 +126,12 @@ void main() {
     router.go(Routes.dashboard);
     await tester.pumpAndSettle();
     expect(find.byTooltip('Fiyat alarmları'), findsOneWidget);
-    // Üst banttaki alarm simgesi ve yönetim kısayolları işaretlidir.
+    // Üst banttaki alarm simgesi, "Yeni duyuru" ve yönetim kısayolları
+    // işaretlidir.
     final shortcuts = menuItems.where(
       (item) => item.section == MenuSection.management,
     );
-    expect(find.text('geliştirici'), findsNWidgets(1 + shortcuts.length));
+    expect(find.text('geliştirici'), findsNWidgets(2 + shortcuts.length));
 
     unawaited(router.push(Routes.settings));
     await tester.pumpAndSettle();

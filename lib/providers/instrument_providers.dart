@@ -1,6 +1,7 @@
-// P05 – Varlık provider'ları
+// P05 – Varlık provider'ları, P13 – varlık yönetimi
 import 'package:borsalig_mobile/models/instrument.dart';
 import 'package:borsalig_mobile/models/instrument_filter.dart';
+import 'package:borsalig_mobile/models/instrument_request.dart';
 import 'package:borsalig_mobile/models/page_result.dart';
 import 'package:borsalig_mobile/models/price_point.dart';
 import 'package:borsalig_mobile/models/priced_instrument.dart';
@@ -31,6 +32,9 @@ class InstrumentsNotifier extends PagedNotifier<PricedInstrument>
 
   final InstrumentFilter filter;
 
+  /// Cevabı beklenen periyodik okuma var mı?
+  bool _isFetching = false;
+
   @override
   Future<PagedState<PricedInstrument>> build() {
     refreshEvery(Duration(seconds: ref.watch(refreshSecondsProvider)));
@@ -57,7 +61,13 @@ class InstrumentsNotifier extends PagedNotifier<PricedInstrument>
   /// Periyodik yenileme: her satırın yönü ekrandaki fiyata göre belirlenir.
   @override
   Future<PagedState<PricedInstrument>> fetch() async {
-    final fresh = await refetchLoaded();
+    _isFetching = true;
+    final PagedState<PricedInstrument> fresh;
+    try {
+      fresh = await refetchLoaded();
+    } finally {
+      _isFetching = false;
+    }
     final shown = {
       for (final PricedInstrument(:instrument) in state.requireValue.items)
         instrument.id: instrument.currentPrice,
@@ -79,6 +89,36 @@ class InstrumentsNotifier extends PagedNotifier<PricedInstrument>
       moreError: fresh.moreError,
     );
   }
+
+  /// Bir varlık değişince yüklü satırları hemen yeniden okur. Süren okuma
+  /// değişiklikten önce başlamıştır, onun cevabı yetmez.
+  Future<void> refreshAfterChange() async {
+    if (_isFetching) await refresh();
+    await refresh();
+  }
+}
+
+/// Varlık ekleme, düzenleme ve silme. Ekran kapansa da istek tamamlansın diye
+/// uygulamanın ömründedir. İstek bir kez gider, hata ekrana fırlatılır (M27).
+final instrumentActionsProvider = Provider<InstrumentActions>(
+  InstrumentActions.new,
+);
+
+class InstrumentActions {
+  InstrumentActions(this._ref);
+
+  final Ref _ref;
+
+  IInstrumentRepository get _repository =>
+      _ref.read(instrumentRepositoryProvider);
+
+  Future<void> create(InstrumentCreateRequest request) =>
+      _repository.createInstrument(request);
+
+  Future<void> update(int id, InstrumentUpdateRequest request) =>
+      _repository.updateInstrument(id, request);
+
+  Future<void> delete(int id) => _repository.deleteInstrument(id);
 }
 
 final instrumentProvider = AsyncNotifierProvider.autoDispose
