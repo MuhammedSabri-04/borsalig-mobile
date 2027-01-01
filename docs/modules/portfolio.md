@@ -168,7 +168,7 @@ Bu modülde form yoktur.
 | Emir ([trading.md](trading.md)) | Emir ve iptal portföyü yeniler. Seçici ve seçili portföy ortaktır |
 | Piyasa ([market.md](market.md)) | Pozisyon varlık detayını açar. Yenileme ve sayfalama kalıpları oradan |
 | Lig (P07) | Katılma, ayrılma ve silme portföy listesini yeniler. Lig detayı "Portföyüm" ile bu ekranı o portföy seçili açar |
-| Dashboard (P10) | Portföy özeti `portfoliosProvider`'dan |
+| Dashboard (P10) | Kişisel portföy `portfoliosProvider`'dan, kâr/zarar ve nakit `portfolioProvider`'dan |
 
 ## 10. Beklenen test senaryoları
 

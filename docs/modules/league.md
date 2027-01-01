@@ -254,7 +254,7 @@ Bütün istekler token'lıdır, zaman aşımı 30 saniyedir.
 | Portföy ([portfolio.md](portfolio.md)) | Katılma, ayrılma ve silme portföy listesini yeniler. "Portföyüm" `selectedPortfolioIdProvider`'a yazar |
 | Emir ([trading.md](trading.md)) | Süren ligden ayrılınca bekleyen emirler iptal olur, `ordersProvider` yenilenir |
 | Bildirim (P09) | "Lig bitti" bildirimi 9 Ligler'i açar |
-| Dashboard (P10) | `leagueDetailProvider` ve `RankRow` |
+| Dashboard (P10) | `ILeagueRepository.getLeagues` ve `getRanking`, `RankRow`, `LeagueRow`. `leagueDetailProvider` izlenmez: lig başına iki istek atar |
 
 ## 10. Beklenen test senaryoları
 

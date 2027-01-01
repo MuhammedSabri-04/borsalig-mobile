@@ -9,9 +9,9 @@ tags: [borsalig, mobil, pdd, modül, piyasa]
 | Parça | Ekran | Prompt | Durum |
 |---|---|---|---|
 | **Piyasalar ve varlık detayı** | 4 Piyasalar, 5 Varlık detayı | [P05](../prompts/P05_market.md) | Yazıldı (30 Ara) |
-| Yönetim: varlıklar, piyasa olayı, simülatör, duyuru yazma | 16 Piyasa ve varlık yönetimi | P13 | Faz 6'da eklenecek |
+| **Yönetim: varlıklar, piyasa olayı, simülatör, duyuru yazma** | 16 Piyasa ve varlık yönetimi | [P13](../prompts/P13_market-management.md) | Dokümanı yazıldı (1 Oca) |
 
-Aşağıdaki 11 bölüm sadece ilk parçayı anlatır. Sonraki parça aynı başlıkların altına eklenir.
+Her bölümde önce ilk parça, sonra "Yönetim (P13)" alt başlığıyla ikinci parça durur. Alt başlığı olmayan metin ilk parçanındır.
 
 ## 1. Amaç ve kapsam
 
@@ -19,15 +19,17 @@ Kullanıcı varlıkları arar, piyasaya ve sektöre göre süzer, fiyatların de
 
 **Karşılanan gereksinimler:** FR-MKT-01…05 · FR-SIM-01 · FR-MOB-10, 14, 15 · NFR-MOB-01, 02, 11.
 
-**Bu parçada yoktur:**
+**Yönetim (P13):** Yetkili kullanıcı varlık ekler, düzenler, pasifleştirir, siler; piyasaya veya sektöre fiyat olayı uygular; simülatörü durdurur ve başlatır; duyuru yazar, düzenler, siler. FR-MKT-10…13 · FR-SIM-08…11 · FR-ANN-02…05 · FR-MOB-08, 09, 13, 14.
+
+**Bu modülde yoktur:**
 
 | Konu | Nerede |
 |---|---|
 | "Al" ve "Sat" butonları, varlıktaki pozisyon (FR-TRD-17) | [trading.md](trading.md), P06 |
 | "Takip listesine ekle" ve "Alarm kur" | P08 |
 | Üst banttaki takip ve alarm kısayolları, bildirim zili | P08, P09 |
-| Varlık ekleme, düzenleme, silme, piyasa olayı (FR-MKT-10…13, FR-SIM-08…11) | P13 |
-| Piyasa ve sektör ekleme, düzenleme | Mobilde yok, web arayüzünde (M26) |
+| Duyuruları okuma (FR-ANN-01) | P10, [dashboard.md](dashboard.md) |
+| Piyasa ve sektör ekleme, düzenleme, silme | Mobilde yok, web arayüzünde (M26). Backend'deki altı uç (`POST`, `PUT`, `DELETE` `/admin/markets` ve `/admin/sectors`) bu yüzden mobilde çağrılmaz (09 bölüm 7) |
 | Listeyle detayı yan yana gösteren tablet düzeni | Ertelendi (M40) |
 
 ## 2. Veri modelleri
@@ -53,6 +55,19 @@ Alanlar [09](../09-api-specification.md) bölüm 5.4 ile aynıdır.
 | `PriceDirection` (enum) | `up`, `down`, `none` |
 | `PricedInstrument` | `instrument` ve son yenilemedeki `direction` |
 
+**Yönetim (P13)** (09 bölüm 5.4, 5.5 ve 5.12):
+
+| Dart sınıfı | API'deki adı | Alanlar |
+|---|---|---|
+| `InstrumentCreateRequest` | `DtoInstrumentCreateIU` | `marketId`, `sectorId`, `symbol`, `name`, `initialPrice` |
+| `InstrumentUpdateRequest` | `DtoInstrumentUpdateIU` | `name`, `sectorId`, `active`. Üçü de zorunludur |
+| `SimulatorStatus` | `DtoSimulator` | `running` → `isRunning`, `intervalSeconds` |
+| `MarketEventRequest` | `DtoMarketEventIU` | `target` → `targetType`, `targetId`, `percent` |
+| `MarketEventTarget` (enum) | `targetType` | `market` (`MARKET`, "Piyasa"), `sector` (`SECTOR`, "Sektör") |
+| `AnnouncementRequest` | `DtoAnnouncementIU` | `title`, `body`. Ekleme ve düzenlemede aynıdır |
+
+`InstrumentFilter` `includeInactive` alanı alır, varsayılanı yanlıştır. `Announcement` P10'da yazılır.
+
 ## 3. Tablolar
 
 Mobilde veritabanı yoktur, bu modül cihazda bir şey saklamaz. Backend'de kullanılan tablolar [04](../04-database-design.md)'tedir:
@@ -63,6 +78,8 @@ Mobilde veritabanı yoktur, bu modül cihazda bir şey saklamaz. Backend'de kull
 | `sectors` | Sektör süzgeci ve varlığın sektörü |
 | `instruments` | Sembol, ad, güncel fiyat, aktiflik |
 | `price_history` | Grafik. Dakikada bir kayıt, ayrıca her piyasa olayında bir kayıt yazılır |
+
+**Yönetim (P13)** cihazda bir şey saklamaz. Backend'de `instruments` ve `announcements` satırlarını değiştirir; piyasa olayı `instruments.current_price`'ı günceller ve `price_history`'ye kayıt yazar. Simülatörün durumu tabloda değildir, sunucu yeniden başlayınca çalışır durumda olur.
 
 ## 4. Ekranlar: tasarım ve davranış
 
@@ -119,6 +136,70 @@ Geri oklu ayrı sayfadır, alt menü görünmez.
 
 **Tuvalden ayrılan yerler:** "Tümü" sütununun altındaki varlık sayısı ("14 varlık") yazılmaz, çünkü başka piyasa seçiliyken ayrı istek gerekir. İşlem saatleri satırı tuvalde yoktur, FR-MKT-01 istediği için eklendi.
 
+### 16 Piyasa yönetimi (P13)
+
+Geri oklu sayfa, Menü → Yönetim → "Piyasa yönetimi". Bantta başlığın altında sekmeler: "Varlıklar", "Piyasa olayı", "Duyurular". Kodu olmayan sekme çizilmez, tek sekme kaldıysa şerit de çizilmez. Sadece `MARKET_MANAGE` varsa sekme yoktur, sayfada "Piyasa ve sektör düzenleme web arayüzündedir" yazar.
+
+**Varlıklar sekmesi**
+
+| Öğe | Metin ve davranış |
+|---|---|
+| Süzgeçler | 4 Piyasalar'daki piyasa ve sektör süzgeci |
+| Satır | Sembol, ad, altında piyasa kodu, fiyat, pasifse "Pasif". Sağda "⋮": "Düzenle", "Sil". İki koddan hiçbiri yoksa simge çizilmez |
+| Altta | "Varlık ekle" |
+| Boş | "Bu süzgece uyan varlık yok" · "Filtreleri temizle" |
+
+Silme onayı: "AKBNK silinsin mi?" · "Varlık silinir. Bu işlem geri alınamaz." · "Varlığı sil". SnackBar "Varlık silindi". Backend 422 verirse ikinci diyalog açılır: başlık "Varlık silinemedi", metin backend'in mesajı, butonlar "Vazgeç" ve "Pasifleştir". Varlık zaten pasifse veya `INSTRUMENT_UPDATE` yoksa diyalogda sadece "Kapat" vardır.
+
+**16 Varlık ekle** (zil yok)
+
+| Öğe | Metin ve davranış |
+|---|---|
+| Alanlar | "Piyasa", "Sektör" (açılır liste, seçilene kadar "Seç") · "Sembol" (yardım: "Harf ve rakam, en fazla 20 karakter") · "Ad" · "Başlangıç fiyatı (₺)" (yardım: "Sonraki fiyatları simülatör belirler.") |
+| Sembol | Yazarken büyük harfe döner, harf ve rakam dışı yazılmaz |
+| Buton | "Varlığı ekle", istek sürerken "Varlık ekleniyor". Başarıda "Varlık eklendi" ve listeye dönülür |
+
+**16 Varlık düzenle** (zil yok)
+
+| Öğe | Metin ve davranış |
+|---|---|
+| Üstte | Sembol, ad ve güncel fiyat, salt okunur (`InstrumentSummary`) |
+| Alanlar | "Ad", "Sektör", "Aktif" anahtarı (altında "Pasif varlığa emir verilemez.") |
+| Buton | "Kaydet", istek sürerken "Kaydediliyor". Aktifken kapatıldıysa önce onay: "AKBNK pasifleştirilsin mi?" · "Bu varlığa emir verilemez. Sonra yeniden aktifleştirebilirsin." · "Pasifleştir" |
+
+Başarıda "Varlık güncellendi" ve listeye dönülür.
+
+**Piyasa olayı sekmesi**
+
+| Öğe | Metin ve davranış |
+|---|---|
+| Simülatör | "Simülatör çalışıyor (5 sn'de bir)" ve "Durdur" · "Simülatör durduruldu" ve "Başlat". Onay yoktur, hemen geri alınabilir |
+| Olay formu | "Piyasa olayı uygula" başlığı · "Piyasa" / "Sektör" seçimi · hedef listesi · "Artış" / "Düşüş" seçimi · "Yüzde değişim" (yardım: "En fazla 50. Virgülden sonra en fazla 2 hane.") |
+| Buton | "Uygula", istek sürerken "Uygulanıyor" |
+| Onay | "Olay uygulansın mı?" · "Bankacılık sektöründeki bütün varlıkların fiyatı %−5 değişecek." veya "Borsa İstanbul piyasasındaki …" · "Uygula" |
+| Sonuç | "Piyasa olayı uygulandı, 2 varlığın fiyatı değişti" · 0 ise "Hedefte aktif varlık yok, fiyat değişmedi". Yüzde alanı boşalır, hedef kalır |
+
+**Duyurular sekmesi**
+
+| Öğe | Metin ve davranış |
+|---|---|
+| Satır | 3 Duyurular'daki satır, altında "Düzenle" ve "Sil" yazılı butonlar |
+| Altta | "Yeni duyuru" |
+| Boş | "Henüz duyuru yok" |
+| Silme onayı | "Duyuru silinsin mi?" · "Bu işlem geri alınamaz." · "Duyuruyu sil". SnackBar "Duyuru silindi" |
+
+**16 Duyuru yaz / düzenle** (zil yok)
+
+| Öğe | Metin ve davranış |
+|---|---|
+| Üst bant | "Yeni duyuru" veya "Duyuruyu düzenle" |
+| Alanlar | "Başlık" (yardım: "3 ile 100 karakter arası"), tek satır · "Metin", çok satırlı, altında "1.912 karakter kaldı". Sınır aşılınca "12 karakter fazla" |
+| Buton | "Duyuruyu yayınla" / "Duyuru yayınlanıyor" · "Kaydet" / "Kaydediliyor". Başarıda "Duyuru yayınlandı" veya "Duyuru güncellendi" ve geri dönülür |
+
+Ana sayfadaki duyuru bölümünün altında, `ANNOUNCEMENT_CREATE` olana "Yeni duyuru" bağlantısı da bu sayfayı açar.
+
+**Tuvalden ayrılan yerler (16):** Yüzdenin işareti elle yazılmaz, "Artış" / "Düşüş" ile seçilir: bazı telefonların sayı klavyesinde eksi yoktur. Backend'e yine işaretli yüzde gider. Etkilenecek varlıklar tek tek yazılmaz (05 bölüm 14). Silmeden sonraki "Pasifleştir" önerisi tuvalde yoktur, FR-MKT-12 ister.
+
 ## 5. Kullanıcı işlemleri ve iş kuralları
 
 | İşlem | Kural |
@@ -144,6 +225,24 @@ Geri oklu ayrı sayfadır, alt menü görünmez.
 
 Mobil piyasanın açık olup olmadığını, fiyat değişim yüzdesini veya günlük değişimi hesaplamaz.
 
+**Yönetim (P13):**
+
+| İşlem | Kural |
+|---|---|
+| Yönetim listesi | Pasif varlıklar da istenir (`includeInactive=true`). Backend bunları sadece `INSTRUMENT_UPDATE` veya `INSTRUMENT_DELETE` olana verir: sadece ekleme yetkisi olan kullanıcı pasifleri görmez |
+| Liste yenileme | 4 Piyasalar'daki gibi periyodik. Formdan dönünce kendiliğinden bir kez okunur, silinen satır hemen çıkar |
+| Ekleme | Sembol ve adın boşlukları atılır. Piyasa ve sektör ayrı listelerdir, birbirini süzmez |
+| Düzenleme | Değişmeyen alan da gönderilir. Fiyat, sembol ve piyasa değiştirilemez; fiyatı simülatör ve piyasa olayı değiştirir |
+| "Pasifleştir" önerisi | Varlığın bugünkü adı ve sektörüyle `active: false` gönderir. Aynı diyalog onaydır, ikinci kez sorulmaz. SnackBar "Varlık pasifleştirildi" |
+| Piyasa olayı | Sadece aktif varlıkları etkiler, yeni fiyatı backend hesaplar. Fiyat alarmları da bu anda denetlenir |
+| Simülatör | Sekme her açıldığında durumu okunur, işlemden sonra işlemin cevabı kullanılır |
+| Duyuru düzenleme | Yazanı ve yayın zamanı değişmez, "düzenlendi" eklenir. Kodu olan herkes herkesin duyurusunu düzenler |
+| Karakter sayısı | Kırpılmış metnin `length`'i. Flutter'ın `maxLength`'i kullanılmaz: emojiyi tek sayar, backend daha çok sayar |
+| Duyuru değişince | Duyurular listesi ve ana sayfadaki son üç duyuru yeniden okunur |
+| Cevap gelmezse | İstek yinelenmez. Piyasa olayında iki kez uygulamak fiyatı iki kez değiştirirdi: kullanıcı önce fiyata bakar |
+
+Backend'deki yazma işlemlerinden varlığın üçü, olay, simülatörün ikisi ve duyurunun üçü bu ekrandadır. Piyasa ve sektörün altı işlemi bilerek yoktur (M26).
+
 ## 6. API / backend iletişimi
 
 İstek ve cevap örnekleri 09 bölüm 5.4'tedir. Bütün istekler token'lıdır, zaman aşımı 30 saniyedir.
@@ -156,8 +255,23 @@ Mobil piyasanın açık olup olmadığını, fiyat değişim yüzdesini veya gü
 | Varlık | `GET /instruments/{id}` | — | `Instrument` |
 | Fiyat geçmişi | `GET /instruments/{id}/prices` | `limit` 60, 240 veya 1000 | `PricePoint` listesi, eskiden yeniye |
 
-- Boş süzgeç parametresi gönderilmez. `includeInactive` bu ekranlarda kullanılmaz (P13).
+- Boş süzgeç parametresi gönderilmez. `includeInactive` ekran 4'te gönderilmez.
 - Ekran 4 üç isteği, ekran 5 üç isteği aynı anda başlatır, birbirini beklemez.
+
+**Yönetim (P13)** (örnekler 09 bölüm 5.4, 5.5 ve 5.12):
+
+| İşlem | Endpoint | Gönderilen | Dönen `data` |
+|---|---|---|---|
+| Liste | `GET /instruments` | ilk tablodaki parametreler ve `includeInactive=true` | `Instrument` sayfası |
+| Varlık ekle | `POST /admin/instruments` | `InstrumentCreateRequest` | `Instrument` |
+| Varlık düzenle | `PUT /admin/instruments/{id}` | `InstrumentUpdateRequest` | `Instrument` |
+| Varlık sil | `DELETE /admin/instruments/{id}` | — | null |
+| Simülatörün durumu | `GET /admin/simulator` | — | `SimulatorStatus` |
+| Durdur, başlat | `POST /admin/simulator/pause`, `/resume` | gövde yok | `SimulatorStatus` |
+| Piyasa olayı | `POST /admin/market-events` | `MarketEventRequest` | `affectedInstruments` |
+| Duyuru yayınla | `POST /announcements` | `AnnouncementRequest` | `Announcement` |
+| Duyuru düzenle | `PUT /announcements/{id}` | `AnnouncementRequest` | `Announcement` |
+| Duyuru sil | `DELETE /announcements/{id}` | — | null |
 
 ## 7. Authentication ve authorization gereksinimleri
 
@@ -169,9 +283,22 @@ Mobil piyasanın açık olup olmadığını, fiyat değişim yüzdesini veya gü
 - Dört rol de Piyasalar sekmesini görür. Bu parçada yetki koduna bağlı buton yoktur.
 - Pasif piyasa listede sadece `MARKET_MANAGE` olana gelir, süzmeyi backend yapar. Mobil sadece `active` alanına bakıp "Pasif" yazar.
 
+**Yönetim (P13):**
+
+| Sayfa, sekme veya buton | Yetki kodu |
+|---|---|
+| 16 Piyasa yönetimi (menü öğesi ve sayfa) | Şu sekizinden biri: `INSTRUMENT_CREATE`, `INSTRUMENT_UPDATE`, `INSTRUMENT_DELETE`, `MARKET_EVENT_TRIGGER`, `ANNOUNCEMENT_CREATE`, `ANNOUNCEMENT_UPDATE`, `ANNOUNCEMENT_DELETE`, `MARKET_MANAGE` |
+| "Varlıklar" sekmesi | `INSTRUMENT_*` kodlarından biri |
+| "Piyasa olayı" sekmesi | `MARKET_EVENT_TRIGGER` |
+| "Duyurular" sekmesi | `ANNOUNCEMENT_*` kodlarından biri |
+| Varlık ekle · düzenle · sil | `INSTRUMENT_CREATE` · `INSTRUMENT_UPDATE` · `INSTRUMENT_DELETE` |
+| Duyuru yaz · düzenle · sil | `ANNOUNCEMENT_CREATE` · `ANNOUNCEMENT_UPDATE` · `ANNOUNCEMENT_DELETE` |
+
+Başlangıçta hepsi Admin'de ve Piyasa Yöneticisi'ndedir. Geliştirici modunda bütün sekmeler ve butonlar görünür, izinsiz olan "geliştirici" etiketi taşır ve 403 alır.
+
 ## 8. Hata yönetimi ve validasyon kuralları
 
-Bu parçada form yoktur. Arama metni kısıtlanmaz, boşlukları backend atar.
+İlk parçada form yoktur. Arama metni kısıtlanmaz, boşlukları backend atar.
 
 | Durum | Nerede görünür |
 |---|---|
@@ -182,6 +309,31 @@ Bu parçada form yoktur. Arama metni kısıtlanmaz, boşlukları backend atar.
 | 404 (varlık silinmiş) | `ErrorView`, "Varlık bulunamadı". Ekran açıkken silinirse de eski fiyat yerine bu görünür |
 | 401, 403 | Oturum katmanı işler (user-management.md bölüm 8) |
 
+**Yönetim (P13), form kuralları.** Gönderince denetlenir, mesaj alanın altında görünür:
+
+| Alan | Kural | Mesaj |
+|---|---|---|
+| Piyasa, Sektör | Seçilmiş | "Piyasa seç" · "Sektör seç" |
+| Sembol | 1–20, A–Z ve rakam | "Sembol 1-20 karakter olmalı, sadece harf (A-Z) ve rakam içerebilir" |
+| Ad | 1–100 karakter | "Varlık adı boş olamaz" · "Varlık adı en fazla 100 karakter olabilir" |
+| Başlangıç fiyatı | En az 0,0001, en fazla 10 tam ve 4 ondalık hane | "Başlangıç fiyatı yaz" · "Başlangıç fiyatı en az 0,0001 olabilir" · "Başlangıç fiyatı en fazla 10 tam ve 4 ondalık haneli olabilir" |
+| Hedef | Seçilmiş | "Piyasa seç" · "Sektör seç" |
+| Yüzde | 0'dan büyük, en fazla 50, en fazla 2 ondalık | "Yüzde yaz" · "Yüzde 0 olamaz" · "Yüzde en fazla 50 olabilir" · "Yüzde en fazla 2 ondalık haneli olabilir" |
+| Başlık | Kırpılmış 3–100 | "Başlık 3-100 karakter olmalı" |
+| Metin | Kırpılmış 1–2.000 | "Metin boş olamaz" · "Metin en fazla 2000 karakter olabilir" |
+
+**Yönetim (P13), backend cevapları:**
+
+| Durum | Nerede görünür |
+|---|---|
+| 409 "Bu sembol kayıtlı" | Sembol alanının altında |
+| 400 alan listesi | İlgili alanın altında |
+| 422 (silinemeyen varlık) | "Varlık silinemedi" diyaloğunda, mesaj aynen |
+| 404 "Varlık bulunamadı", "Duyuru bulunamadı" (silme) | SnackBar'da mesaj, satır listeden kalkar |
+| 404 (formda) | Butonun üstündeki kutuda |
+| Simülatörün durumu okunamadı | Satırın yerinde mesaj ve "Tekrar dene". Olay formu çalışır |
+| Ağ hatası | Formda kutuda, listede SnackBar'da. Alanlar dolu kalır |
+
 ## 9. Diğer modüllerle ilişkiler
 
 | Modül | İlişki |
@@ -191,7 +343,9 @@ Bu parçada form yoktur. Arama metni kısıtlanmaz, boşlukları backend atar.
 | Lig (P07) | İzinli piyasa seçimi `marketsProvider`'dan |
 | İzleme listesi ve alarm (P08) | Varlık detayına iki bağlantı, `InstrumentRow` ve `PriceText` |
 | Dashboard (P10) | Piyasaların durumu, varlık satırları |
-| Yönetim (P13) | Aynı repository'lere yazma metotları |
+| Yönetim (P13) | `IInstrumentRepository` yazma metotları alır. Simülatör ve olay ayrı bir repository'dir (`ISimulatorRepository`) |
+| Duyurular ([dashboard.md](dashboard.md)) | `Announcement`, `IAnnouncementRepository`, `announcementsProvider`, `AnnouncementRow` P10'da yazılır, P13 yazma metotlarını ekler |
+| Alarm ([watchlist-alerts.md](watchlist-alerts.md)) | Piyasa olayı hedefe ulaşan alarmları tetikler, bildirim backend'den gelir |
 | Bütün sayfalı listeler | `PagedNotifier`, `PagedListView`, `PageResult` |
 
 ## 10. Beklenen test senaryoları
@@ -215,7 +369,21 @@ Test adı gereksinim numarasıyla başlar. Testler sahte repository kullanır, c
 | NFR-MOB-02 | Loading, Error, Empty | Widget |
 | NFR-MOB-11 | Yüklemede ve aşağı çekmede Flutter'ın yuvarlak göstergesi yok | Widget |
 
-**Emülatörde, canlı backend'le [İNSAN]:** arama ve süzme, fiyatların okla değişmesi, grafik aralıkları ve dokunma, uçak modunda son verinin kalması, arkaya alıp öne getirme. Adımları P05'tedir.
+**Yönetim (P13):**
+
+| Gereksinim | Senaryo | Tür |
+|---|---|---|
+| FR-MKT-10 | Form kuralları ve sınır değerler; küçük harf büyük olur; gövde; 409 alanın altında; başarıda liste yeniden okunur | Birim, widget |
+| FR-MKT-11 | Üç alan birlikte gider; pasifleştirmede onay, aktifleştirmede yok; listede "Pasif" | Widget |
+| FR-MKT-12 | Onay; satır kalkar; 422'de mesaj aynen ve "Pasifleştir"; pasif varlıkta veya kodu olmayanda öneri yok | Widget |
+| FR-MKT-13, FR-SIM-11, FR-ANN-05 | Sekizin her biriyle görünen sekme ve butonlar; sadece `MARKET_MANAGE`'de metin; kodu olmayana menü öğesi yok; geliştirici modunda 403 | Birim, widget |
+| FR-SIM-08 | Düşüşte eksi yüzde gider; sınırlar; onay cümlesi; sonuç 2 ve 0; onayda vazgeçince istek yok | Birim, widget |
+| FR-SIM-09, 10 | Durum metni; "Durdur" ve "Başlat" cevaba göre değişir; iki dokunuşta tek istek | Widget |
+| FR-ANN-02, 03 | Sayaç kırpılmış uzunlukla ve emojiyle; satır sonu korunur; düzenlemede form dolu; listeler yeniden okunur | Birim, widget |
+| FR-ANN-04 | Onay; satır kalkar; 404'te mesaj ve satır kalkar | Widget |
+| NFR-MOB-01 | Üç sekme ve dört form üç ölçüde ve 1,3 kat yazıda taşmaz | Widget |
+
+**Emülatörde, canlı backend'le [İNSAN]:** arama ve süzme, fiyatların okla değişmesi, grafik aralıkları ve dokunma, uçak modunda son verinin kalması, arkaya alıp öne getirme. Adımları P05'tedir. Varlık ekleme ve silme, piyasa olayının fiyatı ve alarmı etkilemesi, simülatörü durdurma, duyuru yazma P13'tedir.
 
 ## 11. Kodlama standartları ve mimari kurallar
 
@@ -226,4 +394,6 @@ Genel kurallar [07](../07-coding-standards.md)'dedir. Bu modüle özel olanlar:
 - Süzgeç, provider'ın parametresidir (`family`). Süzgeç değişince eski provider kapanır, eski cevabı ayrıca elemek gerekmez.
 - Yönü (`PriceDirection`) provider hesaplar, satır widget'ı sadece çizer. Satır yeniden çizilince ok kaybolmaz.
 - Para, fiyat ve zaman metni sadece `core/utils/formatters.dart`'tan gelir. `toStringAsFixed` ekranda yazılmaz.
-- `fl_chart` sadece `price_chart.dart` içinde kullanılır, ekran `PricePoint` listesi verir.
+- `fl_chart` bu modülde sadece `price_chart.dart` içinde kullanılır, ekran `PricePoint` listesi verir.
+- Yönetim (P13): Üç sekme üç ayrı widget'tır, açılmayan sekmenin isteği gitmez. Hangi sekmenin hangi kodla göründüğü tek listede durur, menü öğesi ve route aynı sekiz kodluk kümeyi kullanır.
+- Yönetim (P13): Düzenleme sayfaları kaydı listeden alır (`extra`). Kayıtsız açılırsa Piyasa yönetimi'ne döner.

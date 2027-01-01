@@ -125,7 +125,7 @@ Sıra, ekranın çağırdığı sıradır. "→" bir öncekinin sonucuna bağlı
 | 10 Lig oluştur / düzenle | `GET /markets`, düzenlemede ayrıca `GET /leagues/{id}` | `POST /leagues`, `PUT /leagues/{id}`, düzenlemede `DELETE /leagues/{id}/members/{userId}` |
 | 11 Lig detayı ve sıralama (başlamamış ve biten lig dahil) | `GET /leagues/{id}` + `GET /leagues/{id}/ranking` | `DELETE /leagues/{id}/members/{userId}`, `DELETE /leagues/{id}`, `POST /leagues/{id}/leave` |
 | 12 Bildirimler | `GET /notifications?page=` | `PUT /notifications/{id}/read`, `PUT /notifications/read-all`, `DELETE /notifications/{id}`, `DELETE /notifications/read` → `GET /notifications/unread-count` |
-| 13 Profil | `GET /users/me` | `PUT /users/me` → `GET /users/me`; `POST /auth/logout` |
+| 13 Profil | `GET /users/me` | `PUT /users/me` (cevap `GET /users/me` ile aynı nesne, yeniden okunmaz); `POST /auth/logout` |
 | 13 Şifre değiştir | — | `PUT /users/me/password` |
 | 14 Kullanıcı yönetimi | `GET /admin/users?q=&role=&page=` | — |
 | 14 Kullanıcı detayı | `GET /admin/users/{id}` | `PUT /admin/users/{id}/role`, `PUT /admin/users/{id}/active`, `DELETE /admin/users/{id}` |

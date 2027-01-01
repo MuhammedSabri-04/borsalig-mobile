@@ -9,10 +9,10 @@ tags: [borsalig, mobil, pdd, modül, auth]
 | Parça | Ekran | Prompt | Durum |
 |---|---|---|---|
 | **Kayıt, giriş, oturum, çıkış** | Açılış, 1 Login, 2 Register, 3 Dashboard'un ilk hâli, Menü | [P04](../prompts/P04_authentication.md) | Yazıldı (30 Ara) |
-| Profil: ad ve şifre değiştirme | 13 Profil, Şifre değiştir | P10 | Faz 6'da eklenecek |
-| Yönetim: kullanıcı listesi, rol, pasifleştirme | 14 Kullanıcı yönetimi | P11 | Faz 6'da eklenecek |
+| **Profil: ad ve şifre değiştirme, çıkış** | 13 Profil, Şifre değiştir | [P10](../prompts/P10_dashboard.md) | Dokümanı yazıldı (1 Oca) |
+| **Yönetim: kullanıcı listesi, ekleme, rol, pasifleştirme, silme** | 14 Kullanıcılar, Kullanıcı detayı, Kullanıcı ekle | [P11](../prompts/P11_user-management.md) | Dokümanı yazıldı (1 Oca) |
 
-Aşağıdaki 11 bölüm sadece ilk parçayı anlatır. Sonraki parçalar aynı başlıkların altına eklenir.
+Her bölümde önce ilk parça, sonra "Profil" ve "Yönetim" alt başlıklarıyla eklenen parçalar durur. Alt başlığı olmayan metin ilk parçanındır.
 
 ## 1. Amaç ve kapsam
 
@@ -20,15 +20,20 @@ Kullanıcı hesap açar, giriş yapar, uygulamayı kapatıp açınca girişli ka
 
 **Karşılanan gereksinimler:** FR-AUTH-01…07, 11, 12, 15 · FR-MOB-01…09 · FR-MOB-13'ün route koruması · NFR-MOB-01…06, 11. Mobil davranışları [02](../02-functional-requirements.md) "AUTH" ve "Mobile özel gereksinimler" bölümlerindedir.
 
-**Bu parçada yoktur:**
+**Profil (P10):** Kullanıcı adını ve şifresini değiştirir, çıkış yapar. FR-AUTH-12…15 · FR-MOB-06, 07.
+
+**Yönetim (P11):** Yetkili kullanıcı hesapları arar, yeni hesap açar, rolü ve aktifliği değiştirir, geçmişi olmayan hesabı siler. FR-USR-01…08 · FR-MOB-06, 08, 09, 13, 14 · INV-08.
+
+**Bu modülde yoktur:**
 
 | Konu | Nerede |
 |---|---|
-| Ad ve şifre değiştirme (FR-AUTH-13, 14), 13 Profil | P10 |
-| Girişten ana sayfaya animasyonlu geçiş (FR-MOB-16) | P10. O zamana kadar ana sayfa geçişsiz açılır |
-| Ana sayfanın asıl içeriği (M31) | P10 |
+| Girişten ana sayfaya animasyonlu geçiş (FR-MOB-16), ana sayfanın içeriği (M31) | P10, [dashboard.md](dashboard.md) |
 | Bildirim zili ve rozeti (FR-MOB-11) | P09 |
+| Rolün yetki listesini değiştirme | P12, [role-management.md](role-management.md) |
+| Başka kullanıcının adını, e-postasını veya şifresini değiştirme | Yok. API'de yoktur, gereksinimi de yoktur. Kullanıcı adını ve şifresini Profil'den değiştirir |
 | Şifremi unuttum, e-posta doğrulama, refresh token | Yok (M5) |
+| Listeyle detayı yan yana gösteren tablet düzeni | Ertelendi (M40) |
 
 ## 2. Veri modelleri
 
@@ -53,6 +58,18 @@ Alanlar [09](../09-api-specification.md) bölüm 5.1 ile aynıdır.
 | `SignedOut` | Girişsiz | — |
 | `SignedIn` | Girişli | `user` |
 
+**Profil (P10), 09 bölüm 5.1:** İki istek gövdesi (`DtoProfileIU`: `displayName` · `DtoPasswordIU`: `oldPassword`, `newPassword`) tek kullanımlıktır, ayrı model sınıfı yazılmaz; repository metodunun parametreleridir. Ad değişince cevap `User`'dır, şifre değişince `data` null'dır.
+
+**Yönetim (P11), 09 bölüm 5.2:**
+
+| Dart sınıfı | API'deki adı | Alanlar |
+|---|---|---|
+| `AdminUser` | `DtoAdminUser` | `id`, `email`, `displayName`, `role` → `roleCode`, `active` → `isActive`, `createdAt` (DateTime). `roleLabel` `User`'daki gibi |
+| `UserCreateRequest` | `DtoUserCreateIU` | `email`, `password`, `displayName`, `roleCode` → `role` |
+| `UserFilter` | `q`, `role` parametreleri | `query`, `roleCode` (null: bütün roller). Değer eşitliği vardır, provider'ın parametresidir |
+
+`RoleName` bu parçada `description` alanı alır: rol seçilen iki yerde adın altında görünür (bölüm 4).
+
 ## 3. Tablolar
 
 Mobilde veritabanı yoktur. Backend'de kullanılan tablolar [04](../04-database-design.md)'tedir:
@@ -66,6 +83,8 @@ Mobilde veritabanı yoktur. Backend'de kullanılan tablolar [04](../04-database-
 Kayıt sırasında backend 100.000 ₺ bakiyeli kişisel portföyü de açar (`portfolios`). Mobil bunun için ayrı istek atmaz.
 
 **Cihazda saklanan:** sadece token, `flutter_secure_storage`'da `auth_token` anahtarıyla (06 bölüm 3). Kullanıcı bilgisi, yetkiler ve şifre saklanmaz.
+
+**Profil ve yönetim** yeni tablo kullanmaz ve cihazda bir şey saklamaz. Yönetim `users` satırını ekler, değiştirir, siler. Kullanıcının geçmişi `orders`, `league_members` ve `announcements` tablolarındaki kayıtlarıdır: biri bile varsa backend silmez.
 
 ## 4. Ekranlar: tasarım ve davranış
 
@@ -114,7 +133,7 @@ Başarıda ayrıca giriş istenmez, Dashboard açılır.
 
 ### 3 Dashboard, ilk hâli
 
-Üst çubukta "Ana sayfa". İçerikte "Merhaba, <görünen ad>", rolün Türkçe adı ve kırmızı çerçeveli "Çıkış yap" butonu. P10'da asıl içerikle değişir, "Çıkış yap" Profil'e taşınır.
+Üst çubukta "Ana sayfa". İçerikte "Merhaba, <görünen ad>", rolün Türkçe adı ve kırmızı çerçeveli "Çıkış yap" butonu. P10'da asıl içerikle değişir ([dashboard.md](dashboard.md)), "Çıkış yap" Profil'e taşınır.
 
 **Çıkış:** Onay diyaloğu "Çıkış yapılsın mı?" · "Yeniden girmek için e-posta ve şifren gerekir." · "Vazgeç" ve "Çıkış yap". İstek sürerken buton "Çıkış yapılıyor" olur.
 
@@ -125,6 +144,75 @@ Başarıda ayrıca giriş istenmez, Dashboard açılır.
 - Ekranı henüz yazılmamış öğe ne alt menüde ne Menü'de bulunur. Bu parçada alt menü "Ana sayfa" ve "Menü"den oluşur.
 
 **Yatay telefon** (tablet ertelendi, M40): 600 dp ve üstünde alt menü yerine yan menü gelir. Formlar en fazla 560 dp genişliktedir ve ortada durur. Yükseklik 480 dp'den azsa Login bandı küçülür, sadece uygulama adı kalır. Bütün formlar kaydırılabilir.
+
+### 13 Profil (P10)
+
+Geri oklu sayfa, Menü → Hesap → "Profil".
+
+| Öğe | Metin ve davranış |
+|---|---|
+| Ad | "Görünen ad" alanı, oturumdaki adla dolu |
+| Buton | "Kaydet", istek sürerken "Kaydediliyor" |
+| Bilgi satırları | "E-posta" ve "Rol" (Türkçe etiket). Değiştirilemez |
+| Bağlantı | "Şifre değiştir" → ayrı sayfa |
+| En altta | Kırmızı çerçeveli "Çıkış yap", istek sürerken "Çıkış yapılıyor". Onay diyaloğu "3 Dashboard, ilk hâli"ndeki gibidir |
+
+Başarıda SnackBar "Adın güncellendi", sayfa açık kalır. Yeni ad Menü'nün üst bandında hemen görünür.
+
+### 13 Şifre değiştir (P10)
+
+Geri oklu form sayfası, zil yoktur.
+
+| Öğe | Metin ve davranış |
+|---|---|
+| Alanlar | "Eski şifre", "Yeni şifre" (yardım: "En az 8 karakter"), "Yeni şifre (tekrar)". Üçünde de göster/gizle simgesi |
+| Buton | "Şifreyi değiştir", istek sürerken "Şifre değiştiriliyor" |
+
+Başarıda SnackBar "Şifren değiştirildi" ve Profil'e dönülür; alanlar sayfayla birlikte silinir. Hatada üç alan dolu kalır.
+
+### 14 Kullanıcılar (P11)
+
+Geri oklu sayfa, Menü → Yönetim → "Kullanıcılar".
+
+| Öğe | Metin ve davranış |
+|---|---|
+| Arama | Bandın içinde, 4 Piyasalar'daki kutunun aynısı. İpucu "Ad veya e-posta ara" |
+| Rol süzgeci | "Rol" satırı: "Tüm roller" veya seçili rol |
+| Satır | Ad, altında e-posta · sağda rol etiketi, pasifse altında gri "Pasif" rozeti. Dokununca detay |
+| Altta | "Kullanıcı ekle" (`USER_CREATE`) |
+| Boş | "Aramana uyan kullanıcı yok" · "Başka bir ad veya e-posta dene ya da süzgeci temizle." · "Süzgeci temizle" |
+
+İlk yüklemede iskelet satırlar, hatada `ErrorView`. Aşağı çekince "Kullanıcılar yenileniyor".
+
+### 14 Kullanıcı detayı (P11)
+
+Geri oklu sayfa. Üst bantta ad, altında e-posta.
+
+| Öğe | Metin ve davranış |
+|---|---|
+| Bilgi satırları | "Durum": yeşil "Aktif" veya gri "Pasif" rozeti · "Rol" · "Kayıt": "15.12.2026 13:22" |
+| "Rolü değiştir" | Çerçeveli buton. Diyalog açar: dört rol açıklamasıyla, bugünkü rol seçili; "Vazgeç" ve "Rolü değiştir". Başka rol seçilmeden ikinci buton etkin değildir |
+| "Pasifleştir" / "Aktifleştir" | Çerçeveli buton. Pasifleştirmede onay: "Onur Çelik pasifleştirilsin mi?" · "Kullanıcı oturumdan çıkarılır, giriş yapamaz. Sonra yeniden aktifleştirebilirsin." · "Pasifleştir". Aktifleştirmede onay yoktur |
+| En altta | Kırmızı çerçeveli "Kullanıcıyı sil". Onay: "Kullanıcı silinsin mi?" · "Onur Çelik silinir. Bu işlem geri alınamaz." · "Kullanıcıyı sil" |
+| Kendi hesabı | Üç buton da yoktur. Yerinde gri not: "Bu senin hesabın. Adını ve şifreni Profil'den değiştirirsin." |
+
+SnackBar'lar: "Rol değiştirildi", "Kullanıcı pasifleştirildi", "Kullanıcı aktifleştirildi", "Kullanıcı silindi". Silinince listeye dönülür.
+
+### 14 Kullanıcı ekle (P11)
+
+Geri oklu form sayfası, zil yoktur.
+
+| Öğe | Metin ve davranış |
+|---|---|
+| Alanlar | "Görünen ad", "E-posta", "Şifre" (yardım: "En az 8 karakter") |
+| Rol | Dört seçenek, her birinin altında açıklaması. Açılışta "Yatırımcı" seçili |
+| Buton | "Kullanıcıyı ekle", istek sürerken "Kullanıcı ekleniyor" |
+
+Başarıda SnackBar "Kullanıcı oluşturuldu", listeye dönülür ve liste baştan okunur.
+
+**Rol açıklamaları:** Yatırımcı "Emir verir, lig kurar ve katılır" · İzleyici "Sadece görür, işlem yapamaz" · Piyasa Yöneticisi "Varlık, piyasa olayı ve duyuru yönetir" · Admin "Her şeyi yönetir, emir vermez". Bunlar başlangıç eşlemesini anlatır. Admin 15 Roller'de yetkileri değiştirirse metin değişmez, karar yine yetki koduyla verilir.
+
+**Tuvalden ayrılan yerler (13, 14):** Profil'deki "Kaydet" tuvalde çerçeveli, burada doludur (05 bölüm 8: birincil eylem). Pasifleştirme açıklaması sayfada değil onay diyaloğundadır, çünkü 02 onay ister. "Durum" düz metin değil rozettir. Kendi hesabındaki not tuvalde yoktur.
 
 ## 5. Kullanıcı işlemleri ve iş kuralları
 
@@ -144,6 +232,29 @@ Başarıda ayrıca giriş istenmez, Dashboard açılır.
 
 Mobil şifreyi doğrulamaz, rol ve yetki hesaplamaz. Bunların sahibi backend'dir.
 
+**Profil (P10):**
+
+| İşlem | Kural |
+|---|---|
+| Ad değiştirme | Boşluklar atılıp gönderilir. Cevap `/users/me` ile aynı nesnedir ve oturumdaki kullanıcının yerine geçer; `/users/me` böyle yenilenmiş olur, ikinci istek atılmaz (FR-MOB-06). Cevap beklenirken çıkış yapıldıysa atılır |
+| Şifre değiştirme | Eski şifrenin uzunluğuna bakılmaz. Üç alanın hiçbirinden boşluk atılmaz. Token geçerli kalır, yeniden giriş istenmez |
+| Çıkış | Kural yukarıdadır, sadece yeri değişti |
+
+**Yönetim (P11):**
+
+| İşlem | Kural |
+|---|---|
+| Arama | 400 ms bekler, klavyede "ara"ya basınca beklemez. Ad ve e-postada arar, eşleştirmeyi backend yapar |
+| Rol süzgeci | Rol koduyla gider, "Tüm roller"de parametre gönderilmez |
+| Ekleme | E-posta ve adın boşlukları atılır, şifreninki atılmaz. Backend her role kişisel portföy de açar, mobil bunun için istek atmaz |
+| Rol ve aktiflik | Cevaptaki kullanıcı detayda ve listedeki satırda hemen görünür. Rol süzgeci seçiliyse ve yeni rol ona uymuyorsa liste baştan okunur |
+| Silme | Satır listeden çıkar, kaydırma yeri bozulmaz |
+| Etkilenen kullanıcı | Pasifleşen kullanıcının sıradaki isteği 401 alır ve çıkar. Rolü değişen kullanıcının menüsü sıradaki 403'te veya uygulaması öne gelince değişir (FR-USR-04) |
+| Kendi hesabı | `id` oturumdaki kullanıcınınkine eşitse üç buton çizilmez, geliştirici modunda da (06 bölüm 7) |
+| Cevap gelmezse | İstek yinelenmez. İşlem yapılmış olabilir, liste ve detay yeniden okunur |
+
+Backend'deki dört yazma işleminin (ekle, rol, aktiflik, sil) dördü de bu ekrandadır.
+
 ## 6. API / backend iletişimi
 
 İstek ve cevap örnekleri 09 bölüm 5.1'dedir.
@@ -158,6 +269,19 @@ Mobil şifreyi doğrulamaz, rol ve yetki hesaplamaz. Bunların sahibi backend'di
 
 150 saniye, uyuyan ücretsiz sunucunun açılması içindir (M20, NFR-MOB-03).
 
+**Profil (P10) ve yönetim (P11)** (örnekler 09 bölüm 5.1 ve 5.2, zaman aşımı 30 sn):
+
+| İşlem | Endpoint | Gönderilen | Dönen `data` |
+|---|---|---|---|
+| Ad değiştirme | `PUT /users/me` | `displayName` | `User` |
+| Şifre değiştirme | `PUT /users/me/password` | `oldPassword`, `newPassword` | null |
+| Liste | `GET /admin/users` | `q`, `role`, `page`, `size` | `AdminUser` sayfası, yeniden eskiye |
+| Detay | `GET /admin/users/{id}` | — | `AdminUser` |
+| Ekleme | `POST /admin/users` | `UserCreateRequest` | `AdminUser` |
+| Rol | `PUT /admin/users/{id}/role` | `role` | `AdminUser` |
+| Aktiflik | `PUT /admin/users/{id}/active` | `active` | `AdminUser` |
+| Silme | `DELETE /admin/users/{id}` | — | null |
+
 ## 7. Authentication ve authorization gereksinimleri
 
 | Sayfa | Kim açabilir | Değilse |
@@ -170,6 +294,18 @@ Mobil şifreyi doğrulamaz, rol ve yetki hesaplamaz. Bunların sahibi backend'di
 - Kod isteyen bir sayfaya kodu olmayan kullanıcı giderse Dashboard açılır ve "Bu sayfaya erişim yetkin yok" görünür. Bu, sayfa açıkken yetki kalkarsa da geçerlidir.
 - Geliştirici modu (sadece debug) yetki kodu kuralını atlar, giriş kuralını atlamaz (FR-MOB-13). Anahtarı P10'da Ayarlar'a gelir.
 - Görünürlük sadece arayüz içindir. Asıl kontrol backend'dedir (NFR-SEC-05).
+
+**Profil ve yönetim:**
+
+| Sayfa veya buton | Yetki kodu | Kod yoksa |
+|---|---|---|
+| 13 Profil, Şifre değiştir, Çıkış yap | Giriş yapmış herkes | — |
+| 14 Kullanıcılar, Kullanıcı detayı | `USER_READ` | Menü öğesi ve kısayol yok. Sayfaya gidilirse Dashboard ve mesaj |
+| 14 Kullanıcı ekle (buton ve sayfa) | `USER_CREATE` | Buton yok, sayfa korunur |
+| Rolü değiştir, Pasifleştir, Aktifleştir | `USER_UPDATE` | Buton yok |
+| Kullanıcıyı sil | `USER_DELETE` | Buton yok |
+
+Başlangıçta bu dört kod sadece Admin'dedir.
 
 ## 8. Hata yönetimi ve validasyon kuralları
 
@@ -200,6 +336,29 @@ Son iki satırın mesajını **oturum katmanı** gösterir. İstek atan ekran ay
 
 **Kayıt isteğine cevap gelmezse** hesap açılmış olabilir. İstek kendiliğinden yinelenmez. Kullanıcı yeniden "Kayıt ol"a basınca 409 görürse Login'den girer.
 
+**Profil (P10):**
+
+| Alan veya durum | Kural ve mesaj |
+|---|---|
+| Görünen ad | Kayıttaki kural ve mesajlar |
+| Eski şifre | Boş olamaz: "Eski şifre boş olamaz" |
+| Yeni şifre | Kayıttaki kural ve mesajlar |
+| Yeni şifre (tekrar) | Yeni şifreyle aynı olmalı: "Şifreler aynı değil" |
+| 422 "Eski şifre yanlış" | Eski şifre alanının altında. Oturum kapanmaz (FR-AUTH-14) |
+| 400 alan listesi | İlgili alanın altında |
+| Diğer hatalar | Butonun üstündeki kutuda |
+
+**Yönetim (P11):**
+
+| Durum | Nerede görünür |
+|---|---|
+| Form kuralları | Kayıttaki kural ve mesajlar. Rol her zaman seçilidir |
+| 409 "Bu e-posta kayıtlı" | E-posta alanının altında |
+| 404 "Rol bulunamadı", diğer form hataları | Butonun üstündeki kutuda |
+| Detayda 422 | SnackBar'da backend mesajı, değiştirilmeden: "Sistemde en az bir aktif Admin kalmalı" · "Emri, lig üyeliği veya duyurusu olan kullanıcı silinemez, pasifleştirebilirsiniz" · "Kendi hesabınızda bu işlemi yapamazsınız". Üçünün kodu aynıdır (`1004`), mobil nedeni ayırt etmeye çalışmaz ve ayrıca öneri göstermez (FR-USR-07) |
+| Detayda 404 "Kullanıcı bulunamadı" | Başka bir Admin silmiş. İlk okumada `ErrorView`, işlemde SnackBar; liste yeniden okunur |
+| 401, 403 | Oturum katmanı işler (yukarıda) |
+
 ## 9. Diğer modüllerle ilişkiler
 
 | Modül | İlişki |
@@ -208,8 +367,9 @@ Son iki satırın mesajını **oturum katmanı** gösterir. İstek atan ekran ay
 | Bütün ekranlar | `Routes` ve route tanımındaki gereken kod, `AppShell`, `AppTopBar` |
 | Piyasa, portföy, lig (P05–P07) | Periyodik yenileme `appActiveProvider`'a bakar: uygulama arkadayken istek atılmaz |
 | Bildirim (P09) | Zil ve rozet `AppTopBar`'a eklenir |
-| Dashboard (P10) | Ana sayfanın içeriği, giriş geçişi, Profil ve Ayarlar |
-| Rol yönetimi (P12) | Admin kendi rolünü kaydedince `/users/me` bu modülün metoduyla yenilenir |
+| Dashboard (P10, [dashboard.md](dashboard.md)) | Giriş geçişini `AuthNotifier` başlatır. Yönetim kısayolları menü öğelerinden gelir |
+| Rol yönetimi (P12, [role-management.md](role-management.md)) | Admin kendi rolünü kaydedince `/users/me` `refreshUser()` ile yenilenir. Rolün adı ve açıklaması `RoleName`'den |
+| Piyasalar (P05) | Arama kutusu P11'de ortak widget olur (`SearchField`), 4 ve 14 kullanır |
 
 ## 10. Beklenen test senaryoları
 
@@ -235,7 +395,24 @@ Test adı gereksinim numarasıyla başlar. Testler sahte repository kullanır, c
 | NFR-API-03 | Bilinmeyen rol ve bilinmeyen alan uygulamayı çökertmez | Birim |
 | NFR-MOB-01 | 360×640, 390×844, 844×390 ve 1,3 kat yazıda taşma yok; 600 dp'de yan menü | Widget |
 
-**Emülatörde, canlı backend'le [İNSAN]:** kayıt, giriş, uygulamayı kapatıp açma, uçak modunda açılış, çıkış, başka hesapla giriş. Adımları P04'tedir.
+**Profil (P10) ve yönetim (P11):**
+
+| Gereksinim | Senaryo | Tür |
+|---|---|---|
+| FR-AUTH-12, 13 | Profil'de e-posta ve rol okunur; ad kaydedilince Menü'de yeni ad; boş ve 51 karakterlik ad gönderilmez; cevap beklenirken çıkış → eski ad dönmez | Provider, widget |
+| FR-AUTH-14 | Tekrar farklı → istek yok; kısa eski şifre gönderilir; 422 alanın altında ve oturum açık; başarıda Profil'e dönülür | Widget |
+| FR-AUTH-15 | Çıkış Profil'den; vazgeçince istek yok | Widget |
+| FR-USR-01 | Liste, arama 400 ms sonra tek istek, rol koduyla süzme, boş durum, "Pasif" rozeti, ikinci sayfa | Widget |
+| FR-USR-02 | Detay alanları; 404'te mesaj ve liste yenilenir | Widget |
+| FR-USR-03 | Form kuralları, seçilen rol gövdede, 409 alanın altında, başarıda liste baştan | Birim, widget |
+| FR-USR-04 | Diyalogda bugünkü rol seçili, aynı rolde buton etkin değil; başarıda detay ve satır değişir; süzgece uymayan satır kalkar | Widget |
+| FR-USR-05 | Pasifleştirmede onay var, aktifleştirmede yok; rozet değişir | Widget |
+| FR-USR-06 | Kendi hesabında üç buton yok, geliştirici modunda da yok; 422 mesajı aynen | Widget |
+| FR-USR-07 | Onay; başarıda satır kalkar; 422 mesajı aynen, "Pasifleştir" önerisi yok | Widget |
+| FR-USR-08, FR-MOB-13 | Kodu olmayana menü öğesi, sayfa ve buton yok; geliştirici modunda 403 mesajı | Birim, widget |
+| NFR-MOB-01 | Beş yeni sayfa üç ölçüde ve 1,3 kat yazıda taşmaz | Widget |
+
+**Emülatörde, canlı backend'le [İNSAN]:** kayıt, giriş, uygulamayı kapatıp açma, uçak modunda açılış, çıkış, başka hesapla giriş. Adımları P04'tedir. Ad ve şifre değiştirme P10'da, kullanıcı ekleme, rol, pasifleştirme ve silme P11'dedir.
 
 ## 11. Kodlama standartları ve mimari kurallar
 
@@ -246,3 +423,6 @@ Genel kurallar [07](../07-coding-standards.md)'dedir. Bu modüle özel olanlar:
 - Yönlendirme kararı ekranlarda değil router'dadır. Login ekranı başarıda sayfa açmaz, durum değişince router açar.
 - Provider'lar SnackBar gösteremez. Mesajı `messageProvider`'a yazar, `App` gösterir.
 - Şifre sadece `TextEditingController`'da ve istek gövdesinde bulunur. `AuthState`'e, loga ve hata mesajına girmez (NFR-MOB-04).
+- Profil (P10): Ad değişikliği `AuthNotifier`'dan geçer, ekran oturumdaki kullanıcıyı kendisi değiştirmez. Şifre değişikliği oturumu etkilemez, yine de aynı repository'dedir (`IAuthRepository`).
+- Yönetim (P11): Katman ekran → provider → `IUserRepository` → `ApiClient`. Ekranın süzgeci `userFilterProvider`'dadır; detaydaki işlem, altında açık duran listeyi bu süzgeçle bulup sadece ilgili satırı değiştirir.
+- Dört rolün kodu, adı ve açıklaması sadece `lib/models/role_name.dart`'tadır. Buton kararı rolle değil yetki koduyla verilir.

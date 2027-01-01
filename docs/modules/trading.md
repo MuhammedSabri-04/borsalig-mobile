@@ -216,7 +216,6 @@ Emirlerim periyodik yenilenmez: açılınca, geri dönünce ve aşağı çekince
 | Portföy ([portfolio.md](portfolio.md)) | Portföy seçici ve seçili portföy ortaktır. Emir ve iptal portföyü yeniler. Pozisyondan da emir açılır |
 | Lig (P07) | Lig portföyüyle emir. Lig bitince veya kullanıcı ayrılınca o portföy seçicide yoktur |
 | Bildirim (P09) | Kuyruktaki emrin sonucu bildirimle gelir, bildirime dokununca Emirlerim açılır |
-| Dashboard (P10) | Bekleyen emir bilgisi |
 
 ## 10. Beklenen test senaryoları
 

@@ -316,7 +316,7 @@ Bildirimler her ekranın üst bandındaki zilden açılır. Menü öğeleri yetk
 | 14 Kullanıcılar | Kullanicilar | Arama, rol süzgeci, kullanıcı satırları | `PagedListView`, `StatusBadge`, `PermissionGate` | Kullanıcı ekle |
 | 14 Kullanıcı detayı | KullaniciDetayi | Bilgi satırları, rol ve pasifleştirme | `InfoRow`, `showConfirmDialog` | Kullanıcıyı sil (kırmızı çerçeveli) |
 | 14 Kullanıcı ekle | KullaniciEkle | Form, açıklamalı dört rol seçeneği | `AppTextField`, `SubmitButton` | Kullanıcıyı ekle |
-| 15 Roller ve yetkiler | Roller | Dört rol sekmesi (üstte yetki sayısı), gruplu anahtarlar | `AppTabs`, `SubmitButton` | Kaydet |
+| 15 Roller ve yetkiler | Roller | Dört rol sekmesi (üstte yetki sayısı), gruplu onay kutuları (FR-ROLE-02) | `AppTabs`, `SubmitButton` | Kaydet |
 | 16 Varlıklar | VarlikYonetimi | Sekme, piyasa ve sektör süzgeci, varlık satırları | `AppTabs`, `InstrumentRow`, `StatusBadge` | Varlık ekle |
 | 16 Varlık ekle / düzenle | VarlikEkle | Form | `AppTextField`, `SubmitButton` | Varlığı ekle / Kaydet |
 | 16 Piyasa olayı | PiyasaYonetimi | Simülatör durumu, olay formu | `AppTabs`, `InfoBox`, `showConfirmDialog` | Uygula |

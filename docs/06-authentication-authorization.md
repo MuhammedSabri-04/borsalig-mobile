@@ -467,7 +467,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | Admin kendini pasifleştirmeye veya rolünü değiştirmeye çalışır | 422 (FR-USR-06) | Kendi satırında buton yok; istek giderse 422 mesajı |
 | Sistemdeki son aktif Admin pasifleştirilmeye, silinmeye veya rolü değiştirilmeye çalışılır (ör. `USER_UPDATE` verilmiş başka bir rol tarafından) | 422 "Sistemde en az bir aktif Admin kalmalı" (FR-USR-06, S16) | Mesaj olduğu gibi gösterilir |
 
-- **`/users/me` yenileme anları:** açılış (otomatik giriş), uygulama öne gelince (`AppLifecycleState.resumed`), her 403'ten sonra, ekran 15'te kendi rolü kaydedilince, ekran 13'te ad değişince (M27).
+- **`/users/me` yenileme anları:** açılış (otomatik giriş), uygulama öne gelince (`AppLifecycleState.resumed`), her 403'ten sonra, ekran 15'te kendi rolü kaydedilince (M27). Ekran 13'te ad değişince aynı nesne `PUT /users/me` cevabında gelir.
 - Yenileme periyodik değildir (Timer yok). Yetki değişikliğini demoda göstermek için: Admin Yatırımcı rolünden `ORDER_CREATE`'i çıkarır → Yatırımcı "Al"a bastığında (buton henüz görünür) 403 alır → menü ve Al butonu kaybolur → kod geri eklenir → Yatırımcı uygulamayı arka plana alıp öne getirince butonlar geri gelir (FR-ROLE-04, INV-08).
 
 ## 10. Backend tarafı (web Faz 4 için)

@@ -196,6 +196,8 @@ WebSocket yoktur. Fiyatlar ekran açıkken periyodik istekle yenilenir.
 | 8 Portföy, 5'teki pozisyon, 6'daki nakit ve adet | Seçili portföy (güncel fiyatla, FR-PRT-04) | Ayar: 3 veya 5 sn |
 | 5, 6, 7, 8 | Portföy listesi (lig durumu için) | 60 sn |
 | 11 Lig detayı | Sadece `ACTIVE` ligde: sıralama (FR-LGE-13) ve onunla birlikte lig detayı (`status` için, öneri) | Ayar: 3 veya 5 sn (öneri) |
+| 3 Dashboard | Kişisel portföy | Ayar: 3 veya 5 sn |
+| 3 Dashboard | Lig sıraları, takip listesi, piyasaların durumu, rapor, son duyurular. Ekrana dönünce de okunur (öneri) | 60 sn |
 | Bildirim rozeti (AppBar) | `GET /notifications/unread-count` | 30 sn ve uygulama öne gelince (öneri) |
 
 - Timer provider'ın içindedir ve `ref.onDispose` ile iptal edilir. Ekran kapanınca (provider `autoDispose`) istek durur (AGENTS "Ekran kuralları").

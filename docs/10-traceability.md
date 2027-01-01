@@ -345,7 +345,8 @@ Temel dokümanların (M35) hangi prompt'la yazıldığı. Commit sütunu commit'
 | `modules/market.md`, `modules/trading.md`, `modules/portfolio.md`, `prompts/P05_market.md`, `prompts/P06_trading.md` | `prompts/02-documentation.md` (P-2.16) | ✅ 30 Ara | `9934477` |
 | `modules/league.md`, `modules/watchlist-alerts.md`, `modules/notification.md`, `prompts/P07_league.md`, `prompts/P08_watchlist-alerts.md`, `prompts/P09_notification.md` | `prompts/02-documentation.md` (P-2.17) | ✅ 31 Ara | `d10f81b` |
 | `modules/notification.md` (silme), `prompts/P09B_notification-delete.md`; 02, 04, 05, 06, 07 ve 09'da bildirim silme | `prompts/02-documentation.md` (P-2.18) | ✅ 31 Ara | `17e0590` |
-| Diğer `docs/modules/*.md` ve kod prompt'ları | İlgili fazın başında (Faz 6) | ⏳ | |
+| `modules/dashboard.md`, `modules/role-management.md`, `modules/reporting.md`, `modules/user-management.md` (profil, yönetim), `modules/market.md` (yönetim), `prompts/P10_dashboard.md`, `prompts/P11_user-management.md`, `prompts/P12_role-management.md`, `prompts/P13_market-management.md`, `prompts/P14_reporting.md` | `prompts/02-documentation.md` (P-2.19) | ✅ 1 Oca | ⏳ |
+| `prompts/P15_testing.md`, `prompts/P16_release.md` | Faz 7'nin başında | ⏳ | |
 
 ## 7. Doğrulama
 

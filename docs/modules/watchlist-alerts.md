@@ -217,7 +217,7 @@ Varlık özeti ve piyasanın durumu yeni istek değildir: `instrumentProvider(id
 |---|---|
 | Piyasa ([market.md](market.md)) | Varlık detayındaki iki bağlantı, `InstrumentRow`, `PriceText`, `instrumentProvider`, `marketsProvider` |
 | Bildirim (P09) | "Fiyat alarmı" bildirimi 18'i açar |
-| Dashboard (P10) | `watchlistsProvider` |
+| Dashboard (P10) | `watchlistsProvider`. P10'da 60 saniyelik yenilemeye geçer, ana sayfadaki fiyatlar bayatlamasın |
 | Bütün ekranlar | "Geri al" için mesaj altyapısına eylem eklenir (`AppMessage`) |
 
 ## 10. Beklenen test senaryoları

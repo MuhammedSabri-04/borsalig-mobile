@@ -748,6 +748,33 @@ COMMIT'LER (hepsi main'de)
 İSTENENDEN FARK: yok. Eski adresler, JSON alanları ve notifications tablosu değişmedi, migration yok.
 ```
 
+### P-2.19 – Faz 6 dokümanları: dashboard, role-management, reporting, user-management ve market'in yönetim kısmı, P10–P14 (1 Oca 2027)
+
+Görev metni (aynen). Arka planı ve görevi Faz 5'i bitiren oturum yazdı, son cümleyi kullanıcı ekledi. Ayrı bir plan sunulmadı, kapsamı bu metin belirledi.
+
+```text
+Background (from the session that started this one):
+BorsaLig Mobil (`C:\borsalig-mobil`), Mobil dersi için Flutter uygulamasıdır; değerlendirmenin merkezi PDD'dir (gereksinim → modül dokümanı → prompt → kod → test → rapor → izlenebilirlik). Faz 5 bitti: ligler (P07), izleme listesi ve alarmlar (P08), bildirimler (P09) ve bildirim silme (P09B) canlı sunucuda denendi, 847 test geçiyor. Kurala göre her faz yeni oturumda açılır ve önce dokümanları yazılır. Teslim planında Faz 6'nın hedefi 4 Oca, Faz 7'nin 5 Oca 2027'dir. P09B'nin kodu ve kapanış dokümanları bu kart açıldığında henüz commit'lenmemiş olabilir: başlamadan `git status`'a bak, o değişikliklere dokunma, onları commit'leme, geri alma.
+
+Task:
+BorsaLig Mobil'in (`C:\borsalig-mobil`) Faz 6 dokümanlarını yaz. Bu oturumda kod yazılmaz.
+
+Yazılacaklar:
+- Modül dokümanları (AGENTS.md'deki 11 başlık): `docs/modules/dashboard.md`, `docs/modules/role-management.md`, `docs/modules/reporting.md` (yeni); `docs/modules/user-management.md` (profil ve yönetim kısmı) ve `docs/modules/market.md` (ekran 16 yönetim kısmı) genişletilir.
+- Kod prompt'ları (`docs/prompts/README.md` şablonu: altı bölüm, [AJAN]/[İNSAN] adımları, komutlu K kriterleri, ortak denetim): `docs/prompts/P10_dashboard.md` (3 Dashboard, duyurular, 13 Profil, 19 Ayarlar), `P11_user-management.md` (14), `P12_role-management.md` (15), `P13_market-management.md` (16), `P14_reporting.md` (20).
+
+Önce oku: `CLAUDE.md`, `AGENTS.md`, `docs/PLAN.md` ("Şu an", "Faz 6", kararlar M5–M11, M25, M26, M31, M40), `docs/prompts/README.md` (bölüm 5'teki "Birden çok prompt'a bölünen işler" tablosu dahil), `docs/02-functional-requirements.md` (AUTH, USR, ROLE, MKT, SIM, ANN, RPT, FR-MOB), `docs/05`, `docs/06`, `docs/07` bölüm 5.8–5.9, `docs/09`. Biçim örneği: `docs/modules/notification.md`, `docs/prompts/P09_notification.md`, `docs/prompts/P09B_notification-delete.md` ve raporları.
+
+Kurallar:
+- Sınıf, dosya ve provider adlarını tahmin etme, `lib/` ve `test/` altındaki gerçek koddan al. Hazır olanları kullandır, kopyasını yazdırma: `PagedNotifier` (silmede `removeItem`), `PagedListView`, `PeriodicRefresh`, `RowMenu`, `AppTabs`, `PermissionGate`, `showConfirmDialog`, `StatusBadge`; testte `pumpSession`, `FakeBackend` ve sahte repository'ler.
+- Endpoint, alan ve hata mesajlarını `docs/09` ile `c:\borsalig-web` kaynağından doğrula. O depo sadece okunur. Eksik bulursan `docs/PLAN.md` "Backend istekleri"ne yaz ve kullanıcıya söyle; backend'de olan her yazma işleminin ekranda karşılığı olduğunu veya neden olmadığını yaz.
+- Sadece telefon (M40), kod üretimi yok (M2), yeni paket için önce sorulur (fl_chart zaten var), mobil hesap yapmaz (B11), zamanlar dönüştürülmez (M27), arayüz "sen" dili (M34). Şifre, token, e-posta veya davet kodu hiçbir dosyaya yazılmaz.
+- `docs/10-traceability.md`'de P10–P14 için "⏳" yazan hücreler bu prompt'lara kalan işlerdir, kapsama al.
+- Doküman prompt'unun kaydını (P-2.19) `docs/prompts/02-documentation.md`'ye ekle; README indeksini, 10 bölüm 6'yı ve `docs/PLAN.md`'yi güncelle.
+
+Bitti sayılır: modül dokümanları ve beş prompt yazıldı, README 3.1'deki hızlı denetim her prompt için 7 veriyor, dokümanlar kullanıcıya kısaca gösterildi ve onayı bekleniyor. Commit ve push yalnız kullanıcı isteyince; doküman commit'i koddan önce ve ayrı, mesajlar kısa ve Türkçe, Co-Authored-By satırı yok. bunun için detaylı promptlar oluşturalım ve sonra başlayalım
+```
+
 ## Kabul kriterleri
 
 - **AC-2.1** (P-2.1) Plan, çelişkiler ve sorular dosya yazılmadan sunuldu; her soruda gerekçe ve öneri var.
@@ -775,6 +802,7 @@ COMMIT'LER (hepsi main'de)
 - Modül dokümanları (`docs/modules/`): Faz 3–6'da, ilgili kodun önünde.
 - Web reposundaki değişiklikler (B17, 04'teki öneriler): web oturumunda yapılır.
 - **AC-2.18** (P-2.18) FR-NTF-07 ve 08 mobil 02'de web numarasıyla var; 06 ve 09'da iki adres, yetkisi ve hatası yazılı, 09'un şema denetimi 68 endpoint'te fark bulmuyor; `modules/notification.md` 11 başlık, P09B altı bölüm ve sürüm notları; her `K` satırının komutu veya [İNSAN] adımı var; P09'un kodu değişmedi.
+- **AC-2.19** (P-2.19) Beş modül dokümanında 11 başlık (`user-management.md` ve `market.md` bütün parçalarıyla), P10–P14'te altı bölüm ve sürüm notları var; her `K` satırının komutu veya [İNSAN] adımı ve beklenen sonucu var; on dosyadaki her FR, NFR ve INV numarası 02'de geçiyor; endpoint, alan ve mesajlar 09 bölüm 5.1–5.5, 5.12 ve 5.13 ile web kaynağına uyuyor; backend'deki her yazma işleminin ekranı veya olmama sebebi yazılı; "Öncekinden gelir" listelerindeki P03–P09B adları kodda var; 10'da P10–P14 için "⏳" yazan her iş ilgili prompt'un kapsamında; `lib/`, `test/`, `android/`, `pubspec.yaml` ve `c:\borsalig-web` bu oturumda değişmedi.
 
 ## Çıktılar
 
@@ -787,6 +815,7 @@ COMMIT'LER (hepsi main'de)
 - P-2.16: `docs/modules/market.md`, `docs/modules/trading.md`, `docs/modules/portfolio.md`, `docs/prompts/P05_market.md`, `docs/prompts/P06_trading.md`
 - P-2.17: `docs/modules/league.md`, `docs/modules/watchlist-alerts.md`, `docs/modules/notification.md`, `docs/prompts/P07_league.md`, `docs/prompts/P08_watchlist-alerts.md`, `docs/prompts/P09_notification.md`
 - P-2.18: `docs/prompts/P09B_notification-delete.md` (yeni), `docs/modules/notification.md`, `docs/02-functional-requirements.md`, `docs/04-database-design.md`, `docs/05-ui-ux-guidelines.md`, `docs/06-authentication-authorization.md`, `docs/07-coding-standards.md` (bölüm 5.9), `docs/09-api-specification.md`
+- P-2.19: `docs/modules/dashboard.md`, `docs/modules/role-management.md`, `docs/modules/reporting.md` (yeni), `docs/modules/user-management.md`, `docs/modules/market.md`, `docs/prompts/P10_dashboard.md`, `P11_user-management.md`, `P12_role-management.md`, `P13_market-management.md`, `P14_reporting.md` (yeni)
 
 ## Doğrulama
 
@@ -926,4 +955,8 @@ grep -cE "^### [0-9]+\. " docs/04-database-design.md                            
 | 31 Ara | P-2.17 | Claude Code (masaüstü), Claude Opus 5.6 | `docs/modules/league.md`, `watchlist-alerts.md`, `notification.md` (11'er başlık), `docs/prompts/P07_league.md` (10 adım, 11 kriter), `P08_watchlist-alerts.md` (9 adım, 10 kriter), `P09_notification.md` (7 adım, 10 kriter) | Alanlar ve mesajlar web kaynağından okundu, 09 ile fark ve yeni backend isteği yok. Geri tuşu sırası, SnackBar ve tarih seçici `build/` altında dört testle denendi. Deneme, eylemi olan SnackBar'ın kendiliğinden kapanmadığını gösterdi. Kullanıcı dosyaları commit'ten önce görecek | `d10f81b` |
 | 31 Ara | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: "Şu an" ve Faz 5 doküman satırı; README indeksinde P07, P08 ve P09 taslak, bölünen işler tablosu; 10 §6; P05 ve P06 raporlarına commit numaraları | — | `d10f81b` |
 | 31 Ara | P-2.18 | Claude Code (masaüstü), Claude Opus 5.6 | `docs/prompts/P09B_notification-delete.md` (7 adım, 10 kriter); `modules/notification.md`, 02, 04, 05, 06, 07 §5.9 ve 09'da bildirim silme; README indeksi, `PLAN.md` B21 ve Faz 5, 10 §6 | Yapıştırılan özet web kaynağıyla ve canlı şemayla karşılaştırıldı, fark yok. Satır silme kalıbı `build/` altında geçici bir kopyada denendi: ilk hâli yenileme sürerken yapılan silmede bir bildirim atlıyordu, düzeltildi. Kullanıcı dosyaları commit'ten önce görecek | `17e0590` |
-| 31 Ara | P-2.12 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 07 §5.9: `reload`, beklenen veya hata almış sonraki sayfayı yeniden ister; `_append` sadeleşti. `modules/notification.md` bölüm 4: "Hepsini okudun" koşulu | P09B'nin testi, listenin sonunda "Yükleniyor" satırının takılı kaldığını gösterdi (P05'ten beri) | ⏳ |
+| 31 Ara | P-2.12 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 07 §5.9: `reload`, beklenen veya hata almış sonraki sayfayı yeniden ister; `_append` sadeleşti. `modules/notification.md` bölüm 4: "Hepsini okudun" koşulu | P09B'nin testi, listenin sonunda "Yükleniyor" satırının takılı kaldığını gösterdi (P05'ten beri) | `b1d4365` |
+| 1 Oca | P-2.19 | Claude Code (masaüstü), Claude Opus 5.6 | `docs/modules/dashboard.md`, `role-management.md`, `reporting.md` (11'er başlık), `user-management.md` (profil, yönetim) ve `market.md` (yönetim) genişletildi; `docs/prompts/P10_dashboard.md` (10 adım, 11 kriter), `P11_user-management.md` (8 adım, 10 kriter), `P12_role-management.md` (6 adım, 10 kriter), `P13_market-management.md` (9 adım, 10 kriter), `P14_reporting.md` (5 adım, 10 kriter) | Alanlar ve mesajlar web kaynağından okundu, 09 ile fark ve yeni backend isteği yok. Backend'deki piyasa ve sektör yazma uçlarının mobilde neden olmadığı yazıldı (M26). Kod denemesi yapılmadı; `fl_chart`'ın yatay çubuğu paket kaynağından doğrulandı. Kullanıcı dosyaları commit'ten önce görecek | ⏳ |
+| 1 Oca | P-2.2 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `PLAN.md`: "Şu an" ve Faz 6; README indeksinde P10–P14 taslak, bölünen işler tablosu; 10 §6 | — | ⏳ |
+| 1 Oca | P-2.4, P-2.6, P-2.7, P-2.11, P-2.14 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 03 §7: ana sayfanın yenileme aralıkları; 02 FR-AUTH-13, FR-MOB-06, 06 §9 ve 09 §4: ad değişince ikinci istek yok; 05 §8: ekran 15 onay kutusu | 05 "anahtar", 02 "onay kutusu" diyordu. `PUT /users/me` zaten güncel kullanıcıyı dönüyor | ⏳ |
+| 1 Oca | P-2.16, P-2.17 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `trading.md`, `portfolio.md`, `league.md`, `watchlist-alerts.md` bölüm 9: ana sayfa satırları | `trading.md` ana sayfada bekleyen emir bölümü varsayıyordu, 02'de yok | ⏳ |

@@ -222,7 +222,7 @@ Tarih: … · Prompt sürümü: v1 · Model / araç: … · Commit: (commit'ten 
 | Dosya | İçerik | Durum |
 |---|---|---|
 | [01-project-setup.md](01-project-setup.md) | `PLAN.md`, `AGENTS.md`, `CLAUDE.md` (P-1.1, P-1.2) | ✅ 17 Ara |
-| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01–09 ve 10 iskeleti ✅ (05, 07, 08, 09: P-2.11–P-2.14, 30 Ara). Faz 3 dokümanları ✅ (P-2.15, 30 Ara). Faz 4 dokümanları ✅ (P-2.16, 30 Ara). Faz 5 dokümanları ✅ (P-2.17, bildirim silme P-2.18, 31 Ara) |
+| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01–09 ve 10 iskeleti ✅ (05, 07, 08, 09: P-2.11–P-2.14, 30 Ara). Faz 3 dokümanları ✅ (P-2.15, 30 Ara). Faz 4 dokümanları ✅ (P-2.16, 30 Ara). Faz 5 dokümanları ✅ (P-2.17, bildirim silme P-2.18, 31 Ara). Faz 6 dokümanları ✅ (P-2.19, 1 Oca) |
 
 ### Kod prompt'ları
 
@@ -238,11 +238,11 @@ Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşi
 | [P08](P08_watchlist-alerts.md) | İzleme listesi ve alarm (`watchlist-alerts`) | 5 | 17 İzleme listesi, 18 Fiyat alarmları, Takip listesine ekle, Alarm kur | P05, P07 | FR-WCH-01…06, 08 · FR-ALR-01, 03…07, 09 · FR-MKT-04 · FR-MOB-08, 09, 13, 14 · INV-07 · NFR-MOB-01, 02, 06 | Çalıştırıldı (31 Ara, [rapor](raporlar/P08_rapor.md)) |
 | [P09](P09_notification.md) | Bildirim (`notification`) | 5 | 12 Bildirimler, zil ve rozet | P06, P07, P08 | FR-NTF-01…06 · FR-ALR-03 · FR-MOB-07, 11, 14 · INV-07 · NFR-API-08 · NFR-MOB-01, 02, 06 | Çalıştırıldı (31 Ara, [rapor](raporlar/P09_rapor.md)) |
 | [P09B](P09B_notification-delete.md) | Bildirim silme (`notification-delete`) | 5 | 12 Bildirimler | P09, web B21 | FR-NTF-04, 07, 08 · FR-MOB-14 · INV-07 · NFR-MOB-01, 02, 06 | Çalıştırıldı (31 Ara, [rapor](raporlar/P09B_rapor.md)) |
-| P10 | Dashboard, profil ve ayarlar (`dashboard`) | 6 | 3 Dashboard, 13 Profil, 19 Ayarlar | P07, P08 | ANN, AUTH, FR-MOB | Planlandı |
-| P11 | Kullanıcı yönetimi (`user-management`) | 6 | 14 Kullanıcı yönetimi | P04 | USR | Planlandı |
-| P12 | Rol yönetimi (`role-management`) | 6 | 15 Rol ve yetki yönetimi | P04 | ROLE | Planlandı |
-| P13 | Piyasa ve varlık yönetimi (`market-management`) | 6 | 16 Piyasa ve varlık yönetimi | P05 | MKT, SIM, ANN | Planlandı |
-| P14 | Raporlar (`reporting`) | 6 | 20 İstatistikler ve raporlar | P04 | RPT | Planlandı |
+| [P10](P10_dashboard.md) | Ana sayfa, duyurular, profil ve ayarlar (`dashboard`) | 6 | 3 Dashboard, Duyurular, 13 Profil, Şifre değiştir, 19 Ayarlar | P07, P08, P09 | FR-ANN-01 · FR-AUTH-12…15 · FR-MOB-06, 07, 09, 10, 12, 13, 14, 16 · özetleriyle FR-LGE-10, 12, FR-PRT-02, 03, 08, FR-WCH-02, FR-MKT-01, FR-RPT-01 · INV-01, 03, 05 · NFR-MOB-01, 02, 06, 11 | Taslak (1 Oca) |
+| [P11](P11_user-management.md) | Kullanıcı yönetimi (`user-management`) | 6 | 14 Kullanıcılar, Kullanıcı detayı, Kullanıcı ekle | P04, P09B, P10 | FR-USR-01…08 · FR-MOB-06, 08, 09, 13, 14 · INV-08 · NFR-MOB-01, 02, 06 | Taslak (1 Oca) |
+| [P12](P12_role-management.md) | Rol yönetimi (`role-management`) | 6 | 15 Roller ve yetkiler | P04, P10 | FR-ROLE-01…06 · FR-MOB-05, 06, 08, 09, 13 · INV-08 · NFR-MOB-01, 02, 06 | Taslak (1 Oca) |
+| [P13](P13_market-management.md) | Piyasa ve varlık yönetimi (`market-management`) | 6 | 16 Piyasa yönetimi, Varlık ekle/düzenle, Duyuru yaz/düzenle | P05, P09B, P10 | FR-MKT-10…13 · FR-SIM-08…11 · FR-ANN-02…05 · FR-MOB-08, 09, 13, 14 · NFR-MOB-01, 02, 06 | Taslak (1 Oca) |
+| [P14](P14_reporting.md) | Raporlar (`reporting`) | 6 | 20 Raporlar | P05, P10 | FR-RPT-01, 04 · FR-MOB-08, 09, 13 · NFR-MOB-01, 02, 06, 11 | Taslak (1 Oca) |
 | P15 | Test (`testing`) | 7 | `test/`, `docs/test-plan.md` | P03–P14 | INV, NFR-MOB | Planlandı |
 | P16 | Yayın (`release`) | 7 | Release APK, kök `README.md` | P15 | NFR-MOB | Planlandı |
 
@@ -253,18 +253,20 @@ Bir işin hangi parçasının hangi prompt'ta yapılacağı burada durur; prompt
 | İş | İlk prompt | Sonraki prompt'lar |
 |---|---|---|
 | Route'lar ve menü | P03 router iskeleti · P04 `redirect`, yetki koruması, alt menü, Menü sayfası | Her ekran prompt'u kendi route'unu ve menü öğesini ekler. Ekranı henüz olmayan öğe menüde görünmez |
-| Ana sayfa (3) | P04 basit hâli (ad ve çıkış) | P10 tam hâli (M31) |
+| Ana sayfa (3) | P04 basit hâli (ad ve çıkış) | P10 tam hâli (M31) · yönetim kısayolları P11–P14'ün menü öğesiyle kendiliğinden gelir · P13 "Yeni duyuru" · P14 "Raporlara git" |
 | Girişten ana sayfaya geçiş (FR-MOB-16) | P04 geçişsiz açılış | P10, çubuğun oturacağı satır orada oluşur |
 | `/users/me` yenileme (FR-MOB-06) | P04 403 sonrası ve öne gelince | P10 ad değişince · P12 kendi rolü kaydedilince |
 | Ayarlar (19) | P03 `SettingsStorage` ve varsayılanlar | P05 yenileme aralığını okur · P10 ekranı |
 | Geliştirici modu (FR-MOB-13) | P03 `PermissionGate` desteği · P04 route korumasında | P06 İzleyici'nin 403 denemesi, testle · P10 anahtarı (sadece debug) ve aynı denemenin emülatörde yapılması |
-| Periyodik yenileme (FR-MOB-10) | P05 ortak kalıp, ekran 4 ve 5 | P06 emir formu ve portföy · P07 lig detayı (sadece süren ligde) · P09 okunmamış sayısı |
-| Sayfalı liste (FR-MOB-14) | P05 ortak kalıp, ekran 4 | P06 emirler ve işlemler · P07 ligler · P08 alarmlar · P09 bildirimler · P09B satır silme (`removeItem`) · P10 duyurular · P11 kullanıcılar |
+| Periyodik yenileme (FR-MOB-10) | P05 ortak kalıp, ekran 4 ve 5 | P06 emir formu ve portföy · P07 lig detayı (sadece süren ligde) · P09 okunmamış sayısı · P10 ana sayfa bölümleri (60 sn) · P13 yönetim listesi |
+| Sayfalı liste (FR-MOB-14) | P05 ortak kalıp, ekran 4 | P06 emirler ve işlemler · P07 ligler · P08 alarmlar · P09 bildirimler · P09B satır silme (`removeItem`) · P10 duyurular · P11 kullanıcılar · P13 varlık ve duyuru yönetimi |
 | Tablet düzeni (NFR-MOB-01), ertelendi (M40) | P04 yan menü | P05 4 → 5 · P07 9 → 11 · P11 kullanıcı listesi ve detayı |
 | Varlık detayı (5) butonları | P05 ekranın kendisi | P06 "Al" ve "Sat" · P08 "Takip listesine ekle" ve "Alarm kur" |
 | Üst çubuk simgeleri | P04 üst çubuk | P08 alarm ve takip kısayolları · P09 zil ve rozet (FR-MOB-11) |
 | Ondalık sayı alanı | P07 başlangıç bakiyesi | P08 hedef fiyat · P13 varlık fiyatı |
 | Duyurular | P10 gösterim | P13 yönetim (ekran 16) |
+| Rapor | P10 model, provider ve ana sayfadaki iki sayı | P14 ekran 20 ve grafikler |
+| Arama kutusu | P05 Piyasalar'ın içinde | P11 ortak widget (`SearchField`) |
 | `modules/user-management.md` | P04 kayıt ve giriş | P10 profil · P11 yönetim |
 | `modules/market.md` | P05 piyasa ve varlık | P13 yönetim |
 
