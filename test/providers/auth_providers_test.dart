@@ -1,4 +1,4 @@
-// P04 – Oturum testleri
+// P04 – Oturum testleri, P10 – ad ve şifre değiştirme
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
@@ -300,6 +300,113 @@ void main() {
       await settle();
       await auth().refreshUser();
       expect(repository.meRequests, isEmpty);
+    });
+  });
+
+  group('Profil', () {
+    test('FR-AUTH-13 yeni ad oturumdaki kullanıcıya geçer', () async {
+      start(savedToken: 'token-1');
+      await settle();
+      await auth().updateDisplayName('Elif D.');
+      expect(name(), 'Elif D.');
+      expect(repository.names, ['Elif D.']);
+    });
+
+    test('FR-MOB-06 ad değişince `/users/me` ayrıca okunmaz', () async {
+      start(savedToken: 'token-1');
+      await settle();
+      await auth().updateDisplayName('Elif D.');
+      expect(repository.meRequests, [true], reason: 'sadece açılıştaki');
+      expect(container.read(permissionsProvider), investor.permissions);
+    });
+
+    test(
+      'FR-MOB-06 ad değişirken süren okuma eski adı geri getirmez',
+      () async {
+        start(savedToken: 'token-1');
+        await settle();
+        final late = repository.gate = Completer();
+        final refresh = auth().refreshUser();
+        repository.gate = null;
+        await auth().updateDisplayName('Elif D.');
+
+        late.complete();
+        await refresh;
+        expect(name(), 'Elif D.');
+        await auth().refreshUser();
+        expect(name(), 'Elif D.', reason: 'sonraki okuma yine çalışır');
+        expect(repository.meRequests, [true, false, false]);
+      },
+    );
+
+    test('FR-AUTH-13 hata ekrana fırlatılır, ad değişmez', () async {
+      start(savedToken: 'token-1');
+      await settle();
+      repository.profileError = _network;
+      await expectLater(
+        auth().updateDisplayName('Elif D.'),
+        throwsA(same(_network)),
+      );
+      expect(name(), 'Elif Demir');
+      expect(messages, isEmpty);
+    });
+
+    test('FR-MOB-07 ad kaydı sürerken çıkılırsa kullanıcı geri '
+        'gelmez', () async {
+      start(savedToken: 'token-1');
+      await settle();
+      final late = repository.gate = Completer();
+      final update = auth().updateDisplayName('Elif D.');
+      repository.gate = null;
+      await auth().logout();
+      late.complete();
+      await update;
+      expect(state(), isA<SignedOut>());
+
+      // Yeni kullanıcının adı da değişmez.
+      repository
+        ..token = 'token-2'
+        ..user = viewer;
+      await auth().login(_login);
+      expect(name(), 'Can Kaya');
+    });
+
+    test('FR-AUTH-14 şifre değişince oturum olduğu gibi kalır', () async {
+      start(savedToken: 'token-1');
+      await settle();
+      final before = state();
+      await auth().changePassword(
+        oldPassword: 'eski-ornek',
+        newPassword: 'yeni-ornek',
+      );
+      expect(repository.passwords.single, (
+        oldPassword: 'eski-ornek',
+        newPassword: 'yeni-ornek',
+      ));
+      expect(state(), same(before));
+      expect(await stored(), {'auth_token': 'token-1'});
+    });
+
+    test('FR-AUTH-14 yanlış eski şifre oturumu kapatmaz', () async {
+      final http = FakeHttpAdapter(
+        (request) => request.method == 'PUT'
+            ? errorAnswer(422, '1004', 'Eski şifre yanlış')
+            : okAnswer(userJson(investor)),
+      );
+      start(savedToken: 'token-1', http: http);
+      await settle();
+      await expectLater(
+        auth().changePassword(oldPassword: 'x', newPassword: 'yeni-ornek'),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.message,
+            'message',
+            'Eski şifre yanlış',
+          ),
+        ),
+      );
+      expect(state(), isA<SignedIn>());
+      expect(messages, isEmpty);
     });
   });
 

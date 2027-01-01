@@ -180,12 +180,14 @@ void main() {
       expect(repository.listRequests, 3);
     });
 
-    testWidgets('FR-WCH-02 ekran açıkken kendiliğinden istek atılmaz', (
+    testWidgets('FR-WCH-02 ekran açıkken listeler 60 saniyede bir okunur', (
       tester,
     ) async {
       await open(tester);
-      await tester.pump(const Duration(minutes: 5));
+      await tester.pump(const Duration(seconds: 58));
       expect(repository.listRequests, 1);
+      await tester.pump(const Duration(seconds: 2));
+      expect(repository.listRequests, 2);
     });
 
     testWidgets('NFR-MOB-02 yükleniyor, hata ve "Tekrar dene"', (tester) async {
@@ -354,9 +356,9 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Kripto');
       await tap(tester, find.text('Listeyi oluştur'));
       expect(nameError(tester), _noAnswer);
+      expect(repository.listRequests, 2);
       await tester.pump(const Duration(minutes: 1));
       expect(repository.created, ['Kripto']);
-      expect(repository.listRequests, 2);
     });
 
     testWidgets('FR-WCH-03 ad değişir, liste seçili kalır', (tester) async {

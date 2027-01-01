@@ -1,4 +1,4 @@
-// P05 – Piyasa modeli
+// P05 – Piyasa modeli, P10 – kısa saat yazısı
 
 /// Piyasa ve şu anki durumu (API'de `DtoMarket`).
 class Market {
@@ -54,13 +54,19 @@ class Market {
       ? 'Açık'
       : 'Kapalı';
 
-  /// "10:00–18:00, hafta sonu kapalı". İki saat eşitse piyasa bütün gün açıktır.
+  /// İki saat eşitse piyasa bütün gün açıktır.
+  bool get _isAllDay => openTime == closeTime;
+
+  String get _hours => '${_minutes(openTime)}–${_minutes(closeTime)}';
+
+  /// "10:00–18:00, hafta sonu kapalı"
   String get hoursLabel {
-    final hours = openTime == closeTime
-        ? 'Gün boyu açık'
-        : '${_minutes(openTime)}–${_minutes(closeTime)}';
+    final hours = _isAllDay ? 'Gün boyu açık' : _hours;
     return weekendOpen ? hours : '$hours, hafta sonu kapalı';
   }
+
+  /// Yanında durumu da yazan satırda: "10:00–18:00" veya "Gün boyu".
+  String get shortHoursLabel => _isAllDay ? 'Gün boyu' : _hours;
 
   static String _minutes(String time) =>
       time.length > 5 ? time.substring(0, 5) : time;

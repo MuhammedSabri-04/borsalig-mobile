@@ -1,6 +1,7 @@
-// P08 – İzleme listesi provider'ları
+// P08 – İzleme listesi provider'ları, P10 – periyodik yenileme
 import 'package:borsalig_mobile/models/watchlist.dart';
 import 'package:borsalig_mobile/providers/core_providers.dart';
+import 'package:borsalig_mobile/providers/periodic_refresh.dart';
 import 'package:borsalig_mobile/repositories/impl/watchlist_repository_impl.dart';
 import 'package:borsalig_mobile/repositories/watchlist_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,10 +10,27 @@ final watchlistRepositoryProvider = Provider<IWatchlistRepository>(
   (ref) => WatchlistRepositoryImpl(ref.watch(apiClientProvider)),
 );
 
-/// Kullanıcının listeleri ve içindekiler. Periyodik yenilenmez.
-final watchlistsProvider = FutureProvider.autoDispose<List<Watchlist>>(
-  (ref) => ref.watch(watchlistRepositoryProvider).getWatchlists(),
-);
+/// Kullanıcının listeleri ve içindekiler.
+final watchlistsProvider =
+    AsyncNotifierProvider.autoDispose<WatchlistsNotifier, List<Watchlist>>(
+      WatchlistsNotifier.new,
+    );
+
+class WatchlistsNotifier extends AsyncNotifier<List<Watchlist>>
+    with PeriodicRefresh<List<Watchlist>> {
+  /// Ana sayfa bellekte kaldığı için liste orada bayatlardı.
+  static const interval = Duration(seconds: 60);
+
+  @override
+  Future<List<Watchlist>> build() {
+    refreshEvery(interval);
+    return fetch();
+  }
+
+  @override
+  Future<List<Watchlist>> fetch() =>
+      ref.read(watchlistRepositoryProvider).getWatchlists();
+}
 
 /// Listeleri değiştiren istekler. Ekran kapansa da istek ve sonrasındaki
 /// yenileme tamamlansın diye uygulamanın ömründedir.

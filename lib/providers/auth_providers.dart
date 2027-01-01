@@ -1,4 +1,4 @@
-// P04 – Oturum provider'ları
+// P04 – Oturum provider'ları, P10 – ad ve şifre değiştirme, giriş geçişi
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -8,6 +8,7 @@ import 'package:borsalig_mobile/models/register_request.dart';
 import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/providers/app_providers.dart';
 import 'package:borsalig_mobile/providers/core_providers.dart';
+import 'package:borsalig_mobile/providers/welcome_provider.dart';
 import 'package:borsalig_mobile/repositories/auth_repository.dart';
 import 'package:borsalig_mobile/repositories/impl/auth_repository_impl.dart';
 import 'package:borsalig_mobile/services/token_storage.dart';
@@ -58,6 +59,10 @@ class AuthNotifier extends Notifier<AuthState> {
   bool _signingOut = false;
   String? _refreshingToken;
 
+  /// Kullanıcı adını değiştirdikçe artar. Öncesinde istenmiş `/users/me`
+  /// cevabı böyle elenir.
+  int _profileChanges = 0;
+
   TokenStorage get _tokens => ref.read(tokenStorageProvider);
   IAuthRepository get _repository => ref.read(authRepositoryProvider);
 
@@ -107,7 +112,10 @@ class AuthNotifier extends Notifier<AuthState> {
 
   Future<void> _open(AuthResult result) async {
     await _tokens.write(result.token);
-    if (ref.mounted) state = SignedIn(result.user);
+    if (!ref.mounted) return;
+    // Durumdan önce: geçiş, başlayacağı yeri Login ekrandayken okur.
+    ref.read(welcomeProvider.notifier).start(result.user.displayName);
+    state = SignedIn(result.user);
   }
 
   Future<void> logout() async {
@@ -138,15 +146,38 @@ class AuthNotifier extends Notifier<AuthState> {
       return;
     }
     _refreshingToken = token;
+    final changes = _profileChanges;
     try {
       final user = await _repository.getMe();
-      if (_isCurrent(token) && !_signingOut) state = SignedIn(user);
+      if (_isCurrent(token) && !_signingOut && changes == _profileChanges) {
+        state = SignedIn(user);
+      }
     } on ApiException {
       // Yenilenemezse eldeki yetkiler kalır. 401'i [_onUnauthorized] işler.
     } finally {
       if (_refreshingToken == token) _refreshingToken = null;
     }
   }
+
+  /// Görünen adı değiştirir (FR-AUTH-13). Cevap `/users/me` ile aynı nesnedir
+  /// ve oturumdaki kullanıcının yerine geçer, ayrıca okunmaz (FR-MOB-06). Hata
+  /// ekrana fırlatılır.
+  Future<void> updateDisplayName(String displayName) async {
+    final token = _tokens.current;
+    final user = await _repository.updateProfile(displayName);
+    if (token == null || !_isCurrent(token) || _signingOut) return;
+    _profileChanges++;
+    state = SignedIn(user);
+  }
+
+  /// Oturum açık kalır, token değişmez (FR-AUTH-14). Hata ekrana fırlatılır.
+  Future<void> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) => _repository.changePassword(
+    oldPassword: oldPassword,
+    newPassword: newPassword,
+  );
 
   /// Cevap geldiğinde oturum hâlâ isteğin gittiği oturum mu? Çıkıştan veya
   /// yeni girişten sonra gelen eski cevap böyle elenir (FR-MOB-07).

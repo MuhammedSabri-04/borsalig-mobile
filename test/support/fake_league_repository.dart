@@ -1,4 +1,4 @@
-// P07 – Testler için sahte lig repository'si
+// P07 – Testler için sahte lig repository'si, P10 – lig başına sıralama
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -27,6 +27,10 @@ class FakeLeagueRepository implements ILeagueRepository {
   /// Sadece yazma işlemlerinin ve sadece sıralamanın hatası.
   ApiException? writeError;
   ApiException? rankingError;
+
+  /// Verilmeyen ligde [ranking] ve [rankingError] geçerlidir.
+  final rankings = <int, List<LeagueRank>>{};
+  final rankingErrors = <int, ApiException>{};
   Completer<void>? gate;
 
   /// Yazma işlemi başarılı olunca çalışır, ör. sahte portföyleri değiştirir.
@@ -94,7 +98,10 @@ class FakeLeagueRepository implements ILeagueRepository {
   @override
   Future<List<LeagueRank>> getRanking(int id) {
     rankingRequests.add(id);
-    return _answer(() => ranking, _exists(id) ? rankingError : leagueNotFound);
+    return _answer(
+      () => rankings[id] ?? ranking,
+      _exists(id) ? rankingErrors[id] ?? rankingError : leagueNotFound,
+    );
   }
 
   @override

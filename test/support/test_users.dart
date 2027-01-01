@@ -1,4 +1,4 @@
-// P04 – Testlerde kullanılan örnek kullanıcılar, P07 – dört rol
+// P04 – Testlerde kullanılan örnek kullanıcılar, P07 – dört rol, P10 – ad
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/models/user.dart';
 
@@ -61,6 +61,14 @@ const admin = User(
     Permissions.roleManage,
     ..._marketPermissions,
   },
+);
+
+User renamed(User user, String displayName) => User(
+  id: user.id,
+  email: user.email,
+  displayName: displayName,
+  roleCode: user.roleCode,
+  permissions: user.permissions,
 );
 
 Map<String, dynamic> userJson(User user) => {

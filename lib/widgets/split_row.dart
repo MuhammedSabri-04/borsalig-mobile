@@ -1,23 +1,30 @@
-// P06 – İki uçlu liste satırı
+// P06 – İki uçlu liste satırı, P10 – en az genişlik verilebilir
 import 'package:flutter/material.dart';
 
 /// Solda açıklama, sağda tutar. Dar ekranda veya büyük yazıda tutar alt satıra
 /// iner, kısaltılmaz.
 class SplitRow extends StatelessWidget {
-  const SplitRow({super.key, required this.left, required this.right});
+  const SplitRow({
+    super.key,
+    required this.left,
+    required this.right,
+    this.minWidth = 240,
+  });
 
-  /// Yazı bir kat büyüyünce gereken en az genişlik de bir kat büyür.
-  static const _minWidth = 240.0;
   static const _rightShare = 0.55;
 
   final Widget left;
   final Widget right;
 
+  /// İki ucun yan yana durması için gereken en az genişlik. Yazı bir kat
+  /// büyüyünce bu da bir kat büyür.
+  final double minWidth;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth;
-      if (width < MediaQuery.textScalerOf(context).scale(_minWidth)) {
+      if (width < MediaQuery.textScalerOf(context).scale(minWidth)) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

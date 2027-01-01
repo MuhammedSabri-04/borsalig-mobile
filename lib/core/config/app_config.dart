@@ -1,7 +1,10 @@
-// P03 – Uygulama yapılandırması
-/// Derlerken `--dart-define` ile verilen değerler.
+// P03 – Uygulama yapılandırması, P10 – sürüm ve sunucu adı
+/// Derlerken `--dart-define` ile verilen değerler ve uygulamanın sürümü.
 abstract final class AppConfig {
   static const apiBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  /// `pubspec.yaml`'daki sürüm. İkisinin aynı kaldığını test denetler.
+  static const version = '1.0.0';
 
   /// Adres kullanılabilirse null, değilse kullanıcıya gösterilecek neden.
   ///
@@ -17,4 +20,7 @@ abstract final class AppConfig {
     }
     return null;
   }
+
+  /// Ayarlar'da görünen sunucu adı, ör. "borsalig.onrender.com".
+  static String serverLabel(String url) => Uri.tryParse(url)?.host ?? '';
 }

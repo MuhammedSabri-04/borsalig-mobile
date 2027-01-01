@@ -1,4 +1,4 @@
-// P04 – Çubuklu petrol bant
+// P04 – Çubuklu petrol bant, P10 – kullanıcı çubuğunun anahtarı
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
@@ -11,12 +11,20 @@ import 'package:flutter/services.dart';
 /// iken çubuklar yer değiştirmeyi sürdürür. Cihazda animasyon kapalıysa son
 /// hâlinde durur.
 class RankBarsHeader extends StatefulWidget {
-  const RankBarsHeader({super.key, this.busy = false, this.compact = false});
+  const RankBarsHeader({
+    super.key,
+    this.busy = false,
+    this.compact = false,
+    this.userBarKey,
+  });
 
   final bool busy;
 
   /// Yatay telefon: çubuklar çizilmez, sadece uygulama adı kalır.
   final bool compact;
+
+  /// Giriş geçişi kullanıcının çubuğunun yerini bununla bulur.
+  final Key? userBarKey;
 
   @override
   State<RankBarsHeader> createState() => _RankBarsHeaderState();
@@ -106,7 +114,8 @@ class _RankBarsHeaderState extends State<RankBarsHeader> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (!widget.compact) _RankBars(order: _order),
+              if (!widget.compact)
+                _RankBars(order: _order, userBarKey: widget.userBarKey),
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   28,
@@ -145,7 +154,7 @@ class _RankBarsHeaderState extends State<RankBarsHeader> {
 
 /// Süs olduğu için ekran okuyucudan gizlidir ve yazıları büyümez.
 class _RankBars extends StatelessWidget {
-  const _RankBars({required this.order});
+  const _RankBars({required this.order, required this.userBarKey});
 
   static const _user = 4;
   static const _top = 12.0;
@@ -163,6 +172,7 @@ class _RankBars extends StatelessWidget {
   ];
 
   final List<int> order;
+  final Key? userBarKey;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
@@ -201,6 +211,7 @@ class _RankBars extends StatelessWidget {
       width: maxWidth * _widths[row],
       height: isUser ? _userHeight : _barHeight,
       child: Container(
+        key: isUser ? userBarKey : null,
         color: isUser ? colors.accent : colors.rankBars[bar],
         padding: const EdgeInsets.only(left: 28, right: 14),
         child: Row(

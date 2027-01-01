@@ -63,6 +63,8 @@ void main() {
       settings: FakeSettingsStorage(developerMode: developerMode),
       overrides: backend.overrides,
     );
+    // Ana sayfanın lig isteği sayılmaz.
+    backend.leagues.listRequests.clear();
     container.read(routerProvider).go(Routes.leagues);
     settle ? await tester.pumpAndSettle() : await tester.pump();
     return container;

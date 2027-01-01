@@ -108,7 +108,8 @@ void main() {
     await tap(tester, find.widgetWithText(MenuItemButton, 'Kampüs Ligi'));
     expect(find.text('100.976,02 ₺'), findsOneWidget);
 
-    await tap(tester, tab('Ana sayfa'));
+    await tap(tester, tab('Menü'));
+    await tap(tester, find.text('Profil'));
     await tap(tester, find.text('Çıkış yap'));
     await tap(tester, find.widgetWithText(FilledButton, 'Çıkış yap'));
 

@@ -1,4 +1,4 @@
-// P06 – Kâr/zarar yazısı
+// P06 – Kâr/zarar yazısı, P10 – başında kelime
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/core/utils/formatters.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +11,7 @@ class ProfitLossText extends StatelessWidget {
     required this.amount,
     this.percent,
     this.onAccent = false,
+    this.withWord = false,
     this.style,
   });
 
@@ -19,13 +20,22 @@ class ProfitLossText extends StatelessWidget {
 
   /// Kehribar satırın üstündeyse koyu renkler kullanılır.
   final bool onAccent;
+
+  /// Yanında etiketi olmayan tutarda: "Kâr +976,02 ₺".
+  final bool withWord;
   final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final percent = this.percent;
-    final money = Formatters.signedMoney(amount);
+    final word = switch (amount) {
+      > 0 => 'Kâr',
+      < 0 => 'Zarar',
+      _ => 'Kâr/zarar',
+    };
+    final money =
+        '${withWord ? '$word ' : ''}${Formatters.signedMoney(amount)}';
     return Text(
       percent == null ? money : '$money (${Formatters.percent(percent)})',
       style: (style ?? Theme.of(context).textTheme.bodySmall!).copyWith(

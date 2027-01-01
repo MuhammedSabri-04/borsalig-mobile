@@ -1,10 +1,12 @@
 // P04 – Ekranların ölçü ve kontrast testleri, P05 – Piyasalar ve varlık detayı,
 // P06 – emir ve portföy ekranları, P07 – lig ekranları, P08 – izleme listeleri
-// ve alarmlar, P09 – bildirimler ve rozet, P09B – bildirim silme
+// ve alarmlar, P09 – bildirimler ve rozet, P09B – bildirim silme, P10 – ana
+// sayfa, duyurular, profil ve ayarlar
 import 'dart:async';
 import 'dart:math';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
+import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/core/theme/app_theme.dart';
@@ -12,13 +14,19 @@ import 'package:borsalig_mobile/models/instrument.dart';
 import 'package:borsalig_mobile/models/league.dart';
 import 'package:borsalig_mobile/models/order.dart';
 import 'package:borsalig_mobile/models/price_point.dart';
+import 'package:borsalig_mobile/models/report.dart';
 import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/models/watchlist.dart';
 import 'package:borsalig_mobile/providers/notification_providers.dart';
+import 'package:borsalig_mobile/screens/dashboard/dashboard_screen.dart';
+import 'package:borsalig_mobile/screens/dashboard/home_section.dart';
+import 'package:borsalig_mobile/screens/dashboard/management_section.dart';
 import 'package:borsalig_mobile/screens/markets/market_filter.dart';
+import 'package:borsalig_mobile/screens/menu/menu_items.dart';
 import 'package:borsalig_mobile/screens/notifications/notification_row.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/widgets/app_tabs.dart';
+import 'package:borsalig_mobile/widgets/app_text_field.dart';
 import 'package:borsalig_mobile/widgets/rank_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -28,6 +36,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../support/fake_alert_repository.dart';
+import '../support/fake_announcement_repository.dart';
 import '../support/fake_auth_repository.dart';
 import '../support/fake_backend.dart';
 import '../support/fake_notification_repository.dart';
@@ -314,6 +323,118 @@ List<Override> _leagueOverrides({
   return backend.overrides;
 }
 
+/// 50 karakterlik ad, baştan sona harf.
+final _longDisplayName = '${'Abdurrahman Müşerref ' * 2}Yıldırım';
+
+final _longAnnouncement = announcement(
+  1,
+  title: 'Uzun başlıklı duyuru ${'W' * 20} ' * 2 + 'on altı karakter',
+  body: 'Uzun metinli duyuru ${'W' * 30}\n\n' * 6,
+  updatedAt: DateTime(2026, 12, 25),
+);
+
+/// Ana sayfanın bütün bölümleri: en uzun adlar, en geniş tutarlar.
+List<Override> _homeOverrides({ApiException? error}) {
+  final backend = FakeBackend();
+  backend.leagues
+    ..error = error
+    ..leagues = [
+      for (final id in [campusId, 120, 119])
+        league(id, name: '$_longName $id'.substring(0, 50), status: 'ACTIVE'),
+    ]
+    ..ranking = [
+      for (final (index, amount) in [
+        _largeAmount,
+        -_largeAmount,
+        _largeAmount,
+      ].indexed)
+        rank(
+          index + 99,
+          userId: index == 1 ? investor.id : null,
+          name: _longDisplayName,
+          totalValue: _largeAmount,
+          profitLoss: amount,
+        ),
+    ];
+  backend.portfolios
+    ..error = error
+    ..details[personal.id] = portfolio(
+      personal.id,
+      totalValue: _largeAmount,
+      profitLoss: -_largeAmount,
+      availableCash: _largeAmount,
+    );
+  backend.watchlists
+    ..error = error
+    ..lists = [
+      watchlist(1, 'Favoriler', ['THYAO', 'AKBNK', 'BTC', 'USDTRY', 'AAPL']),
+    ];
+  backend.markets.error = error;
+  backend.reports
+    ..error = error
+    ..report = const Report(
+      activeUserCount: 9999,
+      activeLeagueCount: 999,
+      todayTradeCount: 9999999,
+      todayVolume: 9999999999.99,
+      topInstruments: [],
+      volumeByMarket: [],
+    );
+  backend.announcements
+    ..error = error
+    ..announcements = [_longAnnouncement, ...manyAnnouncements(30)];
+  return backend.overrides;
+}
+
+/// Ana sayfanın sonuna iner. Bir bölümün başlığı kesik kalmasın diye en yakın
+/// başlığa geri çıkar: kesik bağlantı 48 dp'den küçük ölçülürdü.
+Future<void> _scrollHomeToEnd(WidgetTester tester) async {
+  // Yatayda yan menünün de kaydırma alanı vardır.
+  final page = find.descendant(
+    of: find.byType(DashboardScreen),
+    matching: find.byType(SingleChildScrollView),
+  );
+  await tester.drag(page, const Offset(0, -5000));
+  await tester.pumpAndSettle();
+  final top = tester.getTopLeft(page).dy;
+  final headers = find.byType(HomeSectionHeader).evaluate();
+  final passed = headers.where((header) {
+    final box = header.renderObject! as RenderBox;
+    return box.localToGlobal(Offset.zero).dy < top;
+  });
+  await Scrollable.ensureVisible(passed.last);
+  await tester.pumpAndSettle();
+}
+
+/// Üç öğe, biri dar sütunda iki satıra inen adla.
+const _managementItems = [
+  MenuItem(
+    section: MenuSection.management,
+    label: 'Kullanıcılar',
+    icon: Icons.people_outline,
+    route: '/users',
+    anyOf: {Permissions.userRead},
+  ),
+  MenuItem(
+    section: MenuSection.management,
+    label: 'Roller ve yetkiler',
+    icon: Icons.shield_outlined,
+    route: '/roles',
+    anyOf: {Permissions.roleManage},
+  ),
+  MenuItem(
+    section: MenuSection.management,
+    label: 'Raporlar',
+    icon: Icons.bar_chart,
+    route: '/reports',
+    anyOf: {Permissions.reportRead},
+  ),
+];
+
+const _homeInvestor = 'Ana sayfa, Yatırımcı';
+const _passwordForm = 'Şifre değiştir, bütün hatalar';
+const _profile = 'Profil, ad hatası';
+
 _Steps _go(String route) => (tester) async {
   GoRouter.of(tester.element(find.byType(Scaffold).last)).go(route);
   await tester.pumpAndSettle();
@@ -382,16 +503,98 @@ final _cases = <String, _Case>{
     },
     text: 'Görünen ad boş olamaz',
   ),
-  'Ana sayfa': _Case(
+  'Ana sayfa, boş': _Case(
     repository: FakeAuthRepository.new,
     signedIn: true,
     steps: null,
-    text: 'Merhaba, Elif Demir',
+    text: 'Takip listen boş.',
+  ),
+  _homeInvestor: _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: null,
+    text: 'Diğer liglerin',
+    overrides: _homeOverrides,
+  ),
+  'Ana sayfa, Admin': _Case(
+    repository: () => FakeAuthRepository(user: admin),
+    signedIn: true,
+    steps: null,
+    text: 'hacim',
+    overrides: _homeOverrides,
+  ),
+  'Ana sayfa, bölüm hataları': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: null,
+    text: 'Liglerin',
+    overrides: () => _homeOverrides(error: _error),
+  ),
+  'Ana sayfa, alt bölümler': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _scrollHomeToEnd,
+    text: 'Tümünü gör',
+    overrides: _homeOverrides,
+  ),
+  'Duyurular': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _open(Routes.announcements),
+    text: _longAnnouncement.title,
+    overrides: _homeOverrides,
+  ),
+  'Duyuru detayı': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _open(Routes.announcement, extra: _longAnnouncement),
+    text: 'Duyuru',
+  ),
+  _profile: _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.profile)(tester);
+      await tester.enterText(find.byType(TextFormField), ' ');
+      await _tap(tester, find.widgetWithText(FilledButton, 'Kaydet'));
+    },
+    text: 'Görünen ad boş olamaz',
+  ),
+  'Profil, kutudaki hata': _Case(
+    repository: () => FakeAuthRepository()..profileError = _error,
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.profile)(tester);
+      await tester.enterText(find.byType(TextFormField), _longDisplayName);
+      await _tap(tester, find.widgetWithText(FilledButton, 'Kaydet'));
+    },
+    text: _error.writeMessage,
+  ),
+  _passwordForm: _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: (tester) async {
+      await _open(Routes.changePassword)(tester);
+      await tester.enterText(find.byType(TextFormField).last, 'baska');
+      await _tap(tester, find.widgetWithText(FilledButton, 'Şifreyi değiştir'));
+      // Yatayda sayfa kaymıştır, kesik kalan simge küçük ölçülürdü.
+      await tester.ensureVisible(find.byType(AppTextField).first);
+    },
+    text: 'Şifreler aynı değil',
+  ),
+  'Ayarlar': _Case(
+    repository: FakeAuthRepository.new,
+    signedIn: true,
+    steps: _open(Routes.settings),
+    text: 'Fiyatlar ne sıklıkla yenilensin?',
   ),
   'Çıkış diyaloğu': _Case(
     repository: FakeAuthRepository.new,
     signedIn: true,
-    steps: (tester) => _tap(tester, find.text('Çıkış yap')),
+    steps: (tester) async {
+      await _open(Routes.profile)(tester);
+      await _tap(tester, find.text('Çıkış yap'));
+    },
     text: 'Çıkış yapılsın mı?',
   ),
   'Menü': _Case(
@@ -726,7 +929,7 @@ Future<void> _expectReadable(WidgetTester tester) async {
   final measuredElsewhere = RegExp(
     'label: "(Liglerim|Tüm ligler|Sıralama|Bilgi|'
     'Favoriler|Liste \\d+|$_longListName|'
-    'Fiyat üstüne çıkınca|Fiyat altına inince|Fiyat alarmları|Hepsini okudun)"',
+    'Fiyat üstüne çıkınca|Fiyat altına inince|Fiyat alarmları|Profil|Hepsini okudun)"',
   );
   expect(
     'Expected contrast ratio'.allMatches(reason),
@@ -864,8 +1067,13 @@ void main() {
     tester,
   ) async {
     // Satır tek cümle okunduğu için hazır denetim içindeki yazıları görmez.
-    for (final dark in [false, true]) {
-      await open(tester, _cases['Lig detayı, süren']!, dark: dark);
+    for (final (name, dark) in [
+      ('Lig detayı, süren', false),
+      ('Lig detayı, süren', true),
+      (_homeInvestor, false),
+      (_homeInvestor, true),
+    ]) {
+      await open(tester, _cases[name]!, dark: dark);
       final colors = AppColors.of(tester.element(find.byType(RankRow).first));
       final surface = Theme.of(tester.element(find.byType(RankRow).first))
           .colorScheme
@@ -945,6 +1153,8 @@ void main() {
       ('Ligi düzenle', 'Kaydet'),
       (_nameDialog, 'Listeyi oluştur'),
       (_alertForm, 'Alarm kur'),
+      (_profile, 'Kaydet'),
+      (_passwordForm, 'Şifreyi değiştir'),
     ]) {
       await open(tester, _cases[name]!, size: smallPhone, textScale: 1.3);
       tester.view.viewInsets = const FakeViewPadding(bottom: 280);
@@ -1001,8 +1211,75 @@ void main() {
     }
   });
 
+  testWidgets('NFR-MOB-01 ana sayfadaki kendi satırında kelime bölünmez', (
+    tester,
+  ) async {
+    for (final (size, scale) in [
+      (smallPhone, 1.0),
+      (smallPhone, 1.3),
+      (normalPhone, 1.0),
+    ]) {
+      await open(tester, _cases[_homeInvestor]!, size: size, textScale: scale);
+      for (final text in ['100', 'Sen', 'Sıralamayı aç', '99.999.999,99 ₺']) {
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find
+              .descendant(
+                of: find.descendant(
+                  of: find.byType(RankRow),
+                  matching: find.text(text),
+                ),
+                matching: find.byType(RichText),
+              )
+              .first,
+        );
+        expect(
+          paragraph.size.height,
+          lessThan(
+            paragraph.getFullHeightForCaret(const TextPosition(offset: 0)) *
+                1.5,
+          ),
+          reason: '$text tek satırdır, $size x$scale',
+        );
+      }
+    }
+  });
+
+  testWidgets('NFR-MOB-01 yönetim kısayolları iki sütundur, büyük yazıda '
+      'tek sütuna iner', (tester) async {
+    final semantics = tester.ensureSemantics();
+    for (final (size, scale, columns) in [
+      (smallPhone, 1.0, 2),
+      (smallPhone, 1.3, 1),
+      (normalPhone, 1.0, 2),
+      (landscapePhone, 1.0, 2),
+    ]) {
+      for (final owned in [
+        admin.permissions,
+        // Geliştirici modunda görünen, izni olmayan kısayollar.
+        const <String>{},
+      ]) {
+        await pumpApp(
+          tester,
+          Scaffold(
+            body: SingleChildScrollView(
+              child: ManagementSection(items: _managementItems, owned: owned),
+            ),
+          ),
+          size: size,
+          textScale: scale,
+        );
+        final first = tester.getTopLeft(find.text('Kullanıcılar'));
+        final second = tester.getTopLeft(find.text('Roller ve yetkiler'));
+        expect(first.dy == second.dy ? 2 : 1, columns, reason: '$size x$scale');
+        expect(tester.takeException(), isNull, reason: '$size x$scale');
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      }
+    }
+    semantics.dispose();
+  });
+
   testWidgets('NFR-MOB-01 en uzun ad taşmaz', (tester) async {
-    final name = 'Abdurrahman Müşerref ' * 2 + 'Yıldırım';
+    final name = _longDisplayName;
     expect(name.length, 50);
     final user = User(
       id: investor.id,
@@ -1018,9 +1295,10 @@ void main() {
       size: smallPhone,
       textScale: 1.3,
     );
-    expect(find.text('Merhaba, $name'), findsOneWidget);
     await _openMenu(tester);
     expect(find.text('$name · Yatırımcı'), findsOneWidget);
+    await _open(Routes.profile)(tester);
+    expect(find.text(name), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

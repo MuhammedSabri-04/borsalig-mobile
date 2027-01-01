@@ -282,7 +282,8 @@ void main() {
         marketRepositoryProvider.overrideWithValue(marketRepository),
       ],
     );
-    await tester.tap(find.text('Piyasalar'));
+    // Ana sayfanın bir bölümü de bu adı taşır, alt menüdeki sondadır.
+    await tester.tap(find.text('Piyasalar').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'tür');
     await tester.pump(_searchDelay);
@@ -296,7 +297,7 @@ void main() {
     expect(repository.listRequests, hasLength(before));
     expect(marketRepository.marketRequests, 1);
 
-    await tester.tap(find.text('Piyasalar'));
+    await tester.tap(find.text('Piyasalar').last);
     await tester.pumpAndSettle();
     expect(repository.listRequests, hasLength(before + 1));
     expect(symbols(tester), ['THYAO']);

@@ -1,9 +1,11 @@
-// P03 – Uygulama kökü, P04 – mesajlar, P08 – mesajın eylemi
+// P03 – Uygulama kökü, P04 – mesajlar, P08 – mesajın eylemi, P10 – giriş
+// geçişi
 import 'package:borsalig_mobile/core/router/app_router.dart';
 import 'package:borsalig_mobile/core/theme/app_theme.dart';
 import 'package:borsalig_mobile/models/app_settings.dart';
 import 'package:borsalig_mobile/providers/app_providers.dart';
 import 'package:borsalig_mobile/providers/settings_providers.dart';
+import 'package:borsalig_mobile/widgets/welcome_transition.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,6 +61,8 @@ class _BorsaLigAppState extends ConsumerState<BorsaLigApp> {
       supportedLocales: const [Locale('tr')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(routerProvider),
+      // `builder` bütün sayfaların üstündedir: sayfa değişirken örtü kalır.
+      builder: (context, child) => WelcomeTransition(child: child!),
     );
   }
 }

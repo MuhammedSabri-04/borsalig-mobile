@@ -135,9 +135,9 @@ void main() {
       find.text('Sunucudan cevap gelmedi. İşlem yapılmış olabilir.'),
       findsOneWidget,
     );
+    expect(repository.listRequests, 2);
     await tester.pump(const Duration(minutes: 1));
     expect(repository.added, hasLength(1));
-    expect(repository.listRequests, 2);
     await tap(tester, find.text('Kripto'));
     expect(find.byType(InfoBox), findsNothing);
   });

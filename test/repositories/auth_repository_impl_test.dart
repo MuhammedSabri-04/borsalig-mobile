@@ -1,4 +1,4 @@
-// P04 – Kimlik doğrulama repository testleri
+// P04 – Kimlik doğrulama repository testleri, P10 – profil
 import 'package:borsalig_mobile/models/login_request.dart';
 import 'package:borsalig_mobile/models/register_request.dart';
 import 'package:borsalig_mobile/repositories/impl/auth_repository_impl.dart';
@@ -25,7 +25,7 @@ void main() {
     http = FakeHttpAdapter(
       (request) => switch (request.path) {
         '/users/me' => okAnswer(userJson(investor)),
-        '/auth/logout' => okAnswer(null),
+        '/auth/logout' || '/users/me/password' => okAnswer(null),
         _ => okAnswer({'token': 'token-2', 'user': userJson(investor)}),
       },
     );
@@ -75,6 +75,29 @@ void main() {
     await repository.logout();
     final request = http.requests.single;
     expect(request.path, '/auth/logout');
+    expect(request.headers['Authorization'], 'Bearer token-1');
+  });
+
+  test('FR-AUTH-13 ad değiştirme sadece görünen adı gönderir', () async {
+    final user = await repository.updateProfile('Elif D.');
+    final request = http.requests.single;
+    expect((request.method, request.path), ('PUT', '/users/me'));
+    expect(request.data, {'displayName': 'Elif D.'});
+    expect(request.headers['Authorization'], 'Bearer token-1');
+    expect(user.id, investor.id);
+  });
+
+  test('FR-AUTH-14 şifre değiştirme eski ve yeni şifreyi gönderir', () async {
+    await repository.changePassword(
+      oldPassword: ' eski ',
+      newPassword: 'yeni-ornek',
+    );
+    final request = http.requests.single;
+    expect((request.method, request.path), ('PUT', '/users/me/password'));
+    expect(request.data, {
+      'oldPassword': ' eski ',
+      'newPassword': 'yeni-ornek',
+    });
     expect(request.headers['Authorization'], 'Bearer token-1');
   });
 

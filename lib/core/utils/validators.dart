@@ -1,4 +1,5 @@
-// P04 – Form kuralları, P07 – lig formu, P08 – liste adı ve hedef fiyat
+// P04 – Form kuralları, P07 – lig formu, P08 – liste adı ve hedef fiyat,
+// P10 – şifre değiştirme
 import 'dart:convert';
 
 import 'package:borsalig_mobile/core/utils/decimal_input.dart';
@@ -34,6 +35,13 @@ abstract final class Validators {
     }
     return null;
   }
+
+  /// Uzunluğa bakılmaz: şifrenin doğru olup olmadığını backend söyler.
+  static String? oldPassword(String? value) =>
+      (value ?? '').isEmpty ? 'Eski şifre boş olamaz' : null;
+
+  static String? passwordRepeat(String? value, String password) =>
+      value == password ? null : 'Şifreler aynı değil';
 
   static String? displayName(String? value) {
     final name = _trimmed(value);

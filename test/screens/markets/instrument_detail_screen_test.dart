@@ -64,7 +64,8 @@ void main() {
         marketRepositoryProvider.overrideWithValue(marketRepository),
       ],
     );
-    await tester.tap(find.text('Piyasalar'));
+    // Ana sayfanın bir bölümü de bu adı taşır, alt menüdeki sondadır.
+    await tester.tap(find.text('Piyasalar').last);
     await tester.pumpAndSettle();
   }
 

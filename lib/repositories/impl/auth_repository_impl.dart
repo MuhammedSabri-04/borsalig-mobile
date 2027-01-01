@@ -1,4 +1,4 @@
-// P04 – Kimlik doğrulama repository implementasyonu
+// P04 – Kimlik doğrulama repository implementasyonu, P10 – profil
 import 'package:borsalig_mobile/models/auth_result.dart';
 import 'package:borsalig_mobile/models/login_request.dart';
 import 'package:borsalig_mobile/models/register_request.dart';
@@ -44,4 +44,22 @@ class AuthRepositoryImpl implements IAuthRepository {
     );
     return User.fromJson(data as Map<String, dynamic>);
   }
+
+  @override
+  Future<User> updateProfile(String displayName) async {
+    final data = await _api.put(
+      '/users/me',
+      data: {'displayName': displayName},
+    );
+    return User.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) => _api.put(
+    '/users/me/password',
+    data: {'oldPassword': oldPassword, 'newPassword': newPassword},
+  );
 }

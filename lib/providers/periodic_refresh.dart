@@ -1,4 +1,5 @@
-// P05 – Periyodik yenileme kalıbı, P06 – provider'dan provider'a izleme, P07 – koşullu yenileme
+// P05 – Periyodik yenileme kalıbı, P06 – provider'dan provider'a izleme, P07 – koşullu yenileme,
+// P10 – eskiyen okuma
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -66,6 +67,9 @@ mixin PeriodicRefresh<T> on AsyncNotifier<T> {
       _running ??= _refresh().whenComplete(() => _running = null);
 
   Future<void> _refresh() async {
+    // `ref` her `build`'de yenilenir. Okuma sürerken `invalidate` edilirse
+    // eldeki eskir ve cevap atılır, yoksa yeni verinin üstüne eskisi yazılırdı.
+    final ref = this.ref;
     // İlk yükleme bitmediyse veya hata aldıysa kendiliğinden denenmez.
     if (!ref.mounted || !state.hasValue || !ref.read(appActiveProvider)) return;
     try {

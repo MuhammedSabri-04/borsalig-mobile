@@ -1,17 +1,20 @@
 // P03 – Yönlendirme, P04 – sayfa koruması ve sekmeler, P05 – piyasalar,
 // P06 – emir ve portföy, P07 – ligler, P08 – izleme listeleri ve alarmlar,
-// P09 – bildirimler
+// P09 – bildirimler, P10 – duyurular, profil ve ayarlar
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/core/router/route_guard.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
+import 'package:borsalig_mobile/models/announcement.dart';
 import 'package:borsalig_mobile/models/order.dart';
 import 'package:borsalig_mobile/providers/app_providers.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
 import 'package:borsalig_mobile/providers/settings_providers.dart';
 import 'package:borsalig_mobile/screens/alerts/alert_form_screen.dart';
 import 'package:borsalig_mobile/screens/alerts/alerts_screen.dart';
+import 'package:borsalig_mobile/screens/announcements/announcement_screen.dart';
+import 'package:borsalig_mobile/screens/announcements/announcements_screen.dart';
 import 'package:borsalig_mobile/screens/auth/login_screen.dart';
 import 'package:borsalig_mobile/screens/auth/register_screen.dart';
 import 'package:borsalig_mobile/screens/auth/splash_screen.dart';
@@ -25,6 +28,9 @@ import 'package:borsalig_mobile/screens/markets/markets_screen.dart';
 import 'package:borsalig_mobile/screens/menu/menu_screen.dart';
 import 'package:borsalig_mobile/screens/notifications/notifications_screen.dart';
 import 'package:borsalig_mobile/screens/portfolio/portfolio_screen.dart';
+import 'package:borsalig_mobile/screens/profile/change_password_screen.dart';
+import 'package:borsalig_mobile/screens/profile/profile_screen.dart';
+import 'package:borsalig_mobile/screens/settings/settings_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_screen.dart';
 import 'package:borsalig_mobile/screens/trading/orders_screen.dart';
@@ -148,10 +154,33 @@ List<RouteBase> appRoutes() => [
       instrumentId: int.tryParse(state.pathParameters['id']!) ?? 0,
     ),
   ),
-  // Yetki kodu yoktur, giriş yapmış herkes açar.
+  // Yetki kodu olmayan sayfalar: giriş yapmış herkes açar.
   GoRoute(
     path: Routes.notifications,
     builder: (context, state) => const NotificationsScreen(),
+  ),
+  GoRoute(
+    path: Routes.announcements,
+    builder: (context, state) => const AnnouncementsScreen(),
+  ),
+  GoRoute(
+    path: Routes.announcement,
+    redirect: (context, state) =>
+        state.extra is Announcement ? null : Routes.announcements,
+    builder: (context, state) =>
+        AnnouncementScreen(announcement: state.extra! as Announcement),
+  ),
+  GoRoute(
+    path: Routes.profile,
+    builder: (context, state) => const ProfileScreen(),
+  ),
+  GoRoute(
+    path: Routes.changePassword,
+    builder: (context, state) => const ChangePasswordScreen(),
+  ),
+  GoRoute(
+    path: Routes.settings,
+    builder: (context, state) => const SettingsScreen(),
   ),
   // Her dal bir sekmedir ve kendi sayfa geçmişini tutar. Sıra ve sayı
   // `shellTabs` ile aynı olmalıdır.

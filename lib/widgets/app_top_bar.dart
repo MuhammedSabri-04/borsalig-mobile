@@ -1,5 +1,5 @@
 // P04 – Üst bant, P05 – başlığın altındaki alan, P06 – bantlar arasında çizgi
-// kalmaz, P09 – zil
+// kalmaz, P09 – zil, P10 – yükseklik dışarıdan okunur
 import 'package:borsalig_mobile/core/theme/app_colors.dart';
 import 'package:borsalig_mobile/widgets/notification_bell.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +16,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.bottom,
   });
 
-  static const _height = 74.0;
+  /// Başlık satırı. Durum çubuğu ve [bottom] dahil değildir.
+  static const height = 74.0;
 
   final String title;
   final String? subtitle;
@@ -31,13 +32,13 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Size get preferredSize =>
-      Size.fromHeight(_height + (bottom?.preferredSize.height ?? 0));
+      Size.fromHeight(height + (bottom?.preferredSize.height ?? 0));
 
   @override
   Widget build(BuildContext context) {
     final subtitle = this.subtitle;
     final bar = AppBar(
-      toolbarHeight: _height,
+      toolbarHeight: height,
       automaticallyImplyLeading: false,
       leading: showBack
           ? IconButton(

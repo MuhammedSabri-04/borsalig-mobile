@@ -1,4 +1,4 @@
-// P06 – Emir ver ekranı testleri
+// P06 – Emir ver ekranı testleri, P10 – sahte HTTP katmanı `api` ile
 import 'dart:async';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -13,7 +13,6 @@ import 'package:borsalig_mobile/screens/dashboard/dashboard_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_result_screen.dart';
 import 'package:borsalig_mobile/screens/trading/order_screen.dart';
 import 'package:borsalig_mobile/screens/trading/orders_screen.dart';
-import 'package:borsalig_mobile/services/api_client.dart';
 import 'package:borsalig_mobile/widgets/error_view.dart';
 import 'package:borsalig_mobile/widgets/info_box.dart';
 import 'package:borsalig_mobile/widgets/loading_view.dart';
@@ -55,6 +54,7 @@ void main() {
     bool developerMode = false,
     int? selectedPortfolio,
     List<Override>? overrides,
+    FakeHttpAdapter? api,
     bool settle = true,
   }) async {
     final container = await pumpSession(
@@ -62,6 +62,7 @@ void main() {
       auth ?? FakeAuthRepository(),
       savedToken: 'token-1',
       settings: FakeSettingsStorage(developerMode: developerMode),
+      api: api,
       overrides: overrides ?? backend.overrides,
     );
     if (selectedPortfolio != null) {
@@ -598,20 +599,12 @@ void main() {
         tester,
         auth: FakeAuthRepository(user: viewer),
         developerMode: true,
-        overrides: [
-          apiClientProvider.overrideWith(
-            (ref) => ApiClient(
-              baseUrl: 'https://example.com/api/v1',
-              tokenStorage: ref.watch(tokenStorageProvider),
-              httpAdapter: adapter,
-            ),
+        api: adapter,
+        overrides: backend.overridesWith(
+          orders: orderRepositoryProvider.overrideWith(
+            (ref) => OrderRepositoryImpl(ref.watch(apiClientProvider)),
           ),
-          ...backend.overridesWith(
-            orders: orderRepositoryProvider.overrideWith(
-              (ref) => OrderRepositoryImpl(ref.watch(apiClientProvider)),
-            ),
-          ),
-        ],
+        ),
       );
       expect(find.text('Portföy okunamıyor'), findsOneWidget);
       expect(find.byType(PortfolioPicker), findsNothing);

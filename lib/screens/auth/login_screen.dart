@@ -1,9 +1,10 @@
-// P04 – Giriş ekranı
+// P04 – Giriş ekranı, P10 – geçişin başladığı çubuk
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
 import 'package:borsalig_mobile/core/router/routes.dart';
 import 'package:borsalig_mobile/core/utils/validators.dart';
 import 'package:borsalig_mobile/models/login_request.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
+import 'package:borsalig_mobile/providers/welcome_provider.dart';
 import 'package:borsalig_mobile/widgets/app_text_field.dart';
 import 'package:borsalig_mobile/widgets/info_box.dart';
 import 'package:borsalig_mobile/widgets/rank_bars_header.dart';
@@ -115,20 +116,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
 /// Ekranın düzeni: üstte bant, altında form, en altta kayıt bağlantısı.
 /// Klavye açılınca veya ekran kısaysa bütün sayfa kayar.
-class _LoginPage extends StatelessWidget {
+class _LoginPage extends ConsumerWidget {
   const _LoginPage({required this.busy, required this.form});
 
   final bool busy;
   final Widget form;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     body: CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
           child: RankBarsHeader(
             busy: busy,
             compact: MediaQuery.sizeOf(context).height < 480,
+            userBarKey: ref.watch(welcomeAnchorsProvider).loginBar,
           ),
         ),
         SliverFillRemaining(

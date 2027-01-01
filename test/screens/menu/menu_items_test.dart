@@ -1,4 +1,5 @@
-// P04 – Menü öğesi testleri, P06 – gerçek menü, P08 – takip ve alarm
+// P04 – Menü öğesi testleri, P06 – gerçek menü, P08 – takip ve alarm,
+// P10 – Profil ve Ayarlar
 import 'package:borsalig_mobile/core/constants/permissions.dart';
 import 'package:borsalig_mobile/models/user.dart';
 import 'package:borsalig_mobile/providers/auth_providers.dart';
@@ -78,11 +79,26 @@ void main() {
   });
 
   test('FR-MOB-09 İşlemler sırası: emirler, takip, alarmlar', () {
-    expect(labels(investor), [
+    expect(labels(investor).take(3), [
       'Emirlerim',
       'Takip ettiklerim',
       'Fiyat alarmları',
     ]);
+  });
+
+  test('FR-MOB-09 Hesap bölümünü her rol görür', () {
+    for (final user in [investor, viewer, marketManager, admin]) {
+      final account = visibleSections(
+        menuItems,
+        user.permissions,
+        developerMode: false,
+      )[MenuSection.account]!;
+      expect(
+        [for (final item in account) (item.label, item.route)],
+        [('Profil', '/profile'), ('Ayarlar', '/settings')],
+        reason: user.roleCode,
+      );
+    }
   });
 
   test('FR-WCH-08 "Takip ettiklerim" sadece Yatırımcının menüsündedir', () {

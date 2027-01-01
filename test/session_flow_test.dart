@@ -36,14 +36,14 @@ void main() {
     await pumpSession(tester, repository);
     await submitLogin(tester, investor.email);
     await tester.pumpAndSettle();
-    expect(find.text('Merhaba, ${investor.displayName}'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
 
-    // A Menü'yü de açar, çıkışı Ana sayfa'dan yapar.
     await tester.tap(find.text('Menü'));
     await tester.pumpAndSettle();
     expect(find.textContaining(investor.displayName), findsOneWidget);
-    await tester.tap(find.text('Ana sayfa').last);
+    await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
+    expect(find.text(investor.email), findsOneWidget);
     await tester.tap(find.text('Çıkış yap'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Çıkış yap'));
@@ -56,7 +56,7 @@ void main() {
       ..token = 'token-b';
     await submitLogin(tester, viewer.email);
     await settleWithout(tester, investor.displayName);
-    expect(find.text('Merhaba, ${viewer.displayName}'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
 
     await tester.tap(find.text('Menü'));
     await settleWithout(tester, investor.displayName);

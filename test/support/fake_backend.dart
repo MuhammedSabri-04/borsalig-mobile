@@ -1,20 +1,24 @@
 // P06 – Testler için bütün veri repository'lerinin sahtesi, P07 – ligler,
-// P08 – izleme listeleri ve alarmlar
+// P08 – izleme listeleri ve alarmlar, P10 – duyurular ve rapor
 import 'package:borsalig_mobile/providers/alert_providers.dart';
+import 'package:borsalig_mobile/providers/announcement_providers.dart';
 import 'package:borsalig_mobile/providers/instrument_providers.dart';
 import 'package:borsalig_mobile/providers/league_providers.dart';
 import 'package:borsalig_mobile/providers/market_providers.dart';
 import 'package:borsalig_mobile/providers/order_providers.dart';
 import 'package:borsalig_mobile/providers/portfolio_providers.dart';
+import 'package:borsalig_mobile/providers/report_providers.dart';
 import 'package:borsalig_mobile/providers/watchlist_providers.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import 'fake_alert_repository.dart';
+import 'fake_announcement_repository.dart';
 import 'fake_instrument_repository.dart';
 import 'fake_league_repository.dart';
 import 'fake_market_repository.dart';
 import 'fake_order_repository.dart';
 import 'fake_portfolio_repository.dart';
+import 'fake_report_repository.dart';
 import 'fake_watchlist_repository.dart';
 import 'test_market_data.dart';
 
@@ -28,6 +32,8 @@ class FakeBackend {
   final leagues = FakeLeagueRepository();
   final watchlists = FakeWatchlistRepository();
   final alerts = FakeAlertRepository();
+  final announcements = FakeAnnouncementRepository();
+  final reports = FakeReportRepository();
 
   /// BIST'i açar veya kapatır, diğer piyasalar kalır.
   void setBistOpen(bool isOpen) => markets.markets = [
@@ -47,6 +53,8 @@ class FakeBackend {
     leagueRepositoryProvider.overrideWithValue(leagues),
     watchlistRepositoryProvider.overrideWithValue(watchlists),
     alertRepositoryProvider.overrideWithValue(alerts),
+    announcementRepositoryProvider.overrideWithValue(announcements),
+    reportRepositoryProvider.overrideWithValue(reports),
     orders ?? orderRepositoryProvider.overrideWithValue(this.orders),
   ];
 }
