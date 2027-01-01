@@ -188,28 +188,32 @@ Hepsi `lib/widgets/` altındadır. Bir ekran bunlardan birinin işini kendisi ya
 | `StatusBadge` | `status_badge.dart` | `label`, `tone` (`green`, `yellow`, `red`, `gray`) | Emir, lig, alarm, kullanıcı ve varlık durumu |
 | `LeagueStatusBadge` | `league_status_badge.dart` | `status` (null olabilir), `label` | 9 (P07). `StatusBadge`'in lig hâli: "Başlamadı" sarı, "Devam ediyor" yeşil, "Bitti" ve bilinmeyen durum gri |
 | `PriceText` | `price_text.dart` | `price`, `direction` (yukarı, aşağı, yok) | 3, 4, 5, 6, 17 (FR-MOB-15) |
-| `ProfitLossText` | `profit_loss_text.dart` | `amount`, `percent` (isteğe bağlı), `onAccent`, `style` | 3, 8, 11 |
-| `RankRow` | `rank_row.dart` | `rank`, `name`, `totalValue`, `profitLoss`, `isMe`, `medal` (sadece 11'de açık). `large` ana sayfa için P10'da eklenir | 3, 11 |
+| `ProfitLossText` | `profit_loss_text.dart` | `amount`, `percent` (isteğe bağlı), `onAccent`, `style`, `withWord` (başına "Kâr" veya "Zarar" yazar) | 3, 8, 11 |
+| `RankRow` | `rank_row.dart` | `rank`, `name`, `totalValue`, `profitLoss`, `isMe`, `medal` (sadece 11'de açık), `large` ve `onTap` (ana sayfadaki kendi satırı: büyük sıra numarası, adın yerinde "Sen") | 3, 11 |
 | `LeagueMembersSection` | `league_members_section.dart` | `league`, `onRemove`, `showInviteCode` | 10 (sadece düzenlemede), 11: davet kodu, "Kopyala", üyeler ve "Çıkar" |
 | `InstrumentRow` | `instrument_row.dart` | `symbol`, `name`, `price`, `note` (piyasa kodu, isteğe bağlı), `isPassive` ("Pasif" rozeti), `direction`, `trailing` (dokunma alanının dışındaki menü), `onTap` | 3, 4, 16, 17 |
 | `InstrumentSummary` | `instrument_summary.dart` | `instrument` | 5 Takip listesine ekle, Alarm kur: üstte sembol, ad, güncel fiyat |
 | `RowMenu` | `row_menu.dart` | `tooltip`, `options` (metin ve iş), `enabled`, `child` (simge yerine) | 8, 12, 17, 18: satırın "⋮" menüsü ve "Listeyi düzenle" |
-| `LinkRow` | `link_row.dart` | `label`, `onTap` | 5, 8, 11: başka sayfayı açan satır |
+| `LinkRow` | `link_row.dart` | `label`, `onTap`, `icon` (isteğe bağlı) | 5, 8, 11, 13: başka sayfayı açan satır |
+| `AnnouncementRow`, `AnnouncementByline` | `announcement_row.dart` | `announcement`, `onTap` · `announcement` | 3 ve Duyurular: başlık, iki satır metin, yazan ve zaman · yazan ve zaman satırı, detayda da |
 | `WatchlistShortcut`, `AlertsShortcut` | `top_bar_shortcuts.dart` | — | Üst bant: takip 4'te, alarm 3, 4, 8 ve 17'de. Yetkisi olmayanda çizilmez |
 | `InfoRow` | `info_row.dart` | `label`, `value` | 5, 6, 8, 11, 14, 19 |
 | `SelectMenu` | `select_menu.dart` | seçenekler (`note` satır sonu etiketi), seçili değer (null olabilir), `onChanged`, `framed`, `onBand`, `enabled`, `hasError` | 4 (sektör) ve `PortfolioPicker` |
 | `PortfolioPicker` | `portfolio_picker.dart` | portföyler, seçili id, `onChanged`, `onBand`, `enabled`, `hasError` | 6, 7, 8 |
 | `ActionBar`, `ButtonPair`, `ActionBarBody` | `action_bar.dart` | çubuğun içi · iki buton · içerik ve çubuk | 5, 6, emir sonucu ve P08'in iki formu. Yükseklik 400 dp'den azsa çubuk içerikle kayar. Liste ekranlarında (9, 17, 18) `ActionBar.isPinned`: pencere 480 dp'den alçaksa butonlar listenin üstündedir |
 | `SymbolLine` | `symbol_line.dart` | `symbol`, `text`, `color` (soluk satırda) | 7, 8 ve 18'in satırları: "THYAO  Alım, 10 adet" |
-| `SplitRow` | `split_row.dart` | `left`, `right` | 7 (işlemler) ve 8. Yer yetmezse sağdaki alta iner |
+| `SplitRow` | `split_row.dart` | `left`, `right`, `minWidth` (varsayılan 240) | 7 (işlemler), 8 ve `RankRow`. Genişlik `minWidth`'ten azsa sağdaki alta iner; sınır yazıyla birlikte büyür |
 | `AppTabs` | `app_tabs.dart` | `labels`, `selected`, `onChanged`, `onBand`, `equalWidth` (17'de kapalı: sekmeler adları kadar geniş, şerit yana kayar) | 5 (grafik aralığı), 6, 7, 9, 11, 16, 17, Alarm kur |
 | `EqualColumns` | `equal_columns.dart` | `children`, `minColumnWidth` | `AppTabs` ve 4'teki piyasa süzgeci: sığarsa eşit sütunlar, sığmazsa yana kayar |
 | `AppTextField` | `app_text_field.dart` | `label`, `helper`, `errorText`, `obscure`, `enabled`; P07'de `suffixText`, `inputFormatters`, `autocorrect` | Bütün formlar |
 | `SubmitButton` | `submit_button.dart` | `label`, `busyLabel`, `busy`, `onPressed`, `danger` | Bütün formlar |
 | `InfoBox` | `info_box.dart` | `message`, `tone` | 1 ve 2 (form hatası, kırmızı), 6 (kapalı piyasa), 8 (biten lig), 11 |
-| `RankBarsHeader` | `rank_bars_header.dart` | `busy`, `compact` | Açılış, 1. Beş çubuklu petrol bant (bölüm 11) |
+| `RankBarsHeader` | `rank_bars_header.dart` | `busy`, `compact`, `userBarKey` (sadece 1 verir, geçiş oradan başlar) | Açılış, 1. Beş çubuklu petrol bant (bölüm 11) |
+| `WelcomeTransition` | `welcome_transition.dart` | `child` | `app.dart`: girişten ana sayfaya geçiş, router'ın üstünde (bölüm 11) |
 | `WakeUpHint` | `wake_up_hint.dart` | `active` | Açılış, 1, 2. 10 saniye sonra uyanma metni (FR-MOB-03) |
 | `showConfirmDialog` | `confirm_dialog.dart` | `title`, `message`, `confirmLabel`, `danger` | Geri alınamayan işlemler (02 "Onay diyaloğu") |
+
+Sadece ana sayfada kullanılan parçalar `screens/dashboard/` altındadır. Her bölüm ortak `HomeSection` çerçevesini kullanır: başlık, bağlantı, iskelet, hata.
 
 Hazır Flutter parçaları (`FilledButton`, `OutlinedButton`, `TextField`, `NavigationBar`) temadan biçim alır, her ekranda yeniden biçimlenmez. Bir widget ilk ihtiyaç duyulduğu prompt'ta yazılır, önceden topluca yazılmaz.
 

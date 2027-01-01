@@ -161,7 +161,7 @@ sequenceDiagram
 sequenceDiagram
     actor K as Kullanıcı
     participant E as ProfileScreen
-    participant P as ProfileNotifier
+    participant P as AuthNotifier
     participant A as ApiClient
     participant B as Backend
     K->>E: eski şifre, yeni şifre, yeni şifre (tekrar)

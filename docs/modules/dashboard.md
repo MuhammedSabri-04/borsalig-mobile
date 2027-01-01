@@ -4,7 +4,7 @@ tags: [borsalig, mobil, pdd, modül, ana sayfa]
 
 # Ana sayfa, duyurular ve ayarlar
 
-**Durum:** Dokümanı 1 Oca 2027'de yazıldı, kodu [P10](../prompts/P10_dashboard.md)'dadır.
+**Durum:** Dokümanı ve kodu 1 Oca 2027'de yazıldı ([rapor](../prompts/raporlar/P10_rapor.md)). Kullanıcı aynı gün canlı sunucuyla denedi.
 
 | Parça | Ekran | Prompt | Durum |
 |---|---|---|---|
@@ -48,7 +48,8 @@ Ana sayfanın kullandığı diğer modeller hazırdır: `LeagueSummary`, `League
 
 | Sınıf | Ne tutar |
 |---|---|
-| `HomeLeagues` | `active`: devam eden ligler ve her birinin sıralaması (en fazla 3) · `recent`: `LEAGUE_JOIN` yoksa son 3 lig |
+| `HomeLeagues` | `active`: devam eden ligler, en fazla 3 `HomeLeague` · `recent`: `LEAGUE_JOIN` yoksa son 3 lig |
+| `HomeLeague` | `league`, sıralamadaki kendi satırı `me`, bir üstündeki `above` ve bir altındaki `below` (olmayan null) |
 
 ## 3. Tablolar
 
@@ -73,15 +74,15 @@ Renk, yazı ve ölçüler [05](../05-ui-ux-guidelines.md)'tedir. Metinler aynen 
 
 | # | Bölüm | Koşul | İçerik |
 |---|---|---|---|
-| 1 | Bugün | `REPORT_READ` | Bandın devamında iki büyük sayı: bugünkü işlem ve hacim. Altlarında "işlem" ve "hacim" |
+| 1 | Bugün | `REPORT_READ` | Bandın devamında iki büyük sayı: bugünkü işlem ve hacim. Altlarında "işlem" ve "hacim". Üst bandın başlığı "Bugün" değilse (portföyü de olan rol) sayıların üstünde "Bugün" yazar |
 | 2 | Piyasalar (yönetici yeri) | Yönetici sayfası | 7. bölümün kendisi, burada durur |
 | 3 | Yönetim kısayolları | Menü'nün Yönetim bölümünde görünen öğe varsa | 2 sütun, çerçeveli, simge ve ad: "Kullanıcılar", "Roller ve yetkiler", "Piyasa yönetimi", "Raporlar" |
 | 4 | Lig sırası | `LEAGUE_READ`, `LEAGUE_JOIN` ve devam eden lig | Bandın devamında, listedeki ilk ligde bir üst komşu, kullanıcı, bir alt komşu |
-| 5 | Kişisel portföy | `PORTFOLIO_READ` | Toplam varlık, kâr/zarar, "Kullanılabilir nakit". Bağlantı "Portföye git" |
+| 5 | Kişisel portföy | `PORTFOLIO_READ` | Toplam varlık, kâr/zarar, "Kullanılabilir nakit". Bağlantı "Portföye git". Liste okunduysa ve içinde kişisel portföy yoksa bölüm de yoktur |
 | 6 | Takip ettiklerim | `WATCHLIST_MANAGE` | İlk listenin en fazla 4 varlığı. Bağlantı "Listeyi aç" |
 | 6b | Diğer ligler | 4 ile aynı kodlar | Kalan en fazla 2 devam eden lig. Bağlantı "Liglere git" |
 | 6c | Son ligler | `LEAGUE_READ` var, `LEAGUE_JOIN` yok | En yeni 3 lig, `LeagueRow` ile. Bağlantı "Liglere git" |
-| 7 | Piyasalar | Herkes | Her piyasa için kod, saat ve "Açık" (yeşil) veya "Kapalı" (gri). Bağlantı "Varlıkları gör" |
+| 7 | Piyasalar | Herkes | Her piyasa için kod, saat ("10:00–18:00", kapanmayan piyasada "Gün boyu") ve "Açık" (yeşil) veya "Kapalı" (gri). Bağlantı "Varlıkları gör" |
 | 8 | Duyurular | Herkes | Son 3 duyuru. Bağlantı "Tümünü gör" |
 
 **Yönetici sayfası:** `REPORT_READ` varsa veya görünen yönetim kısayolu varsa. Karar yetki kodlarıyla verilir. Tek etkisi Piyasalar'ın yeridir: yöneticide 2, diğerlerinde 7. sırada durur.
@@ -98,7 +99,7 @@ Renk, yazı ve ölçüler [05](../05-ui-ux-guidelines.md)'tedir. Metinler aynen 
 
 | Bölüm | Ayrıntı |
 |---|---|
-| Lig sırası | Kullanıcının satırı kehribar, en az 76 dp, sıra numarası büyük; adın yerinde "Sen", altında "Sıralamayı aç". Dokununca 11 Lig detayı. Komşular petrol bandın üstünde ince satırdır: sıra, ad, toplam varlık. Birincinin üstünde, sonuncunun altında komşu yoktur. Madalya çizilmez (05 bölüm 14) |
+| Lig sırası | Kullanıcının satırı kehribar, en az 76 dp, sıra numarası büyük; adın yerinde "Sen", altında "Sıralamayı aç". Dokununca 11 Lig detayı. Yer yetmezse (360 dp, büyük yazı) tutarlar alta iner, kelime ve sayı bölünmez. Komşular petrol bandın üstünde ince satırdır: sıra, ad, toplam varlık. Birincinin üstünde, sonuncunun altında komşu yoktur. Madalya çizilmez (05 bölüm 14) |
 | Diğer ligler | Başlık tek ligde "Diğer ligin", iki ligde "Diğer liglerin". Satır: lig adı ve "6 kişide 5. sıradasın". Dokununca 11 |
 | Devam eden lig yok | 6b'nin yerinde "Liglerin" başlığı, "Devam eden ligin yok." ve "Liglere git" |
 | Takip ettiklerim | Satır: sembol, ad, fiyat, pasifse "Pasif" (`InstrumentRow`). Dokununca 5. Liste yoksa veya ilk liste boşsa "Takip listen boş." ve "Takip listesi oluştur" → 17 |
@@ -107,6 +108,7 @@ Renk, yazı ve ölçüler [05](../05-ui-ux-guidelines.md)'tedir. Metinler aynen 
 | Durum | Görünen |
 |---|---|
 | Bir bölümün ilk yüklemesi | O bölümün yerinde iki iskelet satır. Diğerleri beklemez |
+| Lig bölümlerinin ilk yüklemesi veya hatası | Hangi bölümlerin çıkacağı daha belli değildir: 4'ün yerinde "Liglerin" başlıklı tek bölüm durur |
 | Bir bölüm okunamadı | Yerinde "Bu bölüm okunamadı" ve "Tekrar dene". Diğerleri çalışır |
 | Yenilemede hata | Son veri kalır, sayfanın üstünde ince şerit "Bazı bilgiler güncellenemiyor" |
 | Aşağı çekince | Üstte 64 dp şerit, "Ana sayfa yenileniyor". Görünen bütün bölümler yeniden okunur |
@@ -118,7 +120,7 @@ Giriş veya kayıt başarılı olunca kehribar örtü 0,5 saniyede ekranı kapla
 | Soru | Cevap |
 |---|---|
 | Nereden başlar | Login'deki kullanıcı çubuğunun o anki yerinden. Çubuk çizilmemişse (2 Register, yatay telefonda küçük bant) ekranın üst kenarından |
-| Nereye iner | Lig sırasındaki kendi satırına. O bölüm yoksa kişisel portföy bölümüne. İkisi de yoksa veya daha okunmadıysa üst banda |
+| Nereye iner | Lig sırasındaki kendi satırına. O bölüm yoksa kişisel portföy bölümüne. İkisi de yoksa veya daha okunmadıysa üst banda. Yer, iniş başlarken bir kez okunur. Örtü son 0,2 saniyede soluklaşıp kalkar |
 | Altında ne olur | Ana sayfa örtü kalkmadan açılır, istekleri hemen başlar |
 | Ne zaman oynamaz | Otomatik girişte (Açılış), istek başarısızsa, cihazda animasyonlar kapalıysa |
 | Dokunma | Örtü varken ekran dokunmaya kapalıdır. Ekran okuyucu karşılama cümlesini okur |
@@ -142,7 +144,7 @@ Geri oklu sayfa. Seçim anında uygulanır, "Kaydet" yoktur, istek atılmaz.
 | Geliştirici modu | Anahtar. "Geliştirici modu", altında "Gizli butonları göster. Sadece test sürümünde görünür." Yayın sürümünde satır yoktur |
 | Bilgi satırları | "Sürüm": "1.0.0" · "Sunucu": adresin sunucu kısmı, ör. "borsalig.onrender.com" |
 
-**Yatay telefon ve büyük yazı:** Sayfaların hepsi kaydırılabilir. Kısayollar 360 dp'de ve 1,3 kat yazıda sığmazsa tek sütuna iner. Kısa pencerede bant içerikle birlikte kaymaz, sadece başlık satırı sabittir.
+**Yatay telefon ve büyük yazı:** Sayfaların hepsi kaydırılabilir. Kısayollar 360 dp'de ve 1,3 kat yazıda sığmazsa tek sütuna iner. Her yönde sadece üst bandın başlık satırı sabittir; bandın devamındaki 1. ve 4. bölüm içerikle kayar.
 
 **Tuvalden ayrılan yerler:** Başlığın alt satırı "15 Ocak'ta bitiyor, 8 üye" yerine "Bitiş 15.01.2027, 8 üye"dir: ay adına gelen ek için ayrı kural gerekirdi, uygulamanın her yerinde tarih sayıyla yazılır. Yöneticide 3. bölümün altında "Son ligler" de vardır, çünkü 02 `LEAGUE_READ` olan herkese lig bölümü ister. Tuvaldeki "Yeni duyuru" ve "raporları aç" bağlantılarını, sayfaları yazan P13 ve P14 ekler.
 
@@ -256,6 +258,7 @@ Genel kurallar [07](../07-coding-standards.md)'dedir. Bu modüle özel olanlar:
 - Her bölüm ayrı widget ve ayrı `AsyncValue`'dur. Ekranın tamamını bekleten ortak bir `when` yoktur.
 - Lig bölümlerinin verisi tek provider'dan gelir (`homeLeaguesProvider`): başlık, sıra ve "Diğer ligler" aynı cevaptan çizilir, birbirinden farklı an göstermez.
 - Ana sayfa `leagueDetailProvider`'ı izlemez. O provider lig başına iki istek atar ve 3–5 saniyede bir okur; üç ligde saniyede bir isteği geçerdi.
-- Geçiş router'ın üstünde, `MaterialApp.router`'ın `builder`'ında çizilir. Provider sadece "kim için oynayacak" bilgisini taşır, ekran ölçüsü bilmez.
+- Geçiş router'ın üstünde, `MaterialApp.router`'ın `builder`'ında çizilir. `welcomeProvider` sadece "kim için oynayacak" bilgisini taşır, ekran ölçüsü bilmez.
+- Başlangıç ve bitiş yerinin `GlobalKey`'leri `static` değildir, `welcomeAnchorsProvider`'dan alınır. Böylece her `ProviderScope`'un anahtarları ayrıdır, testler birbirinin widget'ını okumaz.
 - `kDebugMode` sadece `developerModeProvider`'da ve Ayarlar'daki satırda geçer.
 - Sürüm metni koddaki sabittir. `package_info` benzeri bir paket eklenmez, sabitin `pubspec.yaml` ile aynı kaldığını test denetler.

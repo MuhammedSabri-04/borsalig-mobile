@@ -9,7 +9,7 @@ tags: [borsalig, mobil, pdd, modül, auth]
 | Parça | Ekran | Prompt | Durum |
 |---|---|---|---|
 | **Kayıt, giriş, oturum, çıkış** | Açılış, 1 Login, 2 Register, 3 Dashboard'un ilk hâli, Menü | [P04](../prompts/P04_authentication.md) | Yazıldı (30 Ara) |
-| **Profil: ad ve şifre değiştirme, çıkış** | 13 Profil, Şifre değiştir | [P10](../prompts/P10_dashboard.md) | Dokümanı yazıldı (1 Oca) |
+| **Profil: ad ve şifre değiştirme, çıkış** | 13 Profil, Şifre değiştir | [P10](../prompts/P10_dashboard.md) | Yazıldı, canlıda denendi (1 Oca) |
 | **Yönetim: kullanıcı listesi, ekleme, rol, pasifleştirme, silme** | 14 Kullanıcılar, Kullanıcı detayı, Kullanıcı ekle | [P11](../prompts/P11_user-management.md) | Dokümanı yazıldı (1 Oca) |
 
 Her bölümde önce ilk parça, sonra "Profil" ve "Yönetim" alt başlıklarıyla eklenen parçalar durur. Alt başlığı olmayan metin ilk parçanındır.

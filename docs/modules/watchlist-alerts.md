@@ -155,7 +155,7 @@ Menü → İşlemler → "Fiyat alarmları" ve üst banttaki kısayol. Alt menü
 | "Geri al" yeni bir istektir | Satır sembol sırasındaki yerine gelir |
 | Tetiklenen alarm silinebilir | Bildirimi kalır |
 
-**Yenileme:** İki ekran da periyodik değildir (03 bölüm 7). Açılınca, aşağı çekince ve bu modülün yazma işlemlerinden sonra okunur.
+**Yenileme:** İki ekran da açılınca, aşağı çekince ve bu modülün yazma işlemlerinden sonra okunur. Alarmlar periyodik değildir. Listeler P10'dan beri ayrıca 60 saniyede bir okunur (03 bölüm 7): ana sayfa aynı veriyi gösterir ve bellekte kalır, yoksa orada bayatlardı.
 
 ## 6. API / backend iletişimi
 
