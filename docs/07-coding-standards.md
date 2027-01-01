@@ -627,6 +627,7 @@ class InstrumentNotifier extends AsyncNotifier<Instrument>
 
 ```dart
 // P05 – Sonsuz kaydırmalı liste kalıbı, P09B – satır silme
+import 'dart:async';
 import 'dart:math';
 
 import 'package:borsalig_mobile/core/errors/api_exception.dart';
@@ -690,8 +691,14 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
     try {
       final fresh = await _firstPage();
       if (!ref.mounted) return;
+      final now = state.value;
       _generation++;
       state = AsyncData(fresh);
+      // Listenin sonundaki satır sıradaki sayfayı bir kez ister. Cevabı atılan
+      // veya hata almış istek burada yenilenmezse satır "yükleniyor"da kalırdı.
+      if (now != null && (now.isLoadingMore || now.moreError != null)) {
+        unawaited(loadMore());
+      }
     } on ApiException catch (e, stack) {
       if (ref.mounted) state = AsyncError(e, stack);
     }
@@ -773,7 +780,7 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
 
   /// Araya kayıt girince sayfalar kayar, aynı satır iki kez gelebilir.
   List<T> _append(List<T> items, List<T> more) {
-    final known = {..._removed, ...items.map(idOf)};
+    final known = items.map(idOf).toSet();
     return [
       ...items.where((item) => !_removed.contains(idOf(item))),
       ...more.where((item) => !known.contains(idOf(item))),
@@ -787,6 +794,7 @@ abstract class PagedNotifier<T> extends AsyncNotifier<PagedState<T>> {
 - Sıradaki sayfa `pages`'ten okunur, satır sayısından hesaplanmaz: araya kayıt girince tekrarlanan satırlar elenir, sayı 20'nin katı olmaz ve aynı sayfa sürekli istenirdi.
 - `_generation` sadece liste gerçekten baştan yüklenince artar. Aşağı çekme hata alırsa bekleyen sayfa atılmaz, yoksa liste "yükleniyor"da takılırdı.
 - Backend'in sildiği satır `removeItem` ile çıkarılır (P09B). Kalan sayfalar bir satır öne kaydığı için `pages` bir azalır: son yüklenen sayfa yeniden istenir, bilinen satırlar elenir, araya düşen satır böylece gelir.
+- Sonraki sayfa beklenirken veya hata almışken `reload` çağrılırsa o sayfa yeniden istenir (P09B). İstenmezse listenin sonundaki satır "yükleniyor"da kalırdı.
 - Ekranda `PagedListView` kullanılır: son satır çizilince `loadMore`, aşağı çekince `reload`.
 
 ## 6. Hata yönetimi

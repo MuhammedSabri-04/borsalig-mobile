@@ -237,7 +237,7 @@ Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşi
 | [P07](P07_league.md) | Ligler (`league`) | 5 | 9 Ligler, Koduyla katıl, 10 Lig oluştur/düzenle, 11 Lig detayı | P06 | FR-LGE-01…14, 16, 20…25 · FR-MOB-08, 09, 10, 13, 14 · INV-03…07 · NFR-MOB-01, 02, 06 | Çalıştırıldı (31 Ara, [rapor](raporlar/P07_rapor.md)) |
 | [P08](P08_watchlist-alerts.md) | İzleme listesi ve alarm (`watchlist-alerts`) | 5 | 17 İzleme listesi, 18 Fiyat alarmları, Takip listesine ekle, Alarm kur | P05, P07 | FR-WCH-01…06, 08 · FR-ALR-01, 03…07, 09 · FR-MKT-04 · FR-MOB-08, 09, 13, 14 · INV-07 · NFR-MOB-01, 02, 06 | Çalıştırıldı (31 Ara, [rapor](raporlar/P08_rapor.md)) |
 | [P09](P09_notification.md) | Bildirim (`notification`) | 5 | 12 Bildirimler, zil ve rozet | P06, P07, P08 | FR-NTF-01…06 · FR-ALR-03 · FR-MOB-07, 11, 14 · INV-07 · NFR-API-08 · NFR-MOB-01, 02, 06 | Çalıştırıldı (31 Ara, [rapor](raporlar/P09_rapor.md)) |
-| [P09B](P09B_notification-delete.md) | Bildirim silme (`notification-delete`) | 5 | 12 Bildirimler | P09, web B21 | FR-NTF-04, 07, 08 · FR-MOB-14 · INV-07 · NFR-MOB-01, 02, 06 | Taslak (31 Ara) |
+| [P09B](P09B_notification-delete.md) | Bildirim silme (`notification-delete`) | 5 | 12 Bildirimler | P09, web B21 | FR-NTF-04, 07, 08 · FR-MOB-14 · INV-07 · NFR-MOB-01, 02, 06 | Çalıştırıldı (31 Ara, [rapor](raporlar/P09B_rapor.md)) |
 | P10 | Dashboard, profil ve ayarlar (`dashboard`) | 6 | 3 Dashboard, 13 Profil, 19 Ayarlar | P07, P08 | ANN, AUTH, FR-MOB | Planlandı |
 | P11 | Kullanıcı yönetimi (`user-management`) | 6 | 14 Kullanıcı yönetimi | P04 | USR | Planlandı |
 | P12 | Rol yönetimi (`role-management`) | 6 | 15 Rol ve yetki yönetimi | P04 | ROLE | Planlandı |

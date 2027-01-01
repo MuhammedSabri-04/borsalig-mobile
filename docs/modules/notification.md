@@ -9,7 +9,7 @@ tags: [borsalig, mobil, pdd, modül, bildirim]
 | Parça | Ekran | Prompt | Durum |
 |---|---|---|---|
 | **Bildirimler ve rozet** | 12 Bildirimler, üst banttaki zil | [P09](../prompts/P09_notification.md) | Yazıldı (31 Ara) |
-| **Bildirim silme** | 12 Bildirimler | [P09B](../prompts/P09B_notification-delete.md) | Kodu yazılmadı |
+| **Bildirim silme** | 12 Bildirimler | [P09B](../prompts/P09B_notification-delete.md) | Yazıldı (31 Ara), canlıda denendi (1 Oca) |
 
 ## 1. Amaç ve kapsam
 
@@ -78,7 +78,7 @@ Alt menüsüz sayfa.
 
 | Öğe | Metin ve davranış |
 |---|---|
-| Üst satır | "3 okunmamış", okunmamış yoksa "Hepsini okudun". Yanında metin butonlar: "Tümünü okundu yap" (okunmamış varsa) ve "Okunmuşları sil" (yüklü satırlarda okunmuş varsa). Sığmayan buton alt satıra iner. İkisi de yoksa satır çizilmez, istek sürerken ikisi de kapalıdır |
+| Üst satır | "3 okunmamış", okunmamış yoksa "Hepsini okudun". Sayı okunamadıysa ve listede okunmamış varsa yazı yoktur. Yanında metin butonlar: "Tümünü okundu yap" (okunmamış varsa) ve "Okunmuşları sil" (yüklü satırlarda okunmuş varsa). Sığmayan buton alt satıra iner. İkisi de yoksa satır çizilmez, istek sürerken ikisi de kapalıdır |
 | Gün başlığı | "24.12.2026". Günün ilk bildiriminin üstünde |
 | Satır | Solda tür simgesi, başlık, metin, saat ("24.12 14:12"). Okunmamışsa başlık kalın, solda nokta ve ekran okuyucuda "okunmamış" |
 | Dokunma | Okundu yapılır ve türün ekranı açılır (bölüm 5) |
