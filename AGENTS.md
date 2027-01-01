@@ -46,7 +46,8 @@ lib/
 │   ├── router/            go_router, yönlendirme ve yetki koruması
 │   ├── theme/             renkler, tipografi
 │   ├── constants/         yetki kodları (Permissions.orderCreate = 'ORDER_CREATE')
-│   └── errors/            ApiException
+│   ├── errors/            ApiException
+│   └── utils/             biçimlendirme, form kontrolü, sayı ve sembol girişi
 ├── models/                Order, Instrument … (fromJson / toJson elle)
 ├── services/              ApiClient (dio + interceptor), TokenStorage, SettingsStorage  (somut)
 ├── repositories/          IOrderRepository …                                           (arayüz)
@@ -94,7 +95,7 @@ final orderRepositoryProvider = Provider<IOrderRepository>(
 ## Ekran kuralları
 
 - Her veri ekranı `AsyncValue.when(loading:, error:, data:)` kullanır: `LoadingView`, `ErrorView` ("Tekrar dene" butonlu), boş listede `EmptyState`.
-- Responsive: `LayoutBuilder` / `MediaQuery`. Geniş ekranda (tablet) liste + detay yan yana veya çok sütun. Kurallar `05-ui-ux-guidelines.md`'de.
+- Responsive: `LayoutBuilder` / `MediaQuery`. 600 dp ve üstünde alt menü yerine yan menü gelir. Tablette liste + detay yan yana düzeni yapılmadı (M41). Kurallar `05-ui-ux-guidelines.md`'de.
 - Menü ve butonlar **yetki koduna** göre gösterilir (`PermissionGate`, M6), rol adına göre değil. Bu sadece görünüş içindir, asıl kontrol backend'dedir.
 - Periyodik yenileme sadece ekran açıkken çalışır. Timer, `ref.onDispose` veya `dispose` içinde iptal edilir.
 - Async işlemden sonra `BuildContext` kullanmadan önce `context.mounted` kontrol edilir.
@@ -144,7 +145,7 @@ flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender
 5. **İzlenebilirlik:** Her modül bitince `docs/10-traceability.md`'ye satır eklenir. Web reposundaki prompt, kod ve testler repo adıyla yazılır:
    ```
    | Gereksinim | Modül | Prompt | Kod | Test |
-   | FR-TRD-01 Yetersiz bakiyeyle alım reddedilir | modules/trading.md | prompts/P06_trading.md (adım 4), borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3) | borsalig-web: OrderServiceImpl#buy · mobil: screens/trading/order_screen.dart | borsalig-web: OrderServiceTest · mobil: test/screens/order_screen_test.dart |
+   | FR-TRD-01 Yetersiz bakiyeyle alım reddedilir | modules/trading.md | prompts/P06_trading.md (adım 4), borsalig-web: docs/prompts/07-emir-ve-portfoy.md (P-7.3) | borsalig-web: OrderServiceImpl#buy · mobil: screens/trading/order_screen.dart | borsalig-web: OrderServiceTest · mobil: test/screens/trading/order_screen_test.dart |
    ```
 6. **Tutarlılık:** Kod dokümandan saparsa kullanıcıya söylenir, önce doküman güncellenir. Mimariyi etkileyen her değişiklik `03-technical-architecture.md`'ye işlenir.
 7. **Üretilen kod incelenir:** Ajan değişikliği ve kritik satırları açıklar, `flutter analyze` ve `flutter test` çalıştırır, sonucu olduğu gibi söyler. Kullanıcının elle düzelttikleri bitiş raporuna yazılır.

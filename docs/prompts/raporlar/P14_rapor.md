@@ -1,6 +1,6 @@
 # P14 raporu
 
-Tarih: 1 Oca 2027 · Prompt sürümü: v2 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: (commit'ten sonra)
+Tarih: 1 Oca 2027 · Prompt sürümü: v2 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: doküman `351a662`, kod `2cbb3fc`
 
 ## Adım sonuçları
 

@@ -88,7 +88,7 @@ Admin'in kullanıcıları listelemesi, oluşturması, rolünü ve aktifliğini d
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
 | FR-USR-01 | Kullanıcılar listelenir | 14 Kullanıcılar | Sayfalı liste: görünen ad, e-posta, rol etiketi, pasifse "Pasif" rozeti. Üstte arama kutusu (e-posta ve ad, yazmayı bıraktıktan kısa süre sonra istek, öneri) ve rol filtresi. Liste yeniden eskiye gelir. Filtre isteğe rol koduyla gider (`role=VIEWER`), seçim yoksa gönderilmez; bilinmeyen rol 400. Boşta: "Aramana uyan kullanıcı yok" | `USER_READ` |
-| FR-USR-02 | Kullanıcı detayı görülür | 14 Kullanıcılar | Satıra dokununca detay: e-posta, ad, rol, durum, kayıt zamanı ve yetkiye göre işlem butonları. Telefonda ayrı sayfa, tablette liste ve detay yan yana (05). 404'te "Kullanıcı bulunamadı" ve liste yenilenir | `USER_READ` |
+| FR-USR-02 | Kullanıcı detayı görülür | 14 Kullanıcılar | Satıra dokununca detay: e-posta, ad, rol, durum, kayıt zamanı ve yetkiye göre işlem butonları. Telefonda ayrı sayfa; tablette liste ve detay yan yana (05), yapılmadı (M41). 404'te "Kullanıcı bulunamadı" ve liste yenilenir | `USER_READ` |
 | FR-USR-03 | Herhangi bir rolle kullanıcı oluşturulur | 14 Kullanıcılar | "Kullanıcı ekle": e-posta, şifre, görünen ad ve rol seçimi (4 rol). Validasyon FR-AUTH-04 ile aynı: e-posta biçimi ve en fazla 254 karakter (gönderilmeden önce trim edilir, şifre edilmez), şifre en az 8 karakter ve en fazla 72 bayt (`utf8.encode`, "Şifre çok uzun (en fazla 72 bayt)"), görünen ad 1–50 karakter. Rol istekte metin olarak gider (`"VIEWER"`), olmayan rol 404 "Rol bulunamadı". 409 e-posta alanının altında. Başarıda "Kullanıcı oluşturuldu" ve liste yenilenir | `USER_CREATE` |
 | FR-USR-04 | Kullanıcının rolü değişir | 14 Kullanıcılar | Detayda "Rolü değiştir": 4 rolden seçim, onay. Rol metin olarak gider (`{"role": "VIEWER"}`), olmayan rol 404 "Rol bulunamadı". Başarıda yeni rol görünür. Etkilenen kullanıcının menüsü bir sonraki 403'te veya uygulama öne gelince değişir (FR-MOB-06) | `USER_UPDATE`, kendi satırında yok |
 | FR-USR-05 | Kullanıcı pasifleşir veya aktifleşir | 14 Kullanıcılar | Detayda "Pasifleştir" / "Aktifleştir" anahtarı, pasifleştirmede onay ("Kullanıcı oturumdan çıkarılır, giriş yapamaz"). Başarıda durum rozeti değişir | `USER_UPDATE`, kendi satırında yok |
@@ -150,9 +150,9 @@ Mobilde karşılığı yok: FR-SIM-02, FR-SIM-03, FR-SIM-04, FR-SIM-05, FR-SIM-0
 
 ## Emir (TRD)
 
-Kişisel veya lig portföyünden piyasa emriyle alım-satım, bekleyen emir kuyruğu ve blokaj (web K10, S4, S5). Ekranlar: 6 Emir ver, 7 Emirlerim / işlem geçmişi, 5 Varlık detayı ve 8 Portföy (Al / Sat butonları). Akış ve durum diyagramı [03](03-technical-architecture.md) bölüm 6'da. Mobil komisyon, tutar ve blokaj hesaplamaz; emir ekranındaki tek yaklaşık değer "≈ adet × son fiyat (komisyon hariç)"dır (M24).
+Kişisel veya lig portföyünden piyasa emriyle alım-satım, bekleyen emir kuyruğu ve blokaj (web K10, S4, S5). Ekranlar: 6 Emir ver, 7 Emirlerim / işlem geçmişi, 5 Varlık detayı ve 8 Portföy (Al / Sat butonları). Akış ve durum diyagramı [03](03-technical-architecture.md) bölüm 6'da. Mobil komisyon, tutar ve blokaj hesaplamaz; emir ekranındaki tek yaklaşık değer "Yaklaşık tutar"dır: adet × son fiyat, altında "Son fiyatla, komisyon hariç." yazar (M24).
 
-**Emir ver ekranı (6):** Varlık (sembol, ad, güncel fiyat, piyasa açık/kapalı rozeti), yön seçici (Alım / Satım), portföy seçici, adet alanı, "≈ adet × son fiyat (komisyon hariç)", alımda kullanılabilir nakit veya satışta kullanılabilir adet (portföy cevabından, FR-PRT-05), "Emri gönder". Piyasa kapalıysa üstte uyarı: "Piyasa kapalı. Emrin bekleyen emir olarak kuyruğa alınır ve piyasa açılınca sırayla gerçekleşir. Şimdiki fiyattan değil, açılış fiyatından gerçekleşir. Bekleyen emir tutarı veya adedi bloke edilir." Emir tipi seçimi yoktur.
+**Emir ver ekranı (6):** Varlık (sembol, ad, güncel fiyat, piyasa açık/kapalı rozeti), yön seçici (Alım / Satım), portföy seçici, adet alanı, "Yaklaşık tutar" (adet × son fiyat, altında "Son fiyatla, komisyon hariç."), alımda kullanılabilir nakit veya satışta kullanılabilir adet (portföy cevabından, FR-PRT-05), "Emri gönder" (piyasa kapalıysa "Emri kuyruğa gönder"). Piyasa kapalıysa üstte uyarı: "Piyasa kapalı. Emrin bekleyen emir olarak kuyruğa alınır ve piyasa açılınca sırayla gerçekleşir. Şimdiki fiyattan değil, açılış fiyatından gerçekleşir. Bekleyen emir tutarı veya adedi bloke edilir." Emir tipi seçimi yoktur.
 
 **Emir isteği ve cevabı (web Faz 6):**
 
@@ -165,9 +165,9 @@ Kişisel veya lig portföyünden piyasa emriyle alım-satım, bekleyen emir kuyr
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
 | FR-TRD-01 | Yetersiz bakiyeyle alım reddedilir | 6 Emir ver | Alımda buton engellenmez, kararı backend verir (M24). 422 mesajı ekranda ("Yetersiz bakiye" gibi) ve "Emirlerim'de gör" bağlantısı; emir ret nedeniyle Emirlerim'de `REJECTED` görünür (S4) | `ORDER_CREATE` |
-| FR-TRD-02 | Piyasa açıkken alım hemen gerçekleşir | 6 Emir ver | 200 ve `FILLED` → "Emir gerçekleşti: 10 adet THYAO, fiyat …, komisyon …" (değerler cevaptan). Portföy ve emir listesi yenilenir (`invalidate`) | `ORDER_CREATE` |
-| FR-TRD-03 | Komisyon piyasanın oranıyla alınır | 6, 7 | Komisyon gerçekleşme sonucunda ve Emirlerim'de cevaptan gösterilir. Emir ekranında komisyon hesaplanmaz, piyasanın oranı bilgi olarak yazılır ("Komisyon: binde 2", öneri) | `ORDER_CREATE` |
-| FR-TRD-04 | Alımda ortalama maliyet yeniden hesaplanır | 8 Portföy | Pozisyondaki "Ortalama maliyet" `avgCost`'tan gösterilir (fiyat biçimi), mobil hesaplamaz | `PORTFOLIO_READ` |
+| FR-TRD-02 | Piyasa açıkken alım hemen gerçekleşir | 6 Emir ver | 200 ve `FILLED` → "Emir gerçekleşti", "10 adet THYAO aldın.", altında fiyat ve komisyon (değerler cevaptan). Portföy ve emir listesi yenilenir (`invalidate`) | `ORDER_CREATE` |
+| FR-TRD-03 | Komisyon piyasanın oranıyla alınır | 6, 7 | Komisyon gerçekleşme sonucunda ve Emirlerim'de cevaptan gösterilir. Emir ekranında komisyon hesaplanmaz, piyasanın oranı bilgi olarak yazılır ("BIST komisyonu binde 2.", öneri) | `ORDER_CREATE` |
+| FR-TRD-04 | Alımda ortalama maliyet yeniden hesaplanır | 8 Portföy | Pozisyon satırındaki "Maliyet" `avgCost`'tan gösterilir (fiyat biçimi), mobil hesaplamaz | `PORTFOLIO_READ` |
 | FR-TRD-05 | Eldeki adet kadar satım gerçekleşir | 6 Emir ver | Satım yönünde kullanılabilir adet gösterilir, "Tümünü sat" kısayolu adet alanına kullanılabilir adedi yazar (öneri). Başarı mesajı FR-TRD-02 gibi | `ORDER_CREATE` |
 | FR-TRD-06 | Adedi 0'a inen pozisyon silinir | 8 Portföy | Yenilenen portföy cevabında pozisyon yoksa satırı da yoktur. Hiç pozisyon kalmazsa "Henüz pozisyonun yok" | `PORTFOLIO_READ` |
 | FR-TRD-07 | Elde olandan fazla satış reddedilir | 6 Emir ver | Form validasyonu: satımda adet kullanılabilir adetten büyükse alan hatası "En fazla N adet satabilirsin", istek gitmez (M24). Pozisyon yoksa Sat butonu yine görünür, kullanılabilir adet 0 yazar. Backend'in 422'si de mesajla gösterilir | `ORDER_CREATE` |
@@ -197,7 +197,7 @@ Kişisel portföy ve her lig için ayrı portföy, hesaplanmış değerleriyle (
 |---|---|---|---|---|
 | FR-PRT-01 | Her kullanıcının kişisel portföyü var | 8 Portföy | Portföy seçicide ilk sırada "Kişisel portföy". Yeni kullanıcı başlangıç nakdini (100.000 ₺, S12) ve "Henüz pozisyonun yok, Piyasalar'dan alım yapabilirsin" boş durumunu görür | `PORTFOLIO_READ` |
 | FR-PRT-02 | Portföyler listelenir | 8, 6, 7 | `GET /portfolios` sayfasız listedir, isteğe bağlı `?leagueId=` tek ligin portföyünü döner. Portföy seçici: kişisel portföy + lig portföyleri lig adıyla, lig durumu etiketiyle. `leftAt` doluysa "Ayrıldın" etiketi. Emir verilemeyen portföylerde (lig başlamadı, bitti, kullanıcı ayrıldı) Portföy ekranında Al / Sat butonları gizlenir ve "Bu portföyle emir verilemez" bilgisi yazar. Seçilen portföy oturum boyunca hatırlanır (öneri) | `PORTFOLIO_READ` |
-| FR-PRT-03 | Portföy detayı görülür | 8 Portföy | Üstte özet kartı: toplam varlık, nakit, bloke nakit, kullanılabilir nakit, hisse değeri, başlangıç bakiyesi, kâr/zarar. Altta pozisyon listesi: sembol, adet (bloke varsa "N bloke"), ortalama maliyet, güncel fiyat, piyasa değeri, kâr/zarar ve yüzdesi. Pozisyona dokununca 5 Varlık detayı. Tablette özet ve liste yan yana (05) | `PORTFOLIO_READ` |
+| FR-PRT-03 | Portföy detayı görülür | 8 Portföy | Üstte özet kartı: toplam varlık, nakit, bloke nakit, kullanılabilir nakit, hisse değeri, başlangıç bakiyesi, kâr/zarar. Altta pozisyon listesi: sembol, adet (bloke varsa "N bloke"), ortalama maliyet, güncel fiyat, piyasa değeri, kâr/zarar ve yüzdesi. Pozisyona dokununca 5 Varlık detayı. Tablette özet ve liste yan yana (05), yapılmadı (M41) | `PORTFOLIO_READ` |
 | FR-PRT-04 | Değerler güncel fiyatla hesaplanır | 8 Portföy | Bütün değerler cevaptan gösterilir, mobil formül uygulamaz. Portföy periyodik yenilenir (FR-MOB-10), kâr/zarar renkli (ortak kurallar) | `PORTFOLIO_READ` |
 | FR-PRT-05 | Bloke tutarlar ayrıca gösterilir | 8, 6 | "Nakit", "Bloke" ve "Kullanılabilir" ayrı satırlarda. Bloke 0 ise satır gizlenmez, 0 yazar (öneri). Emir ekranı `availableCash` ve `availableQuantity`'yi kullanır | `PORTFOLIO_READ` |
 | FR-PRT-07 | İşlem geçmişi görülür | 7 → "İşlemler" sekmesi | Seçili portföyün gerçekleşen işlemleri, sayfalı, yeniden eskiye: varlık, yön, adet, fiyat, komisyon, zaman. Boşta: "Henüz gerçekleşen işlem yok" | `PORTFOLIO_READ` |
@@ -305,7 +305,7 @@ Yöneticiler için özet istatistikler (M10). Ekran: 20 İstatistikler ve raporl
 
 | No | Gereksinim (web) | Ekran | Mobil davranış | Görünürlük |
 |---|---|---|---|---|
-| FR-RPT-01 | Özet rapor görülür | 20 Raporlar | Dört sayı kartı: "Aktif kullanıcı" (`userCount` sadece aktif hesaplardır), aktif lig sayısı, bugünkü işlem sayısı, bugünkü hacim (para biçimi). Çubuk grafik: bugün en çok işlem gören en fazla 5 varlık. Pasta grafik: bugünkü hacmin piyasalara dağılımı, bugün işlemi olmayan piyasa yer almaz; yanında piyasa adı ve tutar yazar, yüzde yazmaz (M38). Bugün işlem yoksa (iki liste boş, hacim 0) grafiklerin yerine "Bugün henüz işlem yok". Aşağı çekince yenilenir. Telefonda kartlar 2×2, tablette 4 yan yana (05) | `REPORT_READ` |
+| FR-RPT-01 | Özet rapor görülür | 20 Raporlar | Dört sayı kartı: "Aktif kullanıcı" (`userCount` sadece aktif hesaplardır), aktif lig sayısı, bugünkü işlem sayısı, bugünkü hacim (para biçimi). Çubuk grafik: bugün en çok işlem gören en fazla 5 varlık. Pasta grafik: bugünkü hacmin piyasalara dağılımı, bugün işlemi olmayan piyasa yer almaz; yanında piyasa adı ve tutar yazar, yüzde yazmaz (M38). Bugün işlem yoksa (iki liste boş, hacim 0) grafiklerin yerine "Bugün henüz işlem yok". Aşağı çekince yenilenir. Telefonda kartlar 2×2; tablette 4 yan yana (05), yapılmadı (M41) | `REPORT_READ` |
 | FR-RPT-04 | Yetkisi olmayan raporu göremez | Menü | Menü'de "Raporlar" `REPORT_READ` yoksa görünmez, route korunur. Geliştirici modunda 403 mesajı (FR-MOB-13) | — |
 
 Mobilde karşılığı yok: FR-RPT-02, FR-RPT-03 (değerlerin hesaplama kuralları backend'dedir; mobil gelen değerleri gösterir, yeniden hesaplamaz).
@@ -330,7 +330,7 @@ Bu gereksinimler sadece mobildedir, web `requirements.md`'de karşılıkları yo
 | FR-MOB-10 | Fiyatlar ekran açıkken periyodik yenilenir | 4, 5, 8, 11 | Ekran açıkken fiyatlar (ve portföy değerleri, sıralama) ayardaki aralıkla (3 veya 5 sn) yeniden istenir. Ekran kapanınca veya uygulama arka plana geçince istek durur (Timer iptal). Yenileme hatası ekrandaki son veriyi silmez. Ekran 11'de sadece `ACTIVE` ligde yenilenir, sıralamayla birlikte lig detayı da okunur (öneri); lig bitince sıralama 10 sn sonra bir kez daha okunur (FR-LGE-13, 16) | M4, AGENTS "Ekran kuralları", 03 bölüm 7 |
 | FR-MOB-11 | Okunmamış bildirim rozeti | AppBar (her ekran) | Zil ikonundaki rozet `unread-count`'u gösterir: 0 ise gizli, 99'dan büyükse "99+". 30 saniyede bir, uygulama öne gelince ve bildirim okundu yapılınca yenilenir | B8, FR-NTF-04, 03 bölüm 7 |
 | FR-MOB-12 | Ayarlar cihazda | 19 Ayarlar | Tema (açık / koyu / sistem) ve fiyat yenileme aralığı (3 / 5 sn) seçilir, `shared_preferences`'ta saklanır, uygulama yeniden açılınca korunur ve çıkışta silinmez. Ayarlar ekranında uygulama sürümü ve API adresi (bilgi) görünür (öneri) | M4 |
-| FR-MOB-13 | Geliştirici modu | 19 Ayarlar | Sadece debug derlemede Ayarlar'da "Geliştirici modu: gizli butonları göster" anahtarı vardır; release derlemede yoktur. Açıkken yetki kodu eksik butonlar ve menü öğeleri "geliştirici" işaretiyle görünür, route koruması yetki kodunu atlar; ek koşullar (OWNER, durum) uygulanmaya devam eder. Bu yolla gönderilen yetkisiz istek backend'den 403 alır ve mesajı görünür | M11, INV-08, 06 bölüm 7 |
+| FR-MOB-13 | Geliştirici modu | 19 Ayarlar | Sadece debug derlemede Ayarlar'da "Geliştirici modu" anahtarı vardır ("Gizli butonları göster. Sadece test sürümünde görünür."); release derlemede yoktur. Açıkken yetki kodu eksik butonlar ve menü öğeleri "geliştirici" işaretiyle görünür, route koruması yetki kodunu atlar; ek koşullar (OWNER, durum) uygulanmaya devam eder. Bu yolla gönderilen yetkisiz istek backend'den 403 alır ve mesajı görünür | M11, INV-08, 06 bölüm 7 |
 | FR-MOB-14 | Sayfalı listeler sonsuz kaydırmayla yüklenir | 7, 9, 12, 14, 18, 4, 3 (duyurular) | İlk sayfa 20 kayıt. Liste sonuna gelince sonraki sayfa istenir, yüklenirken altta gösterge; son sayfadan sonra istek atılmaz. Aşağı çekince ilk sayfadan yenilenir. Sonraki sayfa hatası listeyi silmez, altta "Tekrar dene" | NFR-API-04, B9 |
 | FR-MOB-15 | Fiyatın yönü son yenilemeye göre gösterilir | 4 | Yenilemede fiyatı bir öncekinden yüksek gelen varlığın fiyatı yeşil ve yukarı oklu, düşük gelenin kırmızı ve aşağı oklu olur; değişmeyen nötr kalır. İlk yüklemede ok yoktur. Sadece ekrandaki iki değer karşılaştırılır, yüzde hesaplanmaz ve günlük değişim gibi sunulmaz | FR-MOB-10, M33 |
 | FR-MOB-16 | Girişten ana sayfaya geçiş | 1, 2 → 3 | Giriş veya kayıt başarılı olunca kullanıcının çubuğu ekranı kaplar, "Hoş geldin, <görünen ad>" yazar, sonra ana sayfadaki sıra satırına oturur; devam eden ligi yoksa kişisel portföy bölümüne (öneri). Geçiş 2,5 saniyeyi aşmaz ve ana sayfanın istekleri geçiş sürerken başlar. İstek başarısızsa geçiş oynamaz, form hatası görünür. Cihazda animasyonlar kapalıysa doğrudan ana sayfa açılır | M33, FR-AUTH-01, FR-AUTH-05 |
@@ -339,7 +339,7 @@ Bu gereksinimler sadece mobildedir, web `requirements.md`'de karşılıkları yo
 
 | No | Gereksinim | Ekran | Kabul kriteri (ölçülebilir) | İlgili |
 |---|---|---|---|---|
-| NFR-MOB-01 | Telefon ve tablet düzeni | Bütün ekranlar | 360 dp genişlikte (küçük telefon) hiçbir ekranda taşma uyarısı (overflow) yoktur. 600 dp ve üzerinde (tablet) alt menü yerine yan menü, 720 dp ve üzerinde liste–detay ekranlarında (14, 9 → 11, 4 → 5) liste ve detay yan yana. Dikey ve yatay yönde çalışır. Düzenler 05 bölüm 9'da | Mobil.txt "responsive", AGENTS "Ekran kuralları" |
+| NFR-MOB-01 | Telefon ve tablet düzeni | Bütün ekranlar | 360 dp genişlikte (küçük telefon) hiçbir ekranda taşma uyarısı (overflow) yoktur. 600 dp ve üzerinde (tablet) alt menü yerine yan menü, 720 dp ve üzerinde liste–detay ekranlarında (14, 9 → 11, 4 → 5) liste ve detay yan yana (yapılmadı, M41). Dikey ve yatay yönde çalışır. Düzenler 05 bölüm 9'da | Mobil.txt "responsive", AGENTS "Ekran kuralları" |
 | NFR-MOB-02 | Loading, Error, Empty | Bütün veri ekranları | Her veri ekranı yüklenirken `LoadingView`, hatada `ErrorView` + "Tekrar dene", boş listede ekrana özel `EmptyState` metni gösterir (modül tablolarındaki metinler) | Mobil.txt, AGENTS "Ekran kuralları" |
 | NFR-MOB-03 | Zaman aşımları | — | Açılıştaki `/users/me`, login ve register 150 sn, diğer istekler 30 sn sonra zaman aşımına düşer ve "Tekrar dene" gösterilir. Riverpod otomatik yeniden denemesi kapalıdır (`ProviderScope(retry:)`) | M20, 03 bölüm 3 |
 | NFR-MOB-04 | Token ve şifre loglanmaz | — | Kodda token, şifre veya `Authorization` başlığını yazdıran `print` / `debugPrint` / log yoktur; dio `LogInterceptor` eklenmez. Kod incelemesi ve `grep` ile doğrulanır | Kesin kural 2, 06 bölüm 3 |
@@ -440,11 +440,11 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 - **Amaç:** Varlıkları arama, süzme ve güncel fiyatları izleme.
 - **Kim görür:** Giriş yapmış herkes.
 - **Görünen:** Arama kutusu, piyasa çipleri (Tümü, BIST, NASDAQ, CRYPTO, FX; her biri açık/kapalı noktasıyla), sektör filtresi, sayfalı varlık listesi (sembol, ad, piyasa kodu, güncel fiyat). Seçili piyasanın işlem saatleri ve "Açık"/"Kapalı" rozeti.
-- **İşlemler:** Arama (yazmayı bırakınca), filtreleme, varlığa dokunma → 5. Satırda hızlı Al (`ORDER_CREATE`, öneri: sadece detayda olabilir).
+- **İşlemler:** Arama (yazmayı bırakınca), filtreleme, varlığa dokunma → 5. "Al" satırda yoktur, sadece detaydadır (`ORDER_CREATE`).
 - **API:** `GET /markets`, `GET /sectors`, `GET /instruments?market=<kod>&sector=<id>&q=&page=0&size=20`.
 - **Yenileme:** Fiyatlar ayardaki aralıkla (3/5 sn), ekran açıkken (FR-MOB-10); değişen fiyatın yönü okla (FR-MOB-15). Sonsuz kaydırma (FR-MOB-14).
 - **Boş:** "Aramana uyan varlık yok" + "Filtreleri temizle".
-- **Tablet:** Liste solda, seçilen varlığın detayı sağda.
+- **Tablet:** Liste solda, seçilen varlığın detayı sağda. Yapılmadı (M41).
 - **Gereksinimler:** FR-MKT-01, FR-MKT-02, FR-MKT-03, FR-SIM-01, FR-TRD-17, FR-MOB-10, FR-MOB-14, FR-MOB-15, NFR-MOB-01.
 
 ### 5. Varlık detayı
@@ -462,7 +462,7 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 
 - **Amaç:** Seçilen varlık için alım veya satım emri vermek.
 - **Kim görür:** `ORDER_CREATE` (route korumalı).
-- **Görünen:** Varlık özeti (sembol, güncel fiyat, açık/kapalı rozeti), piyasa kapalıysa kuyruk uyarısı (emir açılış fiyatından gerçekleşir), yön seçici (Alım / Satım), portföy seçici (sadece emir verilebilir portföyler), adet alanı, "≈ adet × son fiyat (komisyon hariç)", alımda kullanılabilir nakit, satımda kullanılabilir adet ("Tümünü sat", öneri), piyasanın komisyon oranı (bilgi, öneri), "Emri gönder".
+- **Görünen:** Varlık özeti (sembol, güncel fiyat, açık/kapalı rozeti), piyasa kapalıysa kuyruk uyarısı (emir açılış fiyatından gerçekleşir), yön seçici (Alım / Satım), portföy seçici (sadece emir verilebilir portföyler), adet alanı, "Yaklaşık tutar" (adet × son fiyat, altında "Son fiyatla, komisyon hariç."), alımda kullanılabilir nakit, satımda kullanılabilir adet ("Tümünü sat", öneri), piyasanın komisyon oranı (bilgi, öneri), "Emri gönder".
 - **İşlemler ve sonuçlar:** 200'de `status`'a bakılır: `FILLED` → Emir sonucu sayfası: "Emir gerçekleşti" (adet, fiyat, komisyon, zaman cevaptan), "Portföye git" ve "Emirlerim". `PENDING` → "Emrin kuyruğa alındı". 422 → ret nedeni ve "Emirlerim'de gör". 400 alan altında. 404 backend'in mesajı ("Varlık bulunamadı" veya "Portföy bulunamadı"). 409 backend'in "tekrar deneyin" mesajı, emir kendiliğinden yeniden gönderilmez. Başarıdan sonra portföy ve emir listesi yenilenir.
 - **Validasyon:** Adet tam sayı ve ≥ 1; satımda ≤ kullanılabilir adet. Alımda bakiye kontrolü yok (M24).
 - **API:** `GET /portfolios`, `GET /portfolios/{id}`, `GET /instruments/{id}`, `GET /markets` (`open`, `commissionRate`), `POST /orders` (gövde TRD bölümünde).
@@ -489,7 +489,7 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 - **Yenileme:** Ekran açıkken periyodik (FR-MOB-10).
 - **Boş:** "Henüz pozisyonun yok, Piyasalar'dan alım yapabilirsin".
 - **Hata:** Seçili portföy 404 verirse (kullanıcı ligden çıkarıldı veya lig silindi; bunlar için bildirim gelmez) portföy listesi yenilenir ve kişisel portföye dönülür (öneri).
-- **Tablet:** Özet kartı solda, pozisyonlar sağda.
+- **Tablet:** Özet kartı solda, pozisyonlar sağda. Yapılmadı (M41).
 - **Gereksinimler:** FR-PRT-01, FR-PRT-02, FR-PRT-03, FR-PRT-04, FR-PRT-05, FR-PRT-08, FR-TRD-04, FR-TRD-06, FR-TRD-13, FR-TRD-14, FR-TRD-25, FR-TRD-26, FR-LGE-09, FR-LGE-16, FR-LGE-18, FR-LGE-21, FR-LGE-23, FR-LGE-25, FR-MOB-10, INV-01, INV-02, INV-03.
 
 ### 9. Ligler
@@ -501,7 +501,7 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 - **API:** `GET /leagues?scope=mine|all&page=`, `POST /leagues/join`.
 - **Yenileme:** Açılınca, aşağı çekince ve lig işlemlerinden sonra. Sonsuz kaydırma.
 - **Boş:** Liglerim "Henüz bir lige üye değilsin. Lig kur veya davet koduyla katıl"; Tüm ligler "Henüz lig yok".
-- **Tablet:** Liste solda, lig detayı sağda.
+- **Tablet:** Liste solda, lig detayı sağda. Yapılmadı (M41).
 - **Gereksinimler:** FR-LGE-01, FR-LGE-03, FR-LGE-04, FR-LGE-05, FR-LGE-06, FR-LGE-10, FR-LGE-20, FR-LGE-23, FR-LGE-25, FR-MOB-14.
 
 ### 10. Lig oluştur / düzenle
@@ -552,7 +552,7 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 - **İşlemler:** Kullanıcı ekle formu (e-posta, şifre, ad, rol). Rolü değiştir (4 rolden seçim, onay). Pasifleştir / aktifleştir (onay). Sil (onay; 422'de backend mesajı olduğu gibi).
 - **API:** `GET /admin/users?q=&role=&page=`, `GET /admin/users/{id}`, `POST /admin/users`, `PUT /admin/users/{id}/role`, `PUT /admin/users/{id}/active`, `DELETE /admin/users/{id}`.
 - **Boş:** "Aramana uyan kullanıcı yok".
-- **Tablet:** Liste solda, detay sağda.
+- **Tablet:** Liste solda, detay sağda. Yapılmadı (M41).
 - **Gereksinimler:** FR-USR-01, FR-USR-02, FR-USR-03, FR-USR-04, FR-USR-05, FR-USR-06, FR-USR-07, FR-USR-08, FR-MOB-14, NFR-MOB-01.
 
 ### 15. Rol ve yetki yönetimi
@@ -571,7 +571,7 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 - **Kim görür:** Kodlardan biri: `MARKET_MANAGE`, `INSTRUMENT_*`, `MARKET_EVENT_TRIGGER`, `ANNOUNCEMENT_*` (M26). Her sekme kendi koduyla.
 - **Görünen ve işlemler:**
   - **Varlıklar** (`INSTRUMENT_*`): piyasa ve sektör filtreli liste (`includeInactive=true`, pasifler "Pasif" rozetiyle, B19); Ekle (piyasa, sektör, sembol, ad, başlangıç fiyatı), Düzenle (ad, sektör, aktif), Sil (422'de "Pasifleştir" önerisi).
-  - **Piyasa olayı** (`MARKET_EVENT_TRIGGER`): simülatör durumu ("çalışıyor, 5 sn'de bir" / "durduruldu") ve Durdur / Başlat; olay formu (hedef türü piyasa/sektör, hedef, yüzde −50…+50, ≠ 0, en fazla 2 ondalık, onay).
+  - **Piyasa olayı** (`MARKET_EVENT_TRIGGER`): simülatör durumu ("Simülatör çalışıyor (5 sn'de bir)" / "Simülatör durduruldu") ve Durdur / Başlat; olay formu (hedef türü piyasa/sektör, hedef, yüzde −50…+50, ≠ 0, en fazla 2 ondalık, onay).
   - **Duyurular** (`ANNOUNCEMENT_*`): liste, Yeni (başlık 3–100, metin 1–2.000), Düzenle, Sil.
   - Sadece `MARKET_MANAGE` varsa: "Piyasa ve sektör düzenleme web arayüzündedir".
 - **API:** `GET /instruments?includeInactive=true` (B19), `GET /markets`, `GET /sectors`, `POST /admin/instruments`, `PUT/DELETE /admin/instruments/{id}`, `GET /admin/simulator`, `POST /admin/simulator/pause|resume`, `POST /admin/market-events`, `GET/POST/PUT/DELETE /announcements`.
@@ -601,7 +601,7 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 
 - **Amaç:** Cihazda tutulan tercihler.
 - **Kim görür:** Giriş yapmış herkes.
-- **Görünen:** Tema (açık / koyu / sistem), fiyat yenileme aralığı (3 / 5 sn), sadece debug derlemede "Geliştirici modu: gizli butonları göster", uygulama sürümü ve API adresi (bilgi, öneri).
+- **Görünen:** Tema (açık / koyu / sistem), fiyat yenileme aralığı (3 / 5 sn), sadece debug derlemede "Geliştirici modu" ("Gizli butonları göster. Sadece test sürümünde görünür."), uygulama sürümü ve API adresi (bilgi, öneri).
 - **İşlemler:** Seçimler anında uygulanır ve `shared_preferences`'ta saklanır. API çağrısı yok.
 - **Gereksinimler:** FR-MOB-10, FR-MOB-12, FR-MOB-13, NFR-MOB-05.
 
@@ -609,7 +609,7 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 
 - **Amaç:** Yöneticiler için günlük özet.
 - **Kim görür:** `REPORT_READ`.
-- **Görünen:** Dört sayı kartı (aktif kullanıcı, aktif lig, bugünkü işlem, bugünkü hacim), en çok işlem gören en fazla 5 varlık çubuk grafiği, piyasaya göre hacim pasta grafiği (M10). Telefonda kartlar 2×2, tablette 4 yan yana.
+- **Görünen:** Dört sayı kartı (aktif kullanıcı, aktif lig, bugünkü işlem, bugünkü hacim), en çok işlem gören en fazla 5 varlık çubuk grafiği, piyasaya göre hacim pasta grafiği (M10). Telefonda kartlar 2×2; tablette 4 yan yana, yapılmadı (M41).
 - **İşlemler:** Aşağı çekince yenilenir.
 - **API:** `GET /admin/reports`.
 - **Boş:** Bugün işlem yoksa grafiklerin yerine "Bugün henüz işlem yok".
@@ -625,7 +625,7 @@ Bu bölüm 20 ekranın her birini, alt ekranlarıyla (M30) birlikte, tek başın
 | 2 | Bildirimde hedef kaydın id'si yok, dokununca sadece türün genel ekranı açılabilir (FR-NTF-02) | Öneriyle kapalı. Gerekirse sonradan `targetId` alanı istenir (yeni alan, sözleşmeyi bozmaz) |
 | 3 | Emir ekranında ligin izinli piyasaları portföy cevabında yok; izinsiz piyasada backend 422 döner (FR-TRD-15) | Öneri: lig detayından okunup bilgi olarak yazılır. Backend isteği gerekmez |
 | 4 | `flutter_secure_storage` 11'in Android şifreleme ayarı | Kapandı (30 Ara): paketin varsayılanı, 06 bölüm 3 |
-| 5 | Kırılım noktaları, tablet düzenleri, renkler | Kapandı (30 Ara): 05. Yan menü 600 dp'de, liste–detay 720 dp'de |
+| 5 | Kırılım noktaları, tablet düzenleri, renkler | Kapandı (30 Ara): 05. Yan menü 600 dp'de. 720 dp'deki liste–detay düzeni yapılmadı (M41) |
 | 6 | API alan adlarının kesin hâli (bu dosya web `requirements.md` adlarını kullanır) | Kapandı (30 Ara): 09. Canlı şemayla karşılaştırıldı, fark çıkmadı |
 
 ## Doğrulama

@@ -27,7 +27,7 @@ flowchart LR
     GHA -- "testten geçen jar → Docker imajı (K8)" --> render
 ```
 
-- **Tek kaynak backend'dir.** Bütün veri ve iş kuralları (bakiye, komisyon, ortalama maliyet, blokaj, sıralama, piyasa açık mı) backend'de. Mobil sonucu gösterir, hesap yapmaz (B11). Mobilin kendi hesabı sadece form validasyonu ve emir ekranındaki "≈ adet × son fiyat (komisyon hariç)" bilgisidir (M24).
+- **Tek kaynak backend'dir.** Bütün veri ve iş kuralları (bakiye, komisyon, ortalama maliyet, blokaj, sıralama, piyasa açık mı) backend'de. Mobil sonucu gösterir, hesap yapmaz (B11). Mobilin kendi hesabı sadece form validasyonu ve emir ekranındaki "Yaklaşık tutar" bilgisidir (adet × son fiyat, komisyon hariç, M24).
 - Mobil sadece `/api/v1` sözleşmesine bağlıdır. Sözleşme sadece genişler (NFR-API-03), `fromJson` bilinmeyen alanları yok sayar.
 
 ## 2. Backend özeti
@@ -59,7 +59,7 @@ flowchart TB
     SV --> API[("Backend /api/v1")]
     M["models/<br/>fromJson / toJson"] -.-> P
     M -.-> RI
-    C["core/<br/>config · router · theme · constants · errors"] -.-> S
+    C["core/<br/>config · router · theme · constants · errors · utils"] -.-> S
     C -.-> SV
 ```
 
@@ -70,7 +70,7 @@ flowchart TB
 | `repositories/` + `impl/` | Bir modülün API çağrıları: yol, parametre, gövde, cevabın modele çevrilmesi | Durum tutmak, arayüz metni üretmek |
 | `services/` | `ApiClient` (dio, Bearer ekleme, `RootEntity` / `ApiError` çözümleme, 401 ve 403 davranışı, zaman aşımı), `TokenStorage`, `SettingsStorage`. Somut sınıflar (M1) | Modüle özel adres bilmek (o repository'nin işi) |
 | `models/` | Değişmez veri sınıfları, elle yazılan `fromJson` / `toJson` (M2). Sabit değerler Dart `enum` | Hesap yapmak (bakiye, kâr/zarar backend'den gelir) |
-| `core/` | `AppConfig` (`API_BASE_URL`), router, tema, yetki kodu sabitleri, `ApiException` | Modüle özel iş |
+| `core/` | `AppConfig` (`API_BASE_URL`), router, tema, yetki kodu sabitleri, `ApiException`, `utils/` (biçimlendirme, form kontrolü, sayı ve sembol girişi) | Modüle özel iş |
 
 - Bağımlılık yönü sadece aşağı doğrudur. Bağımlılıklar arayüz tipinden alınır ve provider ile verilir (`orderRepositoryProvider = Provider<IOrderRepository>(...)`).
 - Klasör yapısı ve adlandırma `AGENTS.md` "Klasör yapısı ve adlandırma"dadır, burada tekrar edilmez. `test/` aynı yapıyı izler.
@@ -178,7 +178,7 @@ stateDiagram-v2
 
 | Ekran | Gösterilen |
 |---|---|
-| 6 Emir ver | Piyasa kapalıysa "Piyasa kapalı, emrin açılışta sırayla, açılış fiyatından gerçekleşir" uyarısı; kullanılabilir nakit (alım) veya adet (satış); "≈ adet × son fiyat (komisyon hariç)" (M24). Cevaptaki durum: `FILLED` ise "Gerçekleşti", `PENDING` ise "Kuyruğa alındı", 422 ise ret nedeni |
+| 6 Emir ver | Piyasa kapalıysa "Piyasa kapalı. Emrin bekleyen emir olarak kuyruğa alınır …" uyarısı (tam metin 02 "Emir (TRD)"); kullanılabilir nakit (alım) veya adet (satış); "Yaklaşık tutar" (adet × son fiyat, M24). Cevaptaki durum: `FILLED` ise "Emir gerçekleşti", `PENDING` ise "Emrin kuyruğa alındı", 422 ise ret nedeni |
 | 7 Emirlerim | 4 durum rozetle, `REJECTED`'de ret nedeni, `PENDING`'de bloke tutar ve "İptal et" (`ORDER_CANCEL`), gerçekleşenlerde fiyat ve komisyon (FR-TRD-18) |
 | 8 Portföy | Nakit, bloke nakit, kullanılabilir nakit; pozisyonlarda adet, bloke adet, kullanılabilir adet (FR-PRT-05) |
 | 12 Bildirimler | Bekleyen emir gerçekleşince veya reddedilince bildirim (FR-NTF-06) |

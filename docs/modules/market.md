@@ -30,7 +30,7 @@ Kullanıcı varlıkları arar, piyasaya ve sektöre göre süzer, fiyatların de
 | Üst banttaki takip ve alarm kısayolları, bildirim zili | P08, P09 |
 | Duyuruları okuma (FR-ANN-01) | P10, [dashboard.md](dashboard.md) |
 | Piyasa ve sektör ekleme, düzenleme, silme | Mobilde yok, web arayüzünde (M26). Backend'deki altı uç (`POST`, `PUT`, `DELETE` `/admin/markets` ve `/admin/sectors`) bu yüzden mobilde çağrılmaz (09 bölüm 7) |
-| Listeyle detayı yan yana gösteren tablet düzeni | Ertelendi (M40) |
+| Listeyle detayı yan yana gösteren tablet düzeni | Yapılmadı (M41) |
 
 ## 2. Veri modelleri
 

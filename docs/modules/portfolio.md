@@ -26,7 +26,7 @@ Kullanıcı kişisel portföyünün ve lig portföylerinin değerini, nakit duru
 | Lig kurma, katılma, ayrılma, sıralama | P07 |
 | Ana sayfadaki portföy özeti | P10 |
 | Üst banttaki alarm kısayolu ve zil | P08, P09 |
-| Özetle listeyi yan yana gösteren tablet düzeni | Ertelendi (M40) |
+| Özetle listeyi yan yana gösteren tablet düzeni | Yapılmadı (M41) |
 
 ## 2. Veri modelleri
 

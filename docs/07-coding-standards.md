@@ -46,7 +46,7 @@ Klasör ağacı `AGENTS.md` "Klasör yapısı ve adlandırma"dadır.
 | Route | `Routes` sınıfında sabit veya metot (öneri) | `Routes.orders`, `Routes.league(id)` |
 | Yetki kodu | `Permissions` sınıfında sabit | `Permissions.orderCreate = 'ORDER_CREATE'` |
 | Sabit değer | Dart `enum`, API metni ve Türkçe etiketiyle | `OrderStatus.pending` |
-| Biçimlendirme | Tek dosya: `core/utils/formatters.dart` (öneri) | `formatMoney`, `formatPrice`, `formatProfitLoss`, `formatDateTime` |
+| Biçimlendirme | Tek dosya: `core/utils/formatters.dart` (öneri) | `Formatters.money`, `price`, `signedMoney`, `percent`, `percentChange`, `quantity`, `commissionRate`, `dateTime`, `shortDateTime`, `date` |
 | Test dosyası | `lib/` ile aynı yol, sonu `_test.dart` | `test/screens/trading/orders_screen_test.dart` |
 | Sahte repository | `FakeXxxRepository`, `test/support/` (öneri) | `FakeOrderRepository` |
 

@@ -340,7 +340,9 @@ Genişlik `LayoutBuilder` veya `MediaQuery.sizeOf(context)` ile okunur, cihaz t�
 |---|---|---|
 | 600 dp'den dar | Alt menü | Tek sütun |
 | 600–719 dp | Yan menü (`NavigationRail`, 80 dp, etiketli) | Tek sütun |
-| 720 dp ve üstü | Yan menü | Liste ve detay yan yana: 4 → 5, 9 → 11, 14 → kullanıcı detayı |
+| 720 dp ve üstü | Yan menü | Liste ve detay yan yana: 4 → 5, 9 → 11, 14 → kullanıcı detayı. Yapılmadı (M41), tek sütun kalır |
+
+**Karar M41 (1 Oca):** Uygulama telefon içindir. 600 dp'deki yan menü vardır ve kalır. Aşağıda 720 dp için yazılan yan yana ve çok sütunlu düzenler yapılmadı, tarifleri kayıt olarak durur. Formların 560 dp sınırı bunun dışındadır, kodda vardır.
 
 - **720 dp (öneri):** 600 dp'lik ekranda yan menüden sonra 520 dp kalır, ikiye bölününce iki taraf da en küçük telefondan (360 dp) dar olur. Bu yüzden yan menü 600'de, yan yana düzen 720'de başlar.
 - **Yan yana düzen (öneri):** Sol 4, sağ 5 pay. Arada 1 dp çizgi. Hiçbir satır seçili değilken sağda "Listeden bir kayıt seç" yazar. Seçili satır `surfaceSoft` zeminlidir. Dar pencereye dönünce seçili kaydın detayı açılır.
@@ -387,7 +389,7 @@ Hepsi Flutter'ın kendi animasyonlarıyla yapılır, paket eklenmez (M33). Süre
 |---|---|
 | 360×640, 390×844, 800×1280 ve 844×390 boyutlarında taşma yok (NFR-MOB-01) | Widget testi, her ekran için |
 | Yazı 1,3 katında 360 dp'de taşma yok | Widget testi |
-| 600 dp'de yan menü, 720 dp'de yan yana düzen | Widget testi |
+| 600 dp'de yan menü (720 dp'deki yan yana düzen yapılmadı, M41) | Widget testi |
 | Loading, Error, Empty ve veri görünüşleri (NFR-MOB-02) | Widget testi, sahte repository ile |
 | Yazma sürerken buton kilitli, ikinci dokunuş istek göndermez | Widget testi |
 | Tıklanan öğeler 48 dp, metin kontrastı | Widget testi: `androidTapTargetGuideline`, `textContrastGuideline` |

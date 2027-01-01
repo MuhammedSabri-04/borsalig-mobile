@@ -33,7 +33,7 @@ Kullanıcı hesap açar, giriş yapar, uygulamayı kapatıp açınca girişli ka
 | Rolün yetki listesini değiştirme | P12, [role-management.md](role-management.md) |
 | Başka kullanıcının adını, e-postasını veya şifresini değiştirme | Yok. API'de yoktur, gereksinimi de yoktur. Kullanıcı adını ve şifresini Profil'den değiştirir |
 | Şifremi unuttum, e-posta doğrulama, refresh token | Yok (M5) |
-| Listeyle detayı yan yana gösteren tablet düzeni | Ertelendi (M40) |
+| Listeyle detayı yan yana gösteren tablet düzeni | Yapılmadı (M41) |
 
 ## 2. Veri modelleri
 
@@ -143,7 +143,7 @@ Başarıda ayrıca giriş istenmez, Dashboard açılır.
 - Bölümler ve öğeler 06 bölüm 6'daki tablodandır: İşlemler, Yönetim, Hesap. Öğesi kalmayan bölümün başlığı da görünmez.
 - Ekranı henüz yazılmamış öğe ne alt menüde ne Menü'de bulunur. Bu parçada alt menü "Ana sayfa" ve "Menü"den oluşur.
 
-**Yatay telefon** (tablet ertelendi, M40): 600 dp ve üstünde alt menü yerine yan menü gelir. Formlar en fazla 560 dp genişliktedir ve ortada durur. Yükseklik 480 dp'den azsa Login bandı küçülür, sadece uygulama adı kalır. Bütün formlar kaydırılabilir.
+**Yatay telefon** (tablet düzeni yapılmadı, M41): 600 dp ve üstünde alt menü yerine yan menü gelir. Formlar en fazla 560 dp genişliktedir ve ortada durur. Yükseklik 480 dp'den azsa Login bandı küçülür, sadece uygulama adı kalır. Bütün formlar kaydırılabilir.
 
 ### 13 Profil (P10)
 

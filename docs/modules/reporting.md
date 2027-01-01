@@ -23,7 +23,7 @@ Yetkili kullanıcı uygulamanın o günkü durumunu tek sayfada görür: kaç ak
 |---|---|
 | Değerlerin nasıl hesaplandığı (FR-RPT-02, 03) | Backend. Mobil gelen değeri gösterir |
 | Geçmiş günler, tarih seçimi, dışa aktarma | Yok. API sadece bugünü verir, gereksinimi de yoktur |
-| Dört sayının yan yana durduğu tablet düzeni | Ertelendi (M40) |
+| Dört sayının yan yana durduğu tablet düzeni | Yapılmadı (M41) |
 
 ## 2. Veri modelleri
 

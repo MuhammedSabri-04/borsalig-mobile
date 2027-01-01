@@ -24,7 +24,7 @@ Kullanıcılar aynı başlangıç bakiyesiyle yarışır. Yatırımcı lig kurar
 | Lig portföyünün değeri ve pozisyonları | [portfolio.md](portfolio.md), P06 |
 | "Lig bitti" bildirimi | P09 |
 | Ana sayfadaki lig sırası | P10 |
-| Listeyle detayı yan yana gösteren tablet düzeni | Ertelendi (M40) |
+| Listeyle detayı yan yana gösteren tablet düzeni | Yapılmadı (M41) |
 
 ## 2. Veri modelleri
 

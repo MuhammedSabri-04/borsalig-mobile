@@ -389,7 +389,7 @@ Butonlar `PermissionGate` ile gösterilir: gereken kod `permissions[]`'ta yoksa 
 | 11 Lig detayı | Düzenle | `LEAGUE_CREATE` | `myRole` = `OWNER` ve `status` = `PENDING` | FR-LGE-07, 08 |
 | 11 Lig detayı | Üye çıkar | `LEAGUE_CREATE` | `myRole` = `OWNER`, `status` = `PENDING`, kendi satırında yok | FR-LGE-09 |
 | 11 Lig detayı | Ligi sil | `LEAGUE_CREATE` | `myRole` = `OWNER` ve `status` = `PENDING`. Onay diyaloğu | FR-LGE-21 |
-| 11 Lig detayı | Ligden ayrıl | `LEAGUE_JOIN` | `myRole` = `MEMBER`, `leftAt` boş, `status` = `PENDING` veya `ACTIVE`. `myRole` ayrılan üyede de `MEMBER` kalır, bu yüzden `leftAt`'e de bakılır. `ACTIVE`'de onay diyaloğu "Sıralamadan çıkarsın, tekrar katılamazsın" | FR-LGE-22…24 |
+| 11 Lig detayı | Ligden ayrıl | `LEAGUE_JOIN` | `myRole` = `MEMBER`, `leftAt` boş, `status` = `PENDING` veya `ACTIVE`. `myRole` ayrılan üyede de `MEMBER` kalır, bu yüzden `leftAt`'e de bakılır. `ACTIVE`'de onay diyaloğu "Sıralamadan çıkarsın, bekleyen emirlerin iptal edilir ve tekrar katılamazsın. Portföyün silinmez, okuyabilirsin." | FR-LGE-22…24 |
 | 11 Lig detayı | Davet kodu, kopyala | `LEAGUE_READ` | `inviteCode` doluysa (backend sadece ayrılmamış üyeye gönderir, diğerlerine null) | FR-LGE-11 |
 | 12 Bildirimler | Okundu yap, Tümünü okundu yap, Sil, Okunmuşları sil | Herkes | Kendi bildirimi. Sadece "Okunmuşları sil" onay diyaloğu açar | FR-NTF-02, 03, 07, 08 |
 | 13 Profil | Adı kaydet | Herkes | — | FR-AUTH-13 |
