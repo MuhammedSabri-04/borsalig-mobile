@@ -158,7 +158,7 @@ flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender
 - **401:** token silinir, login ekranına gidilir. İstisna: login ve register cevabındaki 401 form hatasıdır, oturum kapatmaz. **403:** `ApiError` mesajı gösterilir, oturum kapanmaz, `/users/me` yenilenir. **Ağ hatası / zaman aşımı:** token silinmez, "Tekrar dene" gösterilir (M27).
 - İş kuralları (bakiye, komisyon, ortalama maliyet, sıralama) mobilde hesaplanmaz. Backend'in sonucu gösterilir. Mobil sadece form validasyonu yapar (UX için, backend yine kontrol eder).
 - Mobilin yeni bir endpoint'e veya alana ihtiyacı olursa backend buradan değiştirilmez. `docs/PLAN.md` "Backend istekleri" listesine yazılır ve kullanıcıya söylenir. O iş web repoda yapılır.
-- Web `main` dalı **2 Ocak 2027 akşamı** donar. O tarihten sonra backend değişikliği beklenmez.
+- İki repoda da kod dondurma yoktur (1 Oca 2027, kullanıcı kararı; web K7). Backend demo haftasında da yayınlanabilir, yukarıdaki sözleşme kuralı geçerli kalır.
 
 ## Kesin kurallar
 

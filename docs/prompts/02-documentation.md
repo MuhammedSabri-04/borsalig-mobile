@@ -775,6 +775,68 @@ Kurallar:
 Bitti sayılır: modül dokümanları ve beş prompt yazıldı, README 3.1'deki hızlı denetim her prompt için 7 veriyor, dokümanlar kullanıcıya kısaca gösterildi ve onayı bekleniyor. Commit ve push yalnız kullanıcı isteyince; doküman commit'i koddan önce ve ayrı, mesajlar kısa ve Türkçe, Co-Authored-By satırı yok. bunun için detaylı promptlar oluşturalım ve sonra başlayalım
 ```
 
+### P-2.20 – Faz 7 dokümanları: test planı, P15 ve P16 (1 Oca 2027)
+
+Görev metni (aynen). Metni kullanıcı verdi. Adım 1'in soruları cevaplandıktan sonra adım 2 yapıldı; kararlar `docs/PLAN.md` M41–M44'tedir. Metindeki "main dalı 2 Ocak akşamı donuyor" cümlesi artık geçerli değildir (M44).
+
+```text
+BorsaLig Mobil (C:\borsalig-mobil), Faz 7: test, izlenebilirlik, teslim. Bu aşamada sadece dokümanları ve prompt'ları yaz. lib/, test/, android/ ve pubspec.yaml değişmez.
+
+DURUM
+- Faz 6 bitti: P03–P14 yazıldı, P10–P14 canlı sunucuda denendi, 1306 test geçiyor.
+- Demo 4–8 Ocak 2027'de. Web reposunun main dalı 2 Ocak akşamı donuyor: backend'i ilgilendiren eksik varsa onu en önce bul ve bana söyle.
+- Başlamadan git status'a bak. P14'ün değişiklikleri commit'lenmemişse dur ve bana söyle. docs/09-api-specification.md'de sadece boşlukları değişmiş bir tablo olabilir, ona dokunma.
+
+ÖNCE OKU
+- CLAUDE.md, AGENTS.md
+- docs/PLAN.md: "Şu an", Faz 7, "Mobil.txt şart kontrolü", takvim, M15, M22, M36, M37, M40
+- docs/prompts/README.md (şablon, 3.5 ortak denetim, indeks, bölünen işler tablosu)
+- docs/02-functional-requirements.md (NFR-MOB ve INV), docs/08-deployment.md (bölüm 4, 5, 7, 8, 10), docs/10-traceability.md, Mobil.txt
+- docs/modules/*.md, sadece bölüm 10 (beklenen test senaryoları)
+- docs/prompts/raporlar/ altındaki raporların deneme tabloları ve "Açık sorular" bölümleri
+- Biçim örneği: docs/prompts/P14_reporting.md ve P14 raporu; doküman prompt'u örneği: 02-documentation.md, P-2.19 ve AC-2.19
+
+ADIM 1: DURUM TESPİTİ VE SORULAR (dosya değiştirmeden)
+Şunları karşılaştır, bulduklarını kısa bir listeyle göster:
+- 10'daki satırlar ile 02'deki numaralar: eksik satır, boş hücre, adı değişmiş veya olmayan dosya
+- Modül dokümanlarındaki test senaryoları ile gerçek testler: testi olmayan senaryolar
+- Dokümanlar ile kod: ekran listesi, adresler, endpoint'ler, yetki kodları
+
+Sonra şunları bana sor, her birinde önerini de yaz:
+1. Tablet düzeni yapılacak mı, yoksa sadece telefon mu kalacak (M40)?
+2. APK imzası: debug anahtarı mı, kendi anahtarım mı (08 bölüm 5)?
+3. Uygulama simgesi yapılacak mı? Yeni paket gerekiyorsa ayrıca sor.
+4. P13 raporundaki InstrumentRow taşması P15'te düzeltilsin mi?
+5. README'de demo kullanıcıları nasıl yazılsın? PLAN istiyor, ama şifre ve gerçek e-posta hiçbir dosyaya yazılmaz.
+6. Tespitte çıkan, doküman ile kodun uyuşmadığı her yer: hangisi doğru?
+Cevaplarım gelmeden hiçbir dosyayı değiştirme.
+
+ADIM 2: YAZILACAKLAR (cevaplardan sonra)
+1. docs/prompts/02-documentation.md'ye P-2.20 ve AC-2.20: bu metin aynen, kullanım kaydıyla.
+2. docs/test-plan.md: modül modül elle deneme senaryoları; sütunlar: senaryo, gereksinim, rol, adımlar, beklenen, sonuç, tarih, kaynak.
+   - Sonuç sadece raporlarda gerçekten denendiği yazan maddelere girilir ve rapora bağlantı verilir. Kalanlar "denenmedi" kalır, tahminle "geçti" yazılmaz.
+   - Kalan denemeler de girer: P03 adım 11.4, P04 adım 9.2 ve 9.6–9.9 (dört rolle giriş dahil).
+   - Demo provası ayrı bölümdür: dört rolle giriş ve menüler, geliştirici moduyla 403, yetki değişikliği, alım → portföy → lig sıralaması, sunucuyu önceden uyandırma.
+3. docs/prompts/P15_testing.md: eksik testleri tamamlayan prompt. Kapsamı: tespitte çıkan testsiz senaryolar, invariant'ların mobilde görünen kısmı, dört rolün menüsü birlikte, telefon ölçüleri (en az Piyasalar, Varlık detayı, Portföy), 10'un eksiksizliği, doküman ve kod tutarlılığı. Her biri komutla ölçülen bir K kriterine bağlanır.
+4. docs/prompts/P16_release.md: release APK (08 bölüm 8'deki on madde), imza ve simge kararları, kök README.md (şu an Flutter'ın hazır metni: proje özeti, backend reposu, canlı API adresi, çalıştırma, ekran görüntüleri), PLAN'daki "Mobil.txt şart kontrolü" listesinin kanıtıyla işaretlenmesi, demo provası [İNSAN] adımı.
+5. docs/prompts/README.md indeksi (P15, P16 → Taslak), 10 bölüm 6, PLAN.md "Şu an" ve Faz 7.
+
+KURALLAR
+- Bu metnin veya bir prompt'un dışına çıkma. Yanlış, eksik veya belirsiz bir şey görürsen değiştirmeden önce bana sor. Küçük ve faydalı görünen ekler de buna dahil.
+- Sınıf, dosya, provider ve test adlarını tahmin etme, gerçek koddan al.
+- c:\borsalig-web sadece okunur. Backend'de eksik varsa PLAN "Backend istekleri"ne yaz ve bana söyle.
+- Yeni paket önce sorulur, kod üretimi yok. Şifre, token, gerçek e-posta ve imza anahtarı hiçbir dosyaya yazılmaz.
+- Aynı klasörde aynı anda tek flutter test çalışır. Tam test yaklaşık 7 dakika sürüyor, arka planda çalıştır.
+- Commit ve push sadece ben isteyince. Doküman commit'i koddan önce ve ayrı, mesaj kısa ve Türkçe, Co-Authored-By satırı yok.
+- Bana kısa ve sade Türkçe yaz.
+
+BİTTİ SAYILIR
+- README 3.1'deki hızlı denetim P15 ve P16 için 7 veriyor.
+- Her K satırının komutu veya [İNSAN] adımı ve beklenen sonucu var.
+- 10'daki her ⏳ ve tespitte çıkan her eksik, P15'in veya P16'nın kapsamında ya da neden yapılmayacağı yazılı.
+- Dokümanları bana kısaca göster, onayımı bekle ve dur. Ben "P15'e geç" deyince kod başlar, P16 ondan sonra gelir.
+```
+
 ## Kabul kriterleri
 
 - **AC-2.1** (P-2.1) Plan, çelişkiler ve sorular dosya yazılmadan sunuldu; her soruda gerekçe ve öneri var.
@@ -803,6 +865,7 @@ Bitti sayılır: modül dokümanları ve beş prompt yazıldı, README 3.1'deki 
 - Web reposundaki değişiklikler (B17, 04'teki öneriler): web oturumunda yapılır.
 - **AC-2.18** (P-2.18) FR-NTF-07 ve 08 mobil 02'de web numarasıyla var; 06 ve 09'da iki adres, yetkisi ve hatası yazılı, 09'un şema denetimi 68 endpoint'te fark bulmuyor; `modules/notification.md` 11 başlık, P09B altı bölüm ve sürüm notları; her `K` satırının komutu veya [İNSAN] adımı var; P09'un kodu değişmedi.
 - **AC-2.19** (P-2.19) Beş modül dokümanında 11 başlık (`user-management.md` ve `market.md` bütün parçalarıyla), P10–P14'te altı bölüm ve sürüm notları var; her `K` satırının komutu veya [İNSAN] adımı ve beklenen sonucu var; on dosyadaki her FR, NFR ve INV numarası 02'de geçiyor; endpoint, alan ve mesajlar 09 bölüm 5.1–5.5, 5.12 ve 5.13 ile web kaynağına uyuyor; backend'deki her yazma işleminin ekranı veya olmama sebebi yazılı; "Öncekinden gelir" listelerindeki P03–P09B adları kodda var; 10'da P10–P14 için "⏳" yazan her iş ilgili prompt'un kapsamında; `lib/`, `test/`, `android/`, `pubspec.yaml` ve `c:\borsalig-web` bu oturumda değişmedi.
+- **AC-2.20** (P-2.20) Tespit ve sorular dosya değişmeden sunuldu, cevaplar PLAN'a karar olarak yazıldı. P15 ve P16'da altı bölüm ve sürüm notları var; her `K` satırının komutu veya [İNSAN] adımı ve beklenen sonucu var; `docs/test-plan.md`'de "geçti" yazan her satır raporda denendiği yazan bir maddeye bağlı, kalanlar "denenmedi"; P03 11.4, P04 9.2 ve 9.6–9.9 ile demo provası planda; 10'daki her ⏳ ve tespitte çıkan her eksik P15 veya P16'nın kapsamında ya da yapılmama sebebi yazılı; `lib/`, `test/`, `android/`, `pubspec.yaml` ve `c:\borsalig-web` bu oturumda değişmedi.
 
 ## Çıktılar
 
@@ -816,6 +879,7 @@ Bitti sayılır: modül dokümanları ve beş prompt yazıldı, README 3.1'deki 
 - P-2.17: `docs/modules/league.md`, `docs/modules/watchlist-alerts.md`, `docs/modules/notification.md`, `docs/prompts/P07_league.md`, `docs/prompts/P08_watchlist-alerts.md`, `docs/prompts/P09_notification.md`
 - P-2.18: `docs/prompts/P09B_notification-delete.md` (yeni), `docs/modules/notification.md`, `docs/02-functional-requirements.md`, `docs/04-database-design.md`, `docs/05-ui-ux-guidelines.md`, `docs/06-authentication-authorization.md`, `docs/07-coding-standards.md` (bölüm 5.9), `docs/09-api-specification.md`
 - P-2.19: `docs/modules/dashboard.md`, `docs/modules/role-management.md`, `docs/modules/reporting.md` (yeni), `docs/modules/user-management.md`, `docs/modules/market.md`, `docs/prompts/P10_dashboard.md`, `P11_user-management.md`, `P12_role-management.md`, `P13_market-management.md`, `P14_reporting.md` (yeni)
+- P-2.20: `docs/test-plan.md`, `docs/prompts/P15_testing.md`, `docs/prompts/P16_release.md` (yeni), `docs/prompts/README.md` (indeks), `docs/10-traceability.md` (bölüm 6), `docs/PLAN.md` (M41–M44, Faz 7)
 
 ## Doğrulama
 
@@ -964,4 +1028,6 @@ grep -cE "^### [0-9]+\. " docs/04-database-design.md                            
 | 1 Oca | P-2.11, P-2.19 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | 05 §5 ve §8: `SearchField`, `InfoRow.tone`, `SubmitButton.outlined` ve kilitli hâli, ekran 14'ün parçaları; `user-management.md` bölüm 4 ve 5: bekleme metinleri, şeritler, geç gelen okuma | P11'in kodu yazılırken çıkan farklar, [rapor](raporlar/P11_rapor.md) sapma 1–6 | `414467d` |
 | 1 Oca | P-2.11, P-2.19 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | P12 v2 ve `role-management.md` bölüm 2, 4, 10: "Kaydediliyor" iken geri sormadan çıkar, `PermissionInfo`'da `id` yok; 05 §5: `AppTabs`'ın `counts` ve `semanticLabels`'ı, `SubmitButton`'ın kilitli hâli | P12 kodlanmadan önce iki nokta kullanıcıya soruldu, [rapor](raporlar/P12_rapor.md) | `38f288d` |
 | 1 Oca | P-2.11, P-2.19 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | P13 v2, v3 ve `market.md` bölüm 5, 7, 8, 10: "Pasifleştir"den sonra liste hemen okunur, geliştirici modunda izinsiz sekmenin adı "(geliştirici)" ile biter; 05 §5: `AppTextField`'ın `minLines` ve `maxLines`'ı, `AnnouncementRow`'un `actions`'ı; v3: hatalı alana kaydırma ve testleri | P13 kodlanmadan önce dört nokta kullanıcıya soruldu. v3 koddan sonra yazıldı, [rapor](raporlar/P13_rapor.md) sapma 1 | `4819cec` |
-| 1 Oca | P-2.11, P-2.19 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | P14 v2, `reporting.md` bölüm 4, 5, 10 ve `dashboard.md` bölüm 4: "Raporlara git" sayıların altında ayrı satır, ana sayfadan açılışta ek istek yok, tuvalden ayrılan üç yer; 05 §8: ekran 20'de `InfoRow` yok | P14 kodlanmadan önce üç nokta kullanıcıya soruldu, [rapor](raporlar/P14_rapor.md) | ⏳ |
+| 1 Oca | P-2.11, P-2.19 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | P14 v2, `reporting.md` bölüm 4, 5, 10 ve `dashboard.md` bölüm 4: "Raporlara git" sayıların altında ayrı satır, ana sayfadan açılışta ek istek yok, tuvalden ayrılan üç yer; 05 §8: ekran 20'de `InfoRow` yok | P14 kodlanmadan önce üç nokta kullanıcıya soruldu, [rapor](raporlar/P14_rapor.md) | `351a662` |
+| 1 Oca | P-2.20 | Claude Code (masaüstü), Claude Opus 5.6 | Durum tespiti, altı soru, `test-plan.md`, P15, P16 | Kullanıcı altı öneriyi de kabul etti. Sonra iki repoda da kod dondurma olmayacağını söyledi, "API 2 Ocak'tan sonra değişmez" önerisi bırakıldı | ⏳ |
+| 1 Oca | P-2.2, P-2.5 (düzeltme) | Claude Code (masaüstü), Claude Opus 5.6 | `AGENTS.md`, `PLAN.md` ve `01`: kod dondurma cümleleri kalktı | Kullanıcı kararı (M44) | ⏳ |

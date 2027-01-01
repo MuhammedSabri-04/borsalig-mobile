@@ -158,7 +158,7 @@ Demo 4–8 Ocak 2027 arasında. Ayrıntı ve kayma planı `PLAN.md` "Takvim"de.
 | 22–30 Ara | Sadece web |
 | 31 Ara | Faz 2 – 05, 07, 08, 09 ve API kontrolü (G2) |
 | 1 Oca | Faz 3 – İskelet ve auth |
-| 2 Oca | Faz 4 – Piyasa, emir, portföy. Akşam web `main` donar |
+| 2 Oca | Faz 4 – Piyasa, emir, portföy |
 | 3 Oca | Faz 5 – Lig, izleme listesi, alarm, bildirim |
 | 4 Oca | Faz 6 – Dashboard, profil, ayarlar, yönetim ekranları |
 | 5 Oca | Faz 7 – Test, izlenebilirlik, teslim |

@@ -222,7 +222,7 @@ Tarih: … · Prompt sürümü: v1 · Model / araç: … · Commit: (commit'ten 
 | Dosya | İçerik | Durum |
 |---|---|---|
 | [01-project-setup.md](01-project-setup.md) | `PLAN.md`, `AGENTS.md`, `CLAUDE.md` (P-1.1, P-1.2) | ✅ 17 Ara |
-| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01–09 ve 10 iskeleti ✅ (05, 07, 08, 09: P-2.11–P-2.14, 30 Ara). Faz 3 dokümanları ✅ (P-2.15, 30 Ara). Faz 4 dokümanları ✅ (P-2.16, 30 Ara). Faz 5 dokümanları ✅ (P-2.17, bildirim silme P-2.18, 31 Ara). Faz 6 dokümanları ✅ (P-2.19, 1 Oca) |
+| [02-documentation.md](02-documentation.md) | Temel dokümanlar 01–10 (P-2.x) | 01–09 ve 10 iskeleti ✅ (05, 07, 08, 09: P-2.11–P-2.14, 30 Ara). Faz 3 dokümanları ✅ (P-2.15, 30 Ara). Faz 4 dokümanları ✅ (P-2.16, 30 Ara). Faz 5 dokümanları ✅ (P-2.17, bildirim silme P-2.18, 31 Ara). Faz 6 dokümanları ✅ (P-2.19, 1 Oca). Faz 7 dokümanları ✅ (P-2.20, 1 Oca) |
 
 ### Kod prompt'ları
 
@@ -243,8 +243,8 @@ Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşi
 | [P12](P12_role-management.md) | Rol yönetimi (`role-management`) | 6 | 15 Roller ve yetkiler | P04, P10 | FR-ROLE-01…06 · FR-MOB-05, 06, 08, 09, 13 · INV-08 · NFR-MOB-01, 02, 06 | Çalıştırıldı (1 Oca, [rapor](raporlar/P12_rapor.md)) |
 | [P13](P13_market-management.md) | Piyasa ve varlık yönetimi (`market-management`) | 6 | 16 Piyasa yönetimi, Varlık ekle/düzenle, Duyuru yaz/düzenle | P05, P09B, P10 | FR-MKT-10…13 · FR-SIM-08…11 · FR-ANN-02…05 · FR-MOB-08, 09, 13, 14 · NFR-MOB-01, 02, 06 | Çalıştırıldı (1 Oca, [rapor](raporlar/P13_rapor.md)) |
 | [P14](P14_reporting.md) | Raporlar (`reporting`) | 6 | 20 Raporlar | P05, P10 | FR-RPT-01, 04 · FR-MOB-08, 09, 13 · NFR-MOB-01, 02, 06, 11 | Çalıştırıldı (1 Oca, [rapor](raporlar/P14_rapor.md)) |
-| P15 | Test (`testing`) | 7 | `test/`, `docs/test-plan.md` | P03–P14 | INV, NFR-MOB | Planlandı |
-| P16 | Yayın (`release`) | 7 | Release APK, kök `README.md` | P15 | NFR-MOB | Planlandı |
+| [P15](P15_testing.md) | Test ve tutarlılık (`testing`) | 7 | `test/`, `docs/test-plan.md` | P03–P14 | FR-AUTH-11 · FR-MOB-09 · INV-01, 03, 05 · NFR-MOB-01, 08, 09, 10 | Taslak (1 Oca) |
+| [P16](P16_release.md) | Yayın ve teslim (`release`) | 7 | Release APK, simge, kök `README.md`, demo provası | P15 | FR-MOB-12, 13 · NFR-MOB-05, 07, 08 | Taslak (1 Oca) |
 
 ### Birden çok prompt'a bölünen işler
 
@@ -260,7 +260,7 @@ Bir işin hangi parçasının hangi prompt'ta yapılacağı burada durur; prompt
 | Geliştirici modu (FR-MOB-13) | P03 `PermissionGate` desteği · P04 route korumasında | P06 İzleyici'nin 403 denemesi, testle · P10 anahtarı (sadece debug) ve aynı denemenin emülatörde yapılması |
 | Periyodik yenileme (FR-MOB-10) | P05 ortak kalıp, ekran 4 ve 5 | P06 emir formu ve portföy · P07 lig detayı (sadece süren ligde) · P09 okunmamış sayısı · P10 ana sayfa bölümleri (60 sn) · P13 yönetim listesi |
 | Sayfalı liste (FR-MOB-14) | P05 ortak kalıp, ekran 4 | P06 emirler ve işlemler · P07 ligler · P08 alarmlar · P09 bildirimler · P09B satır silme (`removeItem`) · P10 duyurular · P11 kullanıcılar · P13 varlık ve duyuru yönetimi |
-| Tablet düzeni (NFR-MOB-01), ertelendi (M40) | P04 yan menü | P05 4 → 5 · P07 9 → 11 · P11 kullanıcı listesi ve detayı |
+| Tablet düzeni (NFR-MOB-01) | P04 yan menü (600 dp) | P15 800×1280'de taşma denetimi. Yan yana düzen yapılmadı (M41) |
 | Varlık detayı (5) butonları | P05 ekranın kendisi | P06 "Al" ve "Sat" · P08 "Takip listesine ekle" ve "Alarm kur" |
 | Üst çubuk simgeleri | P04 üst çubuk | P08 alarm ve takip kısayolları · P09 zil ve rozet (FR-MOB-11) |
 | Ondalık sayı alanı | P07 başlangıç bakiyesi | P08 hedef fiyat · P13 varlık fiyatı |
