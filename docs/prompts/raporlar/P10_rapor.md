@@ -1,6 +1,6 @@
 # P10 raporu
 
-Tarih: 1 Oca 2027 · Prompt sürümü: v1 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: ⏳
+Tarih: 1 Oca 2027 · Prompt sürümü: v1 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: doküman `356409c`, kod `05dbf55`
 
 ## Adım sonuçları
 

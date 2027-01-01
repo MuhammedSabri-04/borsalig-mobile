@@ -10,7 +10,7 @@ tags: [borsalig, mobil, pdd, modül, auth]
 |---|---|---|---|
 | **Kayıt, giriş, oturum, çıkış** | Açılış, 1 Login, 2 Register, 3 Dashboard'un ilk hâli, Menü | [P04](../prompts/P04_authentication.md) | Yazıldı (30 Ara) |
 | **Profil: ad ve şifre değiştirme, çıkış** | 13 Profil, Şifre değiştir | [P10](../prompts/P10_dashboard.md) | Yazıldı, canlıda denendi (1 Oca) |
-| **Yönetim: kullanıcı listesi, ekleme, rol, pasifleştirme, silme** | 14 Kullanıcılar, Kullanıcı detayı, Kullanıcı ekle | [P11](../prompts/P11_user-management.md) | Dokümanı yazıldı (1 Oca) |
+| **Yönetim: kullanıcı listesi, ekleme, rol, pasifleştirme, silme** | 14 Kullanıcılar, Kullanıcı detayı, Kullanıcı ekle | [P11](../prompts/P11_user-management.md) | Kodu yazıldı ve denendi (1 Oca) |
 
 Her bölümde önce ilk parça, sonra "Profil" ve "Yönetim" alt başlıklarıyla eklenen parçalar durur. Alt başlığı olmayan metin ilk parçanındır.
 
@@ -182,7 +182,7 @@ Geri oklu sayfa, Menü → Yönetim → "Kullanıcılar".
 | Altta | "Kullanıcı ekle" (`USER_CREATE`) |
 | Boş | "Aramana uyan kullanıcı yok" · "Başka bir ad veya e-posta dene ya da süzgeci temizle." · "Süzgeci temizle" |
 
-İlk yüklemede iskelet satırlar, hatada `ErrorView`. Aşağı çekince "Kullanıcılar yenileniyor".
+İlk yüklemede iskelet satırlar, hatada `ErrorView`. Aşağı çekince "Kullanıcılar yenileniyor"; yenileme hata alırsa satırlar kalır, üstte "Kullanıcılar güncellenemiyor" şeridi çıkar.
 
 ### 14 Kullanıcı detayı (P11)
 
@@ -191,12 +191,12 @@ Geri oklu sayfa. Üst bantta ad, altında e-posta.
 | Öğe | Metin ve davranış |
 |---|---|
 | Bilgi satırları | "Durum": yeşil "Aktif" veya gri "Pasif" rozeti · "Rol" · "Kayıt": "15.12.2026 13:22" |
-| "Rolü değiştir" | Çerçeveli buton. Diyalog açar: dört rol açıklamasıyla, bugünkü rol seçili; "Vazgeç" ve "Rolü değiştir". Başka rol seçilmeden ikinci buton etkin değildir |
+| "Rolü değiştir" | Çerçeveli buton. Aynı başlıklı diyalog açar: dört rol açıklamasıyla, bugünkü rol seçili; "Vazgeç" ve "Rolü değiştir". Başka rol seçilmeden ikinci buton etkin değildir |
 | "Pasifleştir" / "Aktifleştir" | Çerçeveli buton. Pasifleştirmede onay: "Onur Çelik pasifleştirilsin mi?" · "Kullanıcı oturumdan çıkarılır, giriş yapamaz. Sonra yeniden aktifleştirebilirsin." · "Pasifleştir". Aktifleştirmede onay yoktur |
 | En altta | Kırmızı çerçeveli "Kullanıcıyı sil". Onay: "Kullanıcı silinsin mi?" · "Onur Çelik silinir. Bu işlem geri alınamaz." · "Kullanıcıyı sil" |
 | Kendi hesabı | Üç buton da yoktur. Yerinde gri not: "Bu senin hesabın. Adını ve şifreni Profil'den değiştirirsin." |
 
-SnackBar'lar: "Rol değiştirildi", "Kullanıcı pasifleştirildi", "Kullanıcı aktifleştirildi", "Kullanıcı silindi". Silinince listeye dönülür.
+İstek sürerken basılan butonda "Rol değiştiriliyor", "Pasifleştiriliyor", "Aktifleştiriliyor" veya "Kullanıcı siliniyor" yazar, üçü de kilitlidir. SnackBar'lar: "Rol değiştirildi", "Kullanıcı pasifleştirildi", "Kullanıcı aktifleştirildi", "Kullanıcı silindi". Silinince listeye dönülür. Yeniden okuma hata alırsa son bilgiler kalır, üstte "Kullanıcı güncellenemiyor" şeridi çıkar.
 
 ### 14 Kullanıcı ekle (P11)
 
@@ -208,9 +208,9 @@ Geri oklu form sayfası, zil yoktur.
 | Rol | Dört seçenek, her birinin altında açıklaması. Açılışta "Yatırımcı" seçili |
 | Buton | "Kullanıcıyı ekle", istek sürerken "Kullanıcı ekleniyor" |
 
-Başarıda SnackBar "Kullanıcı oluşturuldu", listeye dönülür ve liste baştan okunur.
+Hatalı alan varsa form başa kayar. Başarıda SnackBar "Kullanıcı oluşturuldu", listeye dönülür ve liste baştan okunur.
 
-**Rol açıklamaları:** Yatırımcı "Emir verir, lig kurar ve katılır" · İzleyici "Sadece görür, işlem yapamaz" · Piyasa Yöneticisi "Varlık, piyasa olayı ve duyuru yönetir" · Admin "Her şeyi yönetir, emir vermez". Bunlar başlangıç eşlemesini anlatır. Admin 15 Roller'de yetkileri değiştirirse metin değişmez, karar yine yetki koduyla verilir.
+**Rol açıklamaları** (seçeneklerin sırası da budur): Yatırımcı "Emir verir, lig kurar ve katılır" · İzleyici "Sadece görür, işlem yapamaz" · Piyasa Yöneticisi "Varlık, piyasa olayı ve duyuru yönetir" · Admin "Her şeyi yönetir, emir vermez". Bunlar başlangıç eşlemesini anlatır. Admin 15 Roller'de yetkileri değiştirirse metin değişmez, karar yine yetki koduyla verilir.
 
 **Tuvalden ayrılan yerler (13, 14):** Profil'deki "Kaydet" tuvalde çerçeveli, burada doludur (05 bölüm 8: birincil eylem). Pasifleştirme açıklaması sayfada değil onay diyaloğundadır, çünkü 02 onay ister. "Durum" düz metin değil rozettir. Kendi hesabındaki not tuvalde yoktur.
 
@@ -247,11 +247,12 @@ Mobil şifreyi doğrulamaz, rol ve yetki hesaplamaz. Bunların sahibi backend'di
 | Arama | 400 ms bekler, klavyede "ara"ya basınca beklemez. Ad ve e-postada arar, eşleştirmeyi backend yapar |
 | Rol süzgeci | Rol koduyla gider, "Tüm roller"de parametre gönderilmez |
 | Ekleme | E-posta ve adın boşlukları atılır, şifreninki atılmaz. Backend her role kişisel portföy de açar, mobil bunun için istek atmaz |
-| Rol ve aktiflik | Cevaptaki kullanıcı detayda ve listedeki satırda hemen görünür. Rol süzgeci seçiliyse ve yeni rol ona uymuyorsa liste baştan okunur |
+| Rol ve aktiflik | Cevaptaki kullanıcı detayda ve listedeki satırda hemen görünür. Rol süzgeci seçiliyse ve yeni rol ona uymuyorsa ya da kullanıcı listede yoksa liste baştan okunur |
 | Silme | Satır listeden çıkar, kaydırma yeri bozulmaz |
 | Etkilenen kullanıcı | Pasifleşen kullanıcının sıradaki isteği 401 alır ve çıkar. Rolü değişen kullanıcının menüsü sıradaki 403'te veya uygulaması öne gelince değişir (FR-USR-04) |
 | Kendi hesabı | `id` oturumdaki kullanıcınınkine eşitse üç buton çizilmez, geliştirici modunda da (06 bölüm 7) |
-| Cevap gelmezse | İstek yinelenmez. İşlem yapılmış olabilir, liste ve detay yeniden okunur |
+| Cevap gelmezse | İstek yinelenmez. İşlem yapılmış olabilir, liste ve detay yeniden okunur. Kullanıcı gerçekten silinmişse detayda `ErrorView` görünür |
+| Geç gelen okuma | Liste veya detay okunurken işlem yapıldıysa o cevap eskidir, yeniden istenir. Yoksa eski rol ekrana geri dönerdi |
 
 Backend'deki dört yazma işleminin (ekle, rol, aktiflik, sil) dördü de bu ekrandadır.
 
