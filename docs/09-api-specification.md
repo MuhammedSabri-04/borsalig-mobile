@@ -1330,9 +1330,9 @@ print(f"fark yok ({len(sema)} endpoint, {len(modeller)} model)" if fark == [[], 
 
 | Rol | `permissions` sayısı | 200 dönmeli | 403 dönmeli | Sonuç |
 |---|---|---|---|---|
-| Admin | 15 | `GET /admin/roles` | `GET /portfolios` | ⏳ |
-| Piyasa Yöneticisi | 10 | `GET /admin/simulator` | `GET /admin/users` | ⏳ |
-| Yatırımcı | 8 | `GET /portfolios` | `GET /admin/reports` | ⏳ |
-| İzleyici | 1 | `GET /leagues?scope=all` | `GET /watchlists` | ⏳ |
+| Admin | 15 | `GET /admin/roles` | `GET /portfolios` | ✅ 2 Oca |
+| Piyasa Yöneticisi | 10 | `GET /admin/simulator` | `GET /admin/users` | ✅ 2 Oca |
+| Yatırımcı | 8 | `GET /portfolios` | `GET /admin/reports` | ✅ 2 Oca |
+| İzleyici | 1 | `GET /leagues?scope=all` | `GET /watchlists` | ✅ 2 Oca |
 
 Sayılar varsayılan yetki eşlemesine göredir. Admin bir rolün yetkilerini değiştirdiyse farklı çıkar, bu hata değildir.

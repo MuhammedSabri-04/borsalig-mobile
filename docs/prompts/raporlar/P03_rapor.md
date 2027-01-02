@@ -16,7 +16,7 @@ Tarih: 30 Ara 2026 · Prompt sürümü: v2 · Model / araç: Claude Code (masaü
 | 8 Provider'lar | geçti | |
 | 9 Ortak widget'lar | geçti | |
 | 10 Uygulama ve açılış | geçti | `test/widget_test.dart` silindi |
-| 11 [İNSAN] Emülatör denemesi | kısmen | 11.1–11.3: kullanıcı 30 Ara'da Android Studio'dan `Pixel_8`'de çalıştırdı; petrol zeminde "BorsaLig" yeni yazı tipiyle göründü, günlükte hata yok. 11.4 (adressiz çalıştırma) emülatörde denenmedi. Kablolu telefon denenmedi. Önceki not: Ajan yazı tiplerinden önce `Pixel_8`'de release APK ile ön deneme yaptı: açıldı, hata yok, uygulama listesinde "BorsaLig" yazıyor. Adres verilmeden çalıştırma emülatörde denenmedi, widget testi var |
+| 11 [İNSAN] Emülatör denemesi | geçti | 11.1–11.3: kullanıcı 30 Ara'da Android Studio'dan `Pixel_8`'de çalıştırdı; petrol zeminde "BorsaLig" yeni yazı tipiyle göründü, günlükte hata yok. 11.4 (adressiz çalıştırma) 2 Oca'da emülatörde görüldü (P16 adım 7). Kablolu telefonda 31 Ara'da çalıştı (P07). Önceki not: Ajan yazı tiplerinden önce `Pixel_8`'de release APK ile ön deneme yaptı: açıldı, hata yok, uygulama listesinde "BorsaLig" yazıyor. Adres verilmeden çalıştırma emülatörde denenmedi, widget testi var |
 | 12 Doğrulama | geçti | K12 dışında |
 
 ## Kabul kriterleri
@@ -34,7 +34,7 @@ Tarih: 30 Ara 2026 · Prompt sürümü: v2 · Model / araç: Claude Code (masaü
 | K9 | `grep -c` yetki kodu | `22` | `22` | ✅ |
 | K10 | `grep` modül adresi | Boş | Boş | ✅ |
 | K11 | `grep` test adı | Boş | Boş | ✅ |
-| K12 | [İNSAN] adım 11 | Dört madde görüldü | Üçü görüldü. 11.4 emülatörde denenmedi; aynı sayfanın testi var (`test/app_test.dart`, NFR-MOB-05) | ⏳ |
+| K12 | [İNSAN] adım 11 | Dört madde görüldü | Üçü 30 Ara'da, 11.4 2 Oca'da görüldü (P16 adım 7). Aynı sayfanın testi de var (`test/app_test.dart`, NFR-MOB-05) | ✅ |
 
 ## Değişen ve oluşan dosyalar
 

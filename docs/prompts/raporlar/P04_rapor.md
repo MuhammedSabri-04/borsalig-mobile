@@ -30,7 +30,7 @@ Tarih: 30 Ara 2026 · Prompt sürümü: v3 · Model / araç: Claude Code (masaü
 | K7 | `grep` `expiresAt`, `role` | Boş | Boş | ✅ |
 | K8 | Gereksinim numaraları | Hepsi "var" | Hepsi "var". İlk çalıştırmada FR-AUTH-07 "YOK" çıktı: test adı döngüde değişkenle yazılmıştı, düz yazıya çevrildi | ✅ |
 | K9 | P03'teki K11 komutu | Boş | Boş | ✅ |
-| K10 | [İNSAN] adım 9 | İlk dokuz madde görüldü | 1, 3, 4 ve 5 görüldü. 2, 6, 7, 8 ve 9 bildirilmedi | ⏳ |
+| K10 | [İNSAN] adım 9 | İlk dokuz madde görüldü | 1, 3, 4 ve 5 görüldü (30 Ara). 2, 6, 7, 8 ve 9 telefonda görüldü (2 Oca, P16 adım 7) | ✅ |
 
 Ek kontrol: üç kritik satır geçici olarak bozuldu. `push` ile açık sayfanın denetimi ve 401'de şifrenin silinmesi testlerde yakalandı. Yatay yan menünün dokunma alanı önce yakalanmadı, testine ölçüm eklendi, sonra yakalandı. Satırlar geri alındı.
 
@@ -41,14 +41,14 @@ E-posta ve şifre yazılmaz. Kullanıcının bildirdiği sonuç: canlı sunucuda
 | Madde | Sonuç |
 |---|---|
 | 1 Kayıt | ✅ |
-| 2 Sunucu uyanıyor metni | ⏳ |
+| 2 Sunucu uyanıyor metni | ✅ 2 Oca |
 | 3 Kapatıp açma | ✅ |
 | 4 Uçak modu | ✅ |
 | 5 Yanlış şifre, kayıtlı e-posta | ✅ |
-| 6 Pasifleştirme | ⏳ |
-| 7 Klavye, Türkçe menü, koyu tema | ⏳ |
-| 8 Dört rol | ⏳ |
-| 9 Release APK | ⏳ |
+| 6 Pasifleştirme | ✅ 2 Oca |
+| 7 Klavye, Türkçe menü, koyu tema | ✅ 2 Oca |
+| 8 Dört rol | ✅ 2 Oca |
+| 9 Release APK | ✅ 2 Oca |
 | 10 Yerel backend (isteğe bağlı) | ⏳ |
 
 ## Değişen ve oluşan dosyalar

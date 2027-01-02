@@ -17,7 +17,7 @@ flowchart LR
     R --> N["Neon<br/>PostgreSQL"]
 ```
 
-Tek canlı backend vardır. Web arayüzü ve mobil uygulama aynı `/api/v1`'i ve aynı veritabanını kullanır: telefonda verilen emir web'de de görünür. Mobilin kendi sunucusu, kendi veritabanı ve mağaza yayını yoktur; teslim edilen şey APK dosyasıdır.
+Tek canlı backend vardır. Web arayüzü ve mobil uygulama aynı `/api/v1`'i ve aynı veritabanını kullanır: telefonda verilen emir web'de de görünür. Mobilin kendi sunucusu, kendi veritabanı ve mağaza yayını yoktur; teslim edilen şey APK dosyasıdır. APK, GitHub'da sürüm adıyla (`v1.0.0`) açılan release'in ekinde de durur (M45).
 
 ## 2. Canlı ortam
 
@@ -116,7 +116,7 @@ Geri almak için aynı komutta yolun yerine `$null` yazılır. Paketler yeniden 
 | Çalıştır, yerel backend | `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api/v1` | Denenmedi. İsteğe bağlı (P04 9.10), teslim için gerekmez |
 | Debug APK | `flutter build apk --debug --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1` | ✅ İlk derleme 341 sn sürdü, dosya 159 MB |
 | Release APK | `flutter build apk --release --dart-define=API_BASE_URL=https://borsalig.onrender.com/api/v1` | ✅ İlk derleme 195 sn, P03'te 85 sn sürdü, dosya 47,0 MB. `INTERNET` izni var, emülatörde açıldı |
-| Bağlı cihaza kur | `flutter install --release` | P16 adım 6'da denenir |
+| Bağlı cihaza kur | `flutter install --release` | ✅ Gerçek telefonda, Android 13 (2 Oca, P16). Önce eski uygulamayı kaldırır, yeniden giriş yapılır |
 | Bağlı cihazlar | `flutter devices` | ✅ Komut çalışıyor. Denendiğinde bağlı Android cihaz yoktu |
 
 Tablet emülatörü kurulmaz (M41).
@@ -217,6 +217,6 @@ P16'da çalıştırılır, sonuç bitiş raporuna yazılır.
 ## 10. Açık noktalar
 
 - İmza seçeneği (bölüm 5): kapandı (1 Oca). Debug anahtarı, M42.
-- `flutter install --release`: P16 adım 6'da denenir, sonuç bölüm 6'ya yazılır.
+- `flutter install --release`: kapandı (2 Oca), telefonda denendi.
 - Yerel `http://` adresiyle çalıştırma: denenmedi. İsteğe bağlı (P04 9.10), teslim için gerekmez.
 - Uygulama simgesi: kapandı (1 Oca). Üç çubuklu işaret, M43. Dosyaları P16 adım 3'te üretilir.

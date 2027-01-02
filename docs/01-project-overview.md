@@ -62,7 +62,7 @@ Dört global rol vardır. Her kullanıcının tek bir rolü olur, kayıt olan ku
 
 ## 4. Kapsam
 
-**Modüller** (web `requirements.md` önekleri, 147 FR; ayrıca 32 NFR):
+**Modüller** (web `requirements.md` önekleri, 149 FR; ayrıca 37 NFR):
 
 | Önek | Modül | FR |
 |---|---|---|
@@ -76,11 +76,11 @@ Dört global rol vardır. Her kullanıcının tek bir rolü olur, kayıt olan ku
 | LGE | Ligler | 25 |
 | WCH | İzleme listesi | 8 |
 | ALR | Fiyat alarmı | 9 |
-| NTF | Bildirim | 6 |
+| NTF | Bildirim | 8 |
 | ANN | Duyuru | 5 |
 | RPT | Raporlar | 4 |
 
-Bunlara 32 fonksiyonel olmayan gereksinim (NFR-SEC, API, TST, CI) ve 8 invariant (INV-01…08) eklenir. Mobile özel gereksinimler [02](02-functional-requirements.md)'de.
+Bunlara 37 fonksiyonel olmayan gereksinim (NFR-SEC, API, TST, CI, WEB) ve 8 invariant (INV-01…08) eklenir. Mobile özel gereksinimler [02](02-functional-requirements.md)'de.
 
 **Ekranlar** (20; `Mobil.txt` en az 15 ister). P1 ekranları kayma olsa da kesilmez, P2'ler sadeleşebilir (`PLAN.md` "Takvim").
 

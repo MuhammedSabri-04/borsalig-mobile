@@ -12,7 +12,7 @@
 
 Uygulama simgesi, release APK, kök `README.md`, kalan elle denemeler, şart listesi ve demo provası. Karşılanan gereksinimler: FR-MOB-12 (sürüm ve adres bilgisi), FR-MOB-13 (release'te yok) · NFR-MOB-05, 07, 08.
 
-**Bu prompt'ta yoktur:** mağazaya veya internete APK koyma · kendi imza anahtarı (M42) · açılış ekranını (splash) değiştirme · `ios/` klasörünü ve kullanılmayan `cupertino_icons` paketini silme (sorulmadı, zararı yok) · yeni ekran.
+**Bu prompt'ta yoktur:** mağazaya APK koyma · kendi imza anahtarı (M42) · açılış ekranını (splash) değiştirme · `ios/` klasörünü ve kullanılmayan `cupertino_icons` paketini silme (sorulmadı, zararı yok) · yeni ekran.
 
 **Öncekinden gelir (P03–P15):** `android/app/src/main/AndroidManifest.xml` (`INTERNET`, `allowBackup`, ad), `AppConfig.version`, `AppColors.band`, `AppColors.accent`, `AppColors.onBand`, `RankBarsIndicator` (çubuk oranları), P15'in denetim betikleri (10 bölüm 7).
 **Sonrakine kalır:** Son prompt'tur.
@@ -87,7 +87,7 @@ Ekran görüntüleri: `docs/images/` altında sekiz PNG: `ana-sayfa`, `piyasalar
 
 1. `lib/`, `test/` ve `pubspec.yaml`'ı değiştirme.
 2. Şifre, token, gerçek e-posta, davet kodu veya imza anahtarını dosyaya, rapora veya görüntüye koyma.
-3. APK'yı repoya ekleme veya bir yere yükleme.
+3. APK'yı repoya dosya olarak ekleme. Yükleneceği tek yer adım 12'deki GitHub Release'tir (M45).
 4. Kanıtı olmayan şartı işaretleme.
 5. Hesap açma ve giriş yapma; bunları kullanıcı yapar.
 6. 09 bölüm 5.4'teki boşluk farkına dokunma.
@@ -115,7 +115,7 @@ Ekran görüntüleri: `docs/images/` altında sekiz PNG: `ana-sayfa`, `piyasalar
 10. **[AJAN] Şart kontrolü**: PLAN'daki her kutu kanıtıyla işaretlenir: dosya, K kriteri veya test planı satırı. Ödev metni (`Mobil.txt`) baştan okunur, listede olmayan şart varsa eklenir. "Excel girişi" kutusunu kullanıcı söyler.
     Kontrol: K10 ve K11 → beklenen çıktı
 11. **[İNSAN] Demo provası**: `docs/test-plan.md` bölüm 16, D1–D11, sırayla ve bir gün önceden.
-12. **[İNSAN] Teslim**: Kullanıcı commit ve push'u ister. GitHub'da README'nin görüntüleri açılır, repoyu hoca görebilir (herkese açık veya erişim verilmiş).
+12. **[İNSAN] Teslim**: Kullanıcı commit ve push'u ister. GitHub'da README'nin görüntüleri açılır, repoyu hoca görebilir (herkese açık veya erişim verilmiş). Push'tan sonra `v1.0.0` adıyla GitHub Release açılır, adım 4'ün APK'sı ekine konur (M45).
 13. **[AJAN] Doğrulama**: Bölüm 5'teki komutlar çalıştırılır, gerçek çıktı rapora yazılır.
 
 ## 5. Kabul kriterleri
@@ -139,6 +139,7 @@ Komutu uzun olan kriterlerin komutu tablonun altındadır. K7 PowerShell'de, di�
 | K13 | 7, 11 | `grep -c "| denenmedi |" docs/test-plan.md` | `0`; isteğe bağlı 9.10 denenmediyse `1` |
 | K14 | 11 | [İNSAN] adım 11 | On bir madde geçti |
 | K15 | 12 | [İNSAN] adım 12 | README GitHub'da görüntüleriyle açıldı |
+| K16 | 12 | GitHub'daki `v1.0.0` release'inin APK'sı indirilir, `sha256sum` | `build/app/outputs/flutter-apk/app-release.apk` ile aynı |
 
 ```bash
 # K5
@@ -194,3 +195,4 @@ $sdk = "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0"; $apk = "build\app\out
 ## Sürüm notları
 
 - v1 (1 Oca 2027): ilk yazım. K5, K6'nın ikinci komutu, K7 ve K11 bugünkü kod ve 30 Ara'nın release APK'sıyla denendi, çalışıyor. Simgenin ölçüsü geçici klasörde beş boyda ve yuvarlak maskeyle çizildi, çubuklar kesilmiyor.
+- v2 (2 Oca 2027): kullanıcının isteğiyle APK GitHub Release olarak yayınlanır (M45). Bölüm 1, YAPMA 3, adım 12 ve K16 buna göre değişti; diğer adımlar aynı.

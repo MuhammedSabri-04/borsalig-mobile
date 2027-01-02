@@ -15,7 +15,7 @@ Prompt: `prompts/02-documentation.md` (P-2.20). Otomatik testler burada yazmaz; 
 - E-posta, şifre ve davet kodu bu dosyaya yazılmaz.
 - Roller: **Y** Yatırımcı, **İ** İzleyici, **PY** Piyasa Yöneticisi, **A** Admin. "—" rolün önemi yok demektir.
 
-**Özet (2 Oca 2027):** 113 senaryo. 101'i geçti, 12'si denenmedi. Demo provasının 11 maddesi bu sayının dışındadır, hiçbiri denenmedi.
+**Özet (2 Oca 2027):** 113 senaryo. 112'si geçti, 1'i denenmedi (isteğe bağlı yerel backend). Demo provasının 11 maddesi bu sayının dışındadır, hiçbiri denenmedi.
 
 ## 2. Kurulum ve iskelet
 
@@ -26,26 +26,26 @@ Cihaz: `Pixel_8` emülatörü.
 | Emülatörde çalıştırma | NFR-MOB-07 | — | Emülatörü aç, uygulamayı canlı adresle çalıştır | Derlenir ve açılır | geçti | 30 Ara | [P03](prompts/raporlar/P03_rapor.md) 11.1 |
 | Açılış ekranı | NFR-MOB-07 | — | Uygulamayı aç | Petrol zeminde "BorsaLig", konsolda hata yok | geçti | 30 Ara | [P03](prompts/raporlar/P03_rapor.md) 11.2 |
 | Uygulamanın adı | NFR-MOB-07 | — | Cihazın uygulama listesine bak | Simgenin altında "BorsaLig" | geçti | 30 Ara | [P03](prompts/raporlar/P03_rapor.md) 11.3 |
-| Adres verilmeden çalıştırma | NFR-MOB-05 | — | `flutter run` komutunu `--dart-define` olmadan çalıştır | "API adresi verilmedi" hata sayfası | denenmedi | — | [P03](prompts/raporlar/P03_rapor.md) 11.4 |
+| Adres verilmeden çalıştırma | NFR-MOB-05 | — | `flutter run` komutunu `--dart-define` olmadan çalıştır | "API adresi verilmedi" hata sayfası | geçti | 2 Oca | [P16](prompts/raporlar/P16_rapor.md) adım 7, P03 11.4 |
 
 ## 3. Kimlik doğrulama
 
-Modül: [user-management](modules/user-management.md). Cihaz: `Pixel_8` emülatörü.
+Modül: [user-management](modules/user-management.md). Cihaz: `Pixel_8` emülatörü; 2 Oca satırları gerçek telefon (Android 13), release APK.
 
 | Senaryo | Gereksinim | Rol | Adımlar | Beklenen | Sonuç | Tarih | Kaynak |
 |---|---|---|---|---|---|---|---|
 | Kayıt | FR-AUTH-01, 02 | Y | Yeni bir örnek e-postayla kayıt ol | Ana sayfada adın ve "Yatırımcı" | geçti | 30 Ara | [P04](prompts/raporlar/P04_rapor.md) 9.1 |
-| Uyuyan sunucu | FR-MOB-03 | — | Sunucu 15 dakikadan uzun süre kullanılmamışken giriş yap | 10 saniye sonra "Sunucu uyanıyor…" | denenmedi | — | [P04](prompts/raporlar/P04_rapor.md) 9.2 |
+| Uyuyan sunucu | FR-MOB-03 | — | Sunucu 15 dakikadan uzun süre kullanılmamışken giriş yap | 10 saniye sonra "Sunucu uyanıyor…" | geçti | 2 Oca | [P16](prompts/raporlar/P16_rapor.md) adım 7, P04 9.2 |
 | Oturum sürer | FR-MOB-02 | Y | Uygulamayı tamamen kapat, aç | Login görünmeden ana sayfa | geçti | 30 Ara | [P04](prompts/raporlar/P04_rapor.md) 9.3 |
 | Açılışta internet yok | FR-MOB-02 | Y | Uçak modunda aç. Modu kapat, "Tekrar dene"ye bas | Önce "Tekrar dene" ve "Çıkış yap", sonra ana sayfa | geçti | 30 Ara | [P04](prompts/raporlar/P04_rapor.md) 9.4 |
 | Hatalı giriş ve aynı e-posta | FR-AUTH-03, 06, 15 | Y | Çıkış yap, yanlış şifreyle gir, aynı e-postayla kayıt dene | "E-posta veya şifre hatalı", e-posta yerinde, şifre boş; "Bu e-posta kayıtlı" | geçti | 30 Ara | [P04](prompts/raporlar/P04_rapor.md) 9.5 |
-| Pasifleşen hesap | FR-AUTH-11 | Y | Girişliyken Admin hesabı webden pasifleştirsin, uygulamayı arkaya alıp öne getir. Sonra hesabı aktifleştir | Login açılır, "Hesabınız pasif" | denenmedi | — | [P04](prompts/raporlar/P04_rapor.md) 9.6 |
-| Klavye, Türkçe menü, koyu tema | NFR-MOB-01, 06 | — | Kayıt formunda klavye açıkken kaydır, e-postaya uzun bas, koyu temaya geç | Butona ulaşılır, menü Türkçe, yazılar okunur | denenmedi | — | [P04](prompts/raporlar/P04_rapor.md) 9.7 |
-| Dört rolle giriş | FR-MOB-09 | Hepsi | Dört demo hesabıyla sırayla gir | Her birinde doğru rol adı ve kendi menüsü | denenmedi | — | [P04](prompts/raporlar/P04_rapor.md) 9.8 |
-| Release APK ile giriş | NFR-MOB-05, 07 | Y | Release APK'yı derle, `flutter install --release` ile kur, giriş yap | Giriş yapılır, veriler gelir | denenmedi | — | [P04](prompts/raporlar/P04_rapor.md) 9.9 |
+| Pasifleşen hesap | FR-AUTH-11 | Y | Girişliyken Admin hesabı webden pasifleştirsin, uygulamayı arkaya alıp öne getir. Sonra hesabı aktifleştir | Login açılır, "Hesabınız pasif" | geçti | 2 Oca | [P16](prompts/raporlar/P16_rapor.md) adım 7, P04 9.6 |
+| Klavye, Türkçe menü, koyu tema | NFR-MOB-01, 06 | — | Kayıt formunda klavye açıkken kaydır, e-postaya uzun bas, koyu temaya geç | Butona ulaşılır, menü Türkçe, yazılar okunur | geçti | 2 Oca | [P16](prompts/raporlar/P16_rapor.md) adım 7, P04 9.7 |
+| Dört rolle giriş | FR-MOB-09 | Hepsi | Dört demo hesabıyla sırayla gir | Her birinde doğru rol adı ve kendi menüsü | geçti | 2 Oca | [P16](prompts/raporlar/P16_rapor.md) adım 7, P04 9.8 |
+| Release APK ile giriş | NFR-MOB-05, 07 | Y | Release APK'yı derle, `flutter install --release` ile kur, giriş yap | Giriş yapılır, veriler gelir | geçti | 2 Oca | [P16](prompts/raporlar/P16_rapor.md) adım 6.1, P04 9.9 |
 | Yerel backend (isteğe bağlı) | NFR-MOB-05 | Y | Debug uygulamayı `http://10.0.2.2:8080/api/v1` ile çalıştır | Giriş yapılır | denenmedi | — | [P04](prompts/raporlar/P04_rapor.md) 9.10 |
 
-Pasifleşen hesabın bir kısmı P11 7.5'te görüldü (hesap sıradaki istekte çıktı, yeniden giremedi). Öne gelince çıkma ve mesaj ayrıca bildirilmediği için satır "denenmedi" kalır. Dört rol P10–P14'ün denemelerinde de kullanıldı, ama dördüyle art arda giriş ve rol adları bildirilmedi.
+Pasifleşen hesabın bir kısmı P11 7.5'te de görüldü (hesap sıradaki istekte çıktı, yeniden giremedi). Dört rol P10–P14'ün denemelerinde de kullanıldı.
 
 ## 4. Piyasa ve varlık detayı
 
@@ -150,7 +150,7 @@ Modüller: [dashboard](modules/dashboard.md), [user-management](modules/user-man
 | Geliştirici moduyla 403 | FR-MOB-13, INV-08 | İ | Geliştirici modunu aç, "Al", emri gönder; modu kapat | "Bu işlem için yetkiniz yok"; sonra "Al" kaybolur | geçti | 1 Oca | [P10](prompts/raporlar/P10_rapor.md) 9.8 |
 | Yönetim özeti | FR-RPT-01 | PY, A | Ana sayfaya bak | Bugünkü işlem ve hacim | geçti | 1 Oca | [P10](prompts/raporlar/P10_rapor.md) 9.9 |
 | Animasyon kapalı | FR-MOB-16 | Y | Cihazın animasyonlarını kapat, giriş yap | Geçiş oynamadan ana sayfa | geçti | 1 Oca | [P10](prompts/raporlar/P10_rapor.md) 9.10 |
-| Ekran okuyucu | — | Y | TalkBack açıkken Piyasalar, Emir ver ve Portföy'ü dolaş | Satırlar tek cümle okunur, butonların adı söylenir | denenmedi | — | [05](05-ui-ux-guidelines.md) bölüm 13 |
+| Ekran okuyucu | — | Y | TalkBack açıkken Piyasalar, Emir ver ve Portföy'ü dolaş | Satırlar tek cümle okunur, butonların adı söylenir | geçti | 2 Oca | [P16](prompts/raporlar/P16_rapor.md) adım 7, [05](05-ui-ux-guidelines.md) bölüm 13 |
 
 ## 10. Kullanıcı yönetimi
 
@@ -215,10 +215,10 @@ Yetkinin backend'de de uygulandığını gösterir. Swagger'da yapılır, adıml
 
 | Senaryo | Gereksinim | Rol | Adımlar | Beklenen | Sonuç | Tarih | Kaynak |
 |---|---|---|---|---|---|---|---|
-| Admin'in izinleri | INV-08 | A | `GET /users/me`, `GET /admin/roles`, `GET /portfolios` | 15 yetki; 200; 403 | denenmedi | — | [09](09-api-specification.md) bölüm 10 |
-| Piyasa Yöneticisi'nin izinleri | INV-08 | PY | `GET /users/me`, `GET /admin/simulator`, `GET /admin/users` | 10 yetki; 200; 403 | denenmedi | — | [09](09-api-specification.md) bölüm 10 |
-| Yatırımcı'nın izinleri | INV-08 | Y | `GET /users/me`, `GET /portfolios`, `GET /admin/reports` | 8 yetki; 200; 403 | denenmedi | — | [09](09-api-specification.md) bölüm 10 |
-| İzleyici'nin izinleri | INV-08 | İ | `GET /users/me`, `GET /leagues?scope=all`, `GET /watchlists` | 1 yetki; 200; 403 | denenmedi | — | [09](09-api-specification.md) bölüm 10 |
+| Admin'in izinleri | INV-08 | A | `GET /users/me`, `GET /admin/roles`, `GET /portfolios` | 15 yetki; 200; 403 | geçti | 2 Oca | [P16](prompts/raporlar/P16_rapor.md) adım 7, [09](09-api-specification.md) bölüm 10 |
+| Piyasa Yöneticisi'nin izinleri | INV-08 | PY | `GET /users/me`, `GET /admin/simulator`, `GET /admin/users` | 10 yetki; 200; 403 | geçti | 2 Oca | [P16](prompts/raporlar/P16_rapor.md) adım 7, [09](09-api-specification.md) bölüm 10 |
+| Yatırımcı'nın izinleri | INV-08 | Y | `GET /users/me`, `GET /portfolios`, `GET /admin/reports` | 8 yetki; 200; 403 | geçti | 2 Oca | [P16](prompts/raporlar/P16_rapor.md) adım 7, [09](09-api-specification.md) bölüm 10 |
+| İzleyici'nin izinleri | INV-08 | İ | `GET /users/me`, `GET /leagues?scope=all`, `GET /watchlists` | 1 yetki; 200; 403 | geçti | 2 Oca | [P16](prompts/raporlar/P16_rapor.md) adım 7, [09](09-api-specification.md) bölüm 10 |
 
 ## 15. Telefon ölçüleri
 

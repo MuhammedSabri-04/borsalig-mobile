@@ -8,7 +8,7 @@ tags: [borsalig, mobil, pdd, plan]
 > Ödev metni: `Mobil.txt` · Kod ve çalışma kuralları: [[AGENTS]] · Projenin bütün kararları: [BorsaLig.md (web reposu)](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/BorsaLig.md) · Web planı: [web PLAN.md](https://github.com/MuhammedSabri-04/borsalig-web/blob/main/docs/PLAN.md)
 > Bu plan sadece **borsalig-mobile** (Flutter uygulaması + PDD dokümantasyonu). Backend ve web arayüzü `borsalig-web` reposunda.
 
-**Şu an:** Faz 7 sürüyor: P15 bitti, sırada P16 var (release APK, simge, README, demo provası). Faz 1'de (G1, 21 Ara) 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34). 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Web tarafı 28 Ara'da bitti (web Faz 10), 30 Ara'da mobile geçildi ve prompt şablonu genişletildi (M37). Aynı gün Faz 2'de 05, 07, 08 ve 09 yazıldı (P-2.11–P-2.14), API'de eksik çıkmadı; Faz 3'ün dokümanları da yazıldı (P-2.15). P03'ün kodu da aynı gün yazıldı; uygulama emülatörde açıldı, kablolu telefon denemesi kaldı. P04'ün kodu da yazıldı (giriş, kayıt, otomatik giriş, çıkış, sayfa koruması, alt menü). Kullanıcı canlı sunucuda kayıt, giriş, oturumun sürmesi ve çıkışı emülatörde doğruladı, Faz 3 bitti (30 Ara). Faz 4'ün dokümanları yazıldı (P-2.16): üç modül dokümanı, P05 ve P06; API'de eksik çıkmadı. Dokümanlar commit'lendi (`9934477`). P05'in kodu 31 Ara'da yazıldı: Piyasalar ve varlık detayı. Kullanıcı ikisini emülatörde canlı sunucuyla denedi, sekiz madde de çalıştı. P06'nın kodu da 31 Ara'da yazıldı: emir verme, Emirlerim, işlem geçmişi, portföy (428 test geçiyor). Kullanıcı on maddeyi canlı sunucuyla denedi, hepsi çalıştı; Faz 4 bitti (31 Ara). Faz 5'in dokümanları aynı gün yazıldı (P-2.17): lig, izleme listesi ve alarm, bildirim modülleri ile P07, P08 ve P09; API'de eksik çıkmadı, dokümanlar commit'lendi (`d10f81b`). P07'nin kodu da 31 Ara'da yazıldı: ligler, koduyla katılma, lig formu, lig detayı ve sıralama (614 test geçiyor). Kullanıcı iki hesapla, gerçek telefonda ve canlı sunucuyla denedi, on madde de çalıştı. P08'in kodu da 31 Ara'da yazıldı: Takip ettiklerim, Takip listesine ekle, Fiyat alarmları, Alarm kur (742 test geçiyor). Kullanıcı canlı sunucuyla, telefonda denedi, dokuz madde de çalıştı. P09'un kodu da 31 Ara'da yazıldı: Bildirimler ekranı, zil ve okunmamış rozeti (806 test geçiyor). Kullanıcı canlı sunucuyla denedi, sekiz madde de çalıştı; Faz 5 bitti (31 Ara). Denemede bildirimin silinemediği görüldü, backend'de adresi yoktu (B21). Web'de aynı gün yazıldı ve canlıya çıktı; mobil dokümanları (P-2.18) ve P09B'nin kodu da yazıldı (847 test geçiyor). Kullanıcı 1 Oca'da canlı sunucuyla denedi, yedi madde de çalıştı. Faz 6'nın dokümanları 1 Oca'da yazıldı (P-2.19): beş modül dokümanı ve P10–P14; yeni backend isteği çıkmadı, dokümanlar commit'lendi (`eb16652`). P10'un kodu da 1 Oca'da yazıldı: ana sayfa, duyurular, profil, şifre değiştirme, ayarlar ve giriş geçişi (995 test geçiyor). Kullanıcı aynı gün denedi, on madde de çalıştı. P11'in kodu da 1 Oca'da yazıldı: kullanıcı listesi, arama, ekleme, rol değiştirme, pasifleştirme ve silme (1091 test geçiyor). Kullanıcı aynı gün denedi, sekiz madde de çalıştı. P12'nin kodu da 1 Oca'da yazıldı: Roller ve yetkiler ekranı (1139 test geçiyor). Kullanıcı aynı gün denedi, yedi madde de çalıştı. P13'ün kodu da 1 Oca'da yazıldı: Piyasa yönetimi, varlık ve duyuru formları, piyasa olayı, simülatör (1274 test geçiyor). Kullanıcı aynı gün denedi, sekiz madde de çalıştı. P14'ün kodu da 1 Oca'da yazıldı: Raporlar ekranı, iki grafik ve ana sayfadan bağlantısı (1306 test geçiyor). Kullanıcı aynı gün denedi, altı madde de çalıştı; Faz 6 bitti. Faz 7'nin dokümanları da 1 Oca'da yazıldı (P-2.20): önce dokümanlar, kod ve testler karşılaştırıldı, backend'de eksik çıkmadı; kararlar M41–M44. P15'in kodu 2 Oca'da yazıldı: eksik testler, `InstrumentRow` taşması, doküman düzeltmeleri (1400 test geçiyor). Kullanıcı aynı gün telefon ölçülerini denedi, üç madde de çalıştı. Sıradaki: P16. Kalan **[İNSAN]** denemeleri kodu engellemez: P04 9.2 ve 9.6–9.9 (Faz 2'den kalan dört rolle giriş 9.8'dir), P03 11.4. Hepsi `docs/test-plan.md`'de, P16'da yapılır
+**Şu an:** Faz 7 sürüyor: P15 bitti. P16'da simge, canlı şema denetimi, README, ekran görüntüleri, şart kontrolü ve telefonda release APK denemesi yapıldı (2 Oca). Kalan: demo provası ve en sonda son release APK. Faz 1'de (G1, 21 Ara) 01, 02, 03, 04, 06 ve 08 iskeleti yazıldı ve commit'lendi (`1f0a763`, `b4eeefd`). Faz 1 doküman işleri bitti. Ekran tasarımı 24 Ara'da yapıldı (M29–M34). 25 Ara'da temel dokümanlar `docs/` altına taşındı, 08 → 10 oldu ve kod prompt'larının biçimi değişti (M35, M36). Web tarafı 28 Ara'da bitti (web Faz 10), 30 Ara'da mobile geçildi ve prompt şablonu genişletildi (M37). Aynı gün Faz 2'de 05, 07, 08 ve 09 yazıldı (P-2.11–P-2.14), API'de eksik çıkmadı; Faz 3'ün dokümanları da yazıldı (P-2.15). P03'ün kodu da aynı gün yazıldı; uygulama emülatörde açıldı, kablolu telefon denemesi kaldı. P04'ün kodu da yazıldı (giriş, kayıt, otomatik giriş, çıkış, sayfa koruması, alt menü). Kullanıcı canlı sunucuda kayıt, giriş, oturumun sürmesi ve çıkışı emülatörde doğruladı, Faz 3 bitti (30 Ara). Faz 4'ün dokümanları yazıldı (P-2.16): üç modül dokümanı, P05 ve P06; API'de eksik çıkmadı. Dokümanlar commit'lendi (`9934477`). P05'in kodu 31 Ara'da yazıldı: Piyasalar ve varlık detayı. Kullanıcı ikisini emülatörde canlı sunucuyla denedi, sekiz madde de çalıştı. P06'nın kodu da 31 Ara'da yazıldı: emir verme, Emirlerim, işlem geçmişi, portföy (428 test geçiyor). Kullanıcı on maddeyi canlı sunucuyla denedi, hepsi çalıştı; Faz 4 bitti (31 Ara). Faz 5'in dokümanları aynı gün yazıldı (P-2.17): lig, izleme listesi ve alarm, bildirim modülleri ile P07, P08 ve P09; API'de eksik çıkmadı, dokümanlar commit'lendi (`d10f81b`). P07'nin kodu da 31 Ara'da yazıldı: ligler, koduyla katılma, lig formu, lig detayı ve sıralama (614 test geçiyor). Kullanıcı iki hesapla, gerçek telefonda ve canlı sunucuyla denedi, on madde de çalıştı. P08'in kodu da 31 Ara'da yazıldı: Takip ettiklerim, Takip listesine ekle, Fiyat alarmları, Alarm kur (742 test geçiyor). Kullanıcı canlı sunucuyla, telefonda denedi, dokuz madde de çalıştı. P09'un kodu da 31 Ara'da yazıldı: Bildirimler ekranı, zil ve okunmamış rozeti (806 test geçiyor). Kullanıcı canlı sunucuyla denedi, sekiz madde de çalıştı; Faz 5 bitti (31 Ara). Denemede bildirimin silinemediği görüldü, backend'de adresi yoktu (B21). Web'de aynı gün yazıldı ve canlıya çıktı; mobil dokümanları (P-2.18) ve P09B'nin kodu da yazıldı (847 test geçiyor). Kullanıcı 1 Oca'da canlı sunucuyla denedi, yedi madde de çalıştı. Faz 6'nın dokümanları 1 Oca'da yazıldı (P-2.19): beş modül dokümanı ve P10–P14; yeni backend isteği çıkmadı, dokümanlar commit'lendi (`eb16652`). P10'un kodu da 1 Oca'da yazıldı: ana sayfa, duyurular, profil, şifre değiştirme, ayarlar ve giriş geçişi (995 test geçiyor). Kullanıcı aynı gün denedi, on madde de çalıştı. P11'in kodu da 1 Oca'da yazıldı: kullanıcı listesi, arama, ekleme, rol değiştirme, pasifleştirme ve silme (1091 test geçiyor). Kullanıcı aynı gün denedi, sekiz madde de çalıştı. P12'nin kodu da 1 Oca'da yazıldı: Roller ve yetkiler ekranı (1139 test geçiyor). Kullanıcı aynı gün denedi, yedi madde de çalıştı. P13'ün kodu da 1 Oca'da yazıldı: Piyasa yönetimi, varlık ve duyuru formları, piyasa olayı, simülatör (1274 test geçiyor). Kullanıcı aynı gün denedi, sekiz madde de çalıştı. P14'ün kodu da 1 Oca'da yazıldı: Raporlar ekranı, iki grafik ve ana sayfadan bağlantısı (1306 test geçiyor). Kullanıcı aynı gün denedi, altı madde de çalıştı; Faz 6 bitti. Faz 7'nin dokümanları da 1 Oca'da yazıldı (P-2.20): önce dokümanlar, kod ve testler karşılaştırıldı, backend'de eksik çıkmadı; kararlar M41–M44. P15'in kodu 2 Oca'da yazıldı: eksik testler, `InstrumentRow` taşması, doküman düzeltmeleri (1400 test geçiyor). Kullanıcı aynı gün telefon ölçülerini denedi, üç madde de çalıştı. Sıradaki: P16. Kalan **[İNSAN]** denemeleri kodu engellemez: P04 9.2 ve 9.6–9.9 (Faz 2'den kalan dört rolle giriş 9.8'dir), P03 11.4. Hepsi `docs/test-plan.md`'de, P16'da yapılır
 
 **İşaretler:** `- [ ]` yapılacak · `- [x]` bitti · #birlikte = birlikte, adım adım yapılır · 🔗 = web projesini etkiler
 
@@ -72,6 +72,7 @@ Kod, modül ve prompt dokümanı commit'lendikten sonra yazılır. Commit sıras
 | M42 | Release imzası | ✅ Debug anahtarı | 1 Oca, kullanıcı kararı (08 bölüm 5, seçenek A). Ödevde imza veya mağaza şartı yok, APK kullanıcının telefonuna kurulur. |
 | M43 | Uygulama simgesi | ✅ Üç çubuk | 1 Oca, kullanıcı kararı. Yükleme göstergesindeki üç çubuk, petrol zemin. Yeni paket yok, ölçüsü P16 bölüm 3.2'de. |
 | M44 | Kod dondurma | ✅ Yok | 1 Oca, kullanıcı kararı, iki repo için. Backend demo haftasında da yayınlanabilir; `/api/v1`'de mevcut alan değişmez, sadece yeni alan eklenir. P16 teslimden önce canlı şemayı 09 ile yeniden karşılaştırır. |
+| M45 | GitHub Release | ✅ Var | 2 Oca, kullanıcı kararı. Release APK, GitHub'da `v1.0.0` release'inin ekinde yayınlanır. Repoya dosya olarak eklenmez, mağazaya konmaz (P16 v2). |
 
 **Web'den gelen kararlar (G1, 21 Ara):** Mobil ekranlar şu web kararlarına göre yazılır, burada tekrar tartışılmaz: K9 (web prompt şablonu; mobilde M36), K10 (kapalı piyasada emir kuyruğa girer, dört emir durumu), S2 (para 2, fiyat 4 hane), S3 (lig başlamadan emir yok), S4 (reddedilen emir saklanır), S5 (blokaj, kullanılabilir nakit ve adet), S6 (lig bitince bekleyen emirler iptal), S7 (çıkışta token sadece cihazdan silinir), S8 (geçmişi olan kullanıcı silinmez, pasifleşir), S9 (roller sabit, sadece yetki listesi değişir), S10 (tek sanal para birimi), S11 (hafta sonu kapalı, CRYPTO açık), S12 (kişisel portföy 100.000), S13 (ligden ayrılma, OWNER başlamamış ligi siler). 24 Ara'da eklenenler (web Faz 8): S15 (pasif varlığa alarm kurulamaz, izleme listesine eklenebilir), S16 (son aktif Admin pasifleştirilemez, silinemez, rolü değiştirilemez), S17 (canlıda ilk Admin veritabanında sorguyla yapılır, diğer rollerin hesaplarını Admin `POST /admin/users` ile açar). Ayrıntı: web `docs/requirements.md` "Açık sorular" ve web `PLAN.md`.
 
@@ -249,7 +250,7 @@ Sıra önemlidir: önce API (eksik çıkarsa web'in 2 Ocak akşamına kadar düz
 **API**
 - [x] 1. `09-api-specification.md`: canlı şemadan; her ekranın endpoint'i, istek ve cevap örnekleri, `ApiError` kodları
 - [x] 2. Her ekranın endpoint'i şemada var mı, alanlar 02 ile aynı mı (B1–B13, B17). Eksik varsa "Backend istekleri"ne yazılır ve hemen web'e bildirilir 🔗
-- [ ] 3. **[İNSAN]** Canlı adreste dört rolle giriş (Swagger). Adımlar 09'un son bölümünde
+- [x] 3. **[İNSAN]** Canlı adreste dört rolle giriş (Swagger). Adımlar 09'un son bölümünde (2 Oca, P16 adım 7)
 
 **Ekran, kod ve yayın kuralları**
 - [x] 4. `05-ui-ux-guidelines.md`: tasarım tuvalinden (M29) renk, tipografi, ortak widget'lar, Loading/Error/Empty, responsive kuralları, 20 ekran ve navigasyon akışı (Mermaid)
@@ -276,10 +277,10 @@ Sıra önemlidir: önce API (eksik çıkarsa web'in 2 Ocak akşamına kadar düz
 - [x] `services/`: `ApiClient` (dio, token ekleyen interceptor, `RootEntity`/`ApiError` çözümleme, 401'i bildirme; çıkış P04'te), `TokenStorage` (flutter_secure_storage), `SettingsStorage`
 - [x] `widgets/`: `LoadingView`, `ErrorView` (Tekrar dene), `EmptyState`, `PermissionGate`
 - [x] Yazı tipleri (P03 adım 3): Sofia Sans ve Sofia Sans Extra Condensed, `assets/fonts/`
-- [ ] **[İNSAN]** P03 emülatör denemesi (P03 adım 11, Android Studio anlatımı 08 bölüm 6). Emülatörde açıldı (30 Ara), kablolu telefonda çalıştı (31 Ara, P07 denemesi); adressiz çalıştırma kaldı
+- [x] **[İNSAN]** P03 emülatör denemesi (P03 adım 11, Android Studio anlatımı 08 bölüm 6). Emülatörde açıldı (30 Ara), kablolu telefonda çalıştı (31 Ara, P07 denemesi), adressiz çalıştırmada hata sayfası görüldü (2 Oca)
 - [x] `core/router/`: go_router, girişsiz kullanıcıyı login'e yönlendirme, yetki koduna göre route koruması ve alt menü (M6)
 - [x] Ekranlar: Login, Register, Dashboard (basit hâli), Menü. Otomatik giriş, çıkış (P04, 30 Ara)
-- [ ] **[İNSAN]** P04 emülatör denemesi, canlı sunucuyla (P04 adım 9). Kayıt, giriş, kapatıp açma, çıkış ve hata mesajları görüldü (30 Ara); pasifleştirme, klavye ve koyu tema, dört rol, release APK kaldı
+- [x] **[İNSAN]** P04 emülatör denemesi, canlı sunucuyla (P04 adım 9). Kayıt, giriş, kapatıp açma, çıkış ve hata mesajları görüldü (30 Ara); uyuyan sunucu, pasifleştirme, klavye ve koyu tema, dört rol, release APK telefonda görüldü (2 Oca)
 - [x] Testler: login validasyonu (widget), route guard, `ApiError` çözümleme
 - [x] Bitiş raporları (P03, P04), 10'a satırlar
 
@@ -358,12 +359,12 @@ Sıra önemlidir: önce API (eksik çıkarsa web'in 2 Ocak akşamına kadar düz
 ## Faz 7 – Test, izlenebilirlik, teslim (5 Oca)
 
 - [x] Faz 7 dokümanları (P-2.20, 1 Oca): durum tespiti, `docs/test-plan.md`, P15 ve P16'nın prompt'ları
-- [ ] `docs/test-plan.md`: elle deneme senaryoları ve sonuçları (geçti/kaldı). 101 senaryo geçti, kalan 12'si P16 adım 7'de
+- [ ] `docs/test-plan.md`: elle deneme senaryoları ve sonuçları (geçti/kaldı). 112 senaryo geçti, sadece isteğe bağlı yerel backend denenmedi. Kutu, bölüm 16 (demo provası) bitince kapanır
 - [x] `prompts/P15_testing.md`: eksik testleri tamamlayan prompt ve raporu
 - [x] Telefon emülatöründe responsive kontrol (en az Piyasalar, Varlık detayı, Portföy). Tablet düzeni yapılmaz (M41), 800×1280 ölçüsü testle denetlenir
 - [x] `10-traceability.md` eksiksiz: her gereksinim → modül → prompt → kod (mobil + web) → test
 - [x] Tutarlılık turu: dokümanlar ile kodun gerçek durumu aynı mı (ekran listesi, endpoint'ler, yetkiler)
-- [ ] README: proje özeti, backend reposunun linki, canlı API adresi, çalıştırma, demo kullanıcıları, ekran görüntüleri
+- [x] README: proje özeti, backend reposunun linki, canlı API adresi, çalıştırma, demo kullanıcıları, ekran görüntüleri (2 Oca, P16 K9)
 - [ ] Release APK (`--dart-define` ile canlı adres): `prompts/P16_release.md`, `08-deployment.md`
 - [ ] Demo provası: 4 rolle giriş → farklı menüler, geliştirici moduyla 403, yetki değişikliği, alım → portföy → sıralama. Ücretsiz sunucuyu önceden uyandır.
 
@@ -374,52 +375,54 @@ Sıra önemlidir: önce API (eksik çıkarsa web'in 2 Ocak akşamına kadar düz
 ## Mobil.txt şart kontrolü
 
 **Teknoloji ve platform**
-- [ ] Flutter + Dart → Faz 3–6
-- [ ] Android, emülatörde ve gerçek cihazda/APK ile çalışıyor → Faz 7
-- [ ] Remote backend (Spring Boot, canlı HTTPS) → web repo, kontrol Faz 2
-- [ ] Mock veya statik veri yok, tüm veri canlı API'den → [[AGENTS]] kesin kural 1
+- [x] Flutter + Dart → Faz 3–6 · Kanıt: `pubspec.yaml`, `lib/` (216 dosya), `flutter analyze` temiz (P16 K1)
+- [x] Android, emülatörde ve gerçek cihazda/APK ile çalışıyor → Faz 7 · Kanıt: emülatör: P04–P06 raporları; gerçek telefon: P07, P08; release APK telefonda: P16 adım 6 (2 Oca)
+- [x] Remote backend (Spring Boot, canlı HTTPS) → web repo, kontrol Faz 2 · Kanıt: P16 K8: canlı şema 09 ile aynı (68 endpoint, 2 Oca)
+- [x] Mock veya statik veri yok, tüm veri canlı API'den → [[AGENTS]] kesin kural 1 · Kanıt: `lib/`'de sahte veri yok; ekranlar sadece repository'den okur (P16'da arandı, 2 Oca)
 
 **Veri modeli**
-- [ ] En az 15 tablo (20), alanlar, ilişkiler → `04-database-design.md` (Faz 1)
-- [ ] Veri bütünlüğü (FK, unique, transaction, `@Version`) → 04 + web Faz 3
-- [ ] Mobilden online CRUD: varlıklar, duyurular, alarmlar, izleme listesi, kullanıcılar, ligler → Faz 4–6
-- [ ] Veri modeli PDD'de tanımlı → 04
+- [x] En az 15 tablo (20), alanlar, ilişkiler → `04-database-design.md` (Faz 1) · Kanıt: 04 bölüm 3, 4, 5; web `V1__schema.sql`'de 20 tablo
+- [x] Veri bütünlüğü (FK, unique, transaction, `@Version`) → 04 + web Faz 3 · Kanıt: 04 bölüm 6, 9; web `V1__schema.sql`, `ConstraintTest`
+- [x] Mobilden online CRUD: varlıklar, duyurular, alarmlar, izleme listesi, kullanıcılar, ligler → Faz 4–6 · Kanıt: `lib/repositories/impl/`; test planı bölüm 6, 7, 10, 12 (P07, P08, P11, P13). Alarmda düzenleme yoktur, silinip yeniden kurulur (M25)
+- [x] Veri modeli PDD'de tanımlı → 04 · Kanıt: 04 bölüm 3, 4; her modül dokümanının 2. ve 3. başlığı
 
 **Ekranlar ve UX**
-- [ ] En az 15 ekran (20; P1 15) → "Ekranlar" bölümü
-- [ ] Anlamlı navigasyon akışı → 05 (Mermaid) + go_router (Faz 3)
-- [ ] Backend entegrasyonu → her ekran
-- [ ] Loading / Error / Empty → ortak widget'lar (Faz 3), her ekranda
-- [ ] Responsive (telefon + tablet) → 05 + Faz 7
-- [ ] UX ve görsel tasarım → `05-ui-ux-guidelines.md`
+- [x] En az 15 ekran (20; P1 15) → "Ekranlar" bölümü · Kanıt: 20 ekran, alt ekranlarla 33 ekran dosyası (P15 K7)
+- [x] Anlamlı navigasyon akışı → 05 (Mermaid) + go_router (Faz 3) · Kanıt: 05 bölüm 7, `app_router.dart`, `test/core/router/`
+- [x] Backend entegrasyonu → her ekran · Kanıt: 09 "kullanılan adresler" kodla aynı (P15 K7: 62 adres)
+- [x] Loading / Error / Empty → ortak widget'lar (Faz 3), her ekranda · Kanıt: 10'da NFR-MOB-02 satırı; `LoadingView`, `ErrorView`, `EmptyState`, `PagedListView`
+- [x] Responsive (telefon + tablet) → 05 + Faz 7 · Kanıt: `test/screens/layout_test.dart` (telefon ölçüleri, yatay ve 800×1280), P15 K9, K13. Tablette yan menü vardır, yan yana düzen yoktur (M41)
+- [x] UX ve görsel tasarım → `05-ui-ux-guidelines.md` · Kanıt: 05, tasarım kararları M29–M34
 
 **Online çalışma**
-- [ ] Merkezi veri kaynağı (PostgreSQL), kullanıcı işlemleri backend'le → web repo
-- [ ] Güvenli iletişim: HTTPS + Bearer token, token güvenli depoda → 06, Faz 3
+- [x] Merkezi veri kaynağı (PostgreSQL), kullanıcı işlemleri backend'le → web repo · Kanıt: 01 bölüm 2, 03 bölüm 1; test planında webde görünen değişiklikler
+- [x] Güvenli iletişim: HTTPS + Bearer token, token güvenli depoda → 06, Faz 3 · Kanıt: 10'da NFR-MOB-05 ve FR-MOB-01 satırları; P16 K6, K7
 
 **Authentication**
-- [ ] Kayıt, giriş, çıkış → Faz 3
-- [ ] Oturum yönetimi (otomatik giriş, 401'de çıkış, süreli token) → M5, Faz 3
-- [ ] Kimlik bilgilerinin güvenli yönetimi (flutter_secure_storage, şifre saklanmaz) → 06
-- [ ] Korumalı alanlara girişsiz erişim engeli → router (Faz 3)
+- [x] Kayıt, giriş, çıkış → Faz 3 · Kanıt: 10'da FR-AUTH satırları; test planı bölüm 3 (P04)
+- [x] Oturum yönetimi (otomatik giriş, 401'de çıkış, süreli token) → M5, Faz 3 · Kanıt: FR-MOB-02 ve FR-MOB-04 testleri, FR-AUTH-11 testleri (P15 adım 7)
+- [x] Kimlik bilgilerinin güvenli yönetimi (flutter_secure_storage, şifre saklanmaz) → 06 · Kanıt: `token_storage.dart` sadece token'ı tutar; ortak denetim 3 (P16 K3)
+- [x] Korumalı alanlara girişsiz erişim engeli → router (Faz 3) · Kanıt: `route_guard.dart`, FR-MOB-08 testleri
 
 **Authorization ve çoklu rol**
-- [ ] 4 rol, her role farklı yetki → 06, yetki matrisi
-- [ ] Role göre farklı ekran ve menü → M6, Faz 3 + Faz 6
-- [ ] Ekran ve modül bazında erişim kontrolü → route koruması (Faz 3)
-- [ ] İşlem bazında yetki (CRUD) → `PermissionGate` + backend `@PreAuthorize`
-- [ ] Yetkilendirme backend'de de uygulanıyor, demoda gösteriliyor → M11, B3, Faz 7
-- [ ] Merkezi rol ve yetki yönetimi → Rol ve yetki yönetimi ekranı (Faz 6)
+- [x] 4 rol, her role farklı yetki → 06, yetki matrisi · Kanıt: canlıda 15, 10, 8 ve 1 yetki görüldü (P12 5.1)
+- [x] Role göre farklı ekran ve menü → M6, Faz 3 + Faz 6 · Kanıt: FR-MOB-09 testleri, dört rol (P15 K4); dört rolle deneme (P11 7.1)
+- [x] Ekran ve modül bazında erişim kontrolü → route koruması (Faz 3) · Kanıt: 06 bölüm 6'daki kodlar route'larla aynı (P15 K7), FR-MOB-08 testleri
+- [x] İşlem bazında yetki (CRUD) → `PermissionGate` + backend `@PreAuthorize` · Kanıt: 06 bölüm 7; 10'da INV-08 satırı
+- [ ] Yetkilendirme backend'de de uygulanıyor, demoda gösteriliyor → M11, B3, Faz 7 · Backend kısmının kanıtı var: geliştirici moduyla 403 görüldü (P10 9.8, P13 8.8, P14 4.6), Swagger'da dört rolle denendi (09 bölüm 10), web'de yetki testleri. Demoda gösterme, test planı D8 ve D9 ile işaretlenir
+- [x] Merkezi rol ve yetki yönetimi → Rol ve yetki yönetimi ekranı (Faz 6) · Kanıt: `roles_screen.dart`; P12 raporu, yedi madde canlıda denendi
 
 **PDD (en önemli şart)**
-- [ ] Md dokümanlar: genel bakış, gereksinimler, mimari, veritabanı, UI/UX, auth → `docs/` 01–04, 06 (Faz 1), 05, 07–09 (Faz 2)
-- [ ] Modül dokümanları, her birinde 11 başlık → `modules/` (Faz 3–6)
-- [ ] Prompt dokümanları: tam metin, referans dokümanlar, kabul kriterleri → `prompts/`
-- [ ] Hangi aşamada hangi prompt'un verildiği kayıtlı → prompt indeksi, bitiş raporları, kullanım kayıtları + commit geçmişi
-- [ ] Gereksinim → prompt → kod → test izlenebilirliği → `10-traceability.md`
-- [ ] Aynı dokümanlarla benzer çıktı: prompt'lar tam metin ve referanslı → prompt şablonu
-- [ ] Önce gereksinim, sonra kod: doküman commit'leri kod commit'lerinden önce → Git geçmişi
-- [ ] Üretilen kod incelendi ve test edildi → testler + `test-plan.md` + "Elle yapılan düzeltmeler" sütunu
-- [ ] Mimari değişiklikte dokümanlar güncellendi, dokümanlar kodla tutarlı → Faz 7 tutarlılık turu
-- [ ] Backend tarafının prompt'ları da izlenebilir → M14, B15
-- [ ] Excel girişi ve GitHub repo linki (10 Ara) → yapıldıysa işaretle
+- [x] Md dokümanlar: genel bakış, gereksinimler, mimari, veritabanı, UI/UX, auth → `docs/` 01–04, 06 (Faz 1), 05, 07–09 (Faz 2) · Kanıt: `docs/01`–`10`
+- [x] Modül dokümanları, her birinde 11 başlık → `modules/` (Faz 3–6) · Kanıt: on dosya, onunda da 1–11 tam (P16'da sayıldı, 2 Oca)
+- [x] Prompt dokümanları: tam metin, referans dokümanlar, kabul kriterleri → `prompts/` · Kanıt: P03–P16, 15 dosya; hepsinde altı başlık ve K kriterleri (P16'da sayıldı, 2 Oca)
+- [x] Hangi aşamada hangi prompt'un verildiği kayıtlı → prompt indeksi, bitiş raporları, kullanım kayıtları + commit geçmişi · Kanıt: `prompts/README.md` bölüm 5, 15 rapor
+- [x] Gereksinim → prompt → kod → test izlenebilirliği → `10-traceability.md` · Kanıt: 10 bölüm 7'nin betikleri: `fark yok` (P16 K4)
+- [x] Aynı dokümanlarla benzer çıktı: prompt'lar tam metin ve referanslı → prompt şablonu · Kanıt: `prompts/README.md` bölüm 1–3
+- [x] Önce gereksinim, sonra kod: doküman commit'leri kod commit'lerinden önce → Git geçmişi · Kanıt: P16 K11: P03–P15'in hepsi "önce doküman"
+- [x] Üretilen kod incelendi ve test edildi → testler + `test-plan.md` + "Elle yapılan düzeltmeler" sütunu · Kanıt: 1400 test (P16 K2); 112 elle deneme; 15 raporun düzeltme bölümü
+- [x] Mimari değişiklikte dokümanlar güncellendi, dokümanlar kodla tutarlı → Faz 7 tutarlılık turu · Kanıt: P15 K6–K8
+- [x] Backend tarafının prompt'ları da izlenebilir → M14, B15 · Kanıt: web `docs/prompts/` 01–13; 10'daki web atıflarının hepsi var olan dosyaya gider
+- [x] Modüller aynı mimari ve kodlama standardıyla yazıldı → `07-coding-standards.md` · Kanıt: ortak denetim (`prompts/README.md` 3.5, P16 K3)
+- [x] Her modülün prompt'u kapsamını açıkça tanımlıyor → prompt şablonu bölüm 1 · Kanıt: P03–P16'da "Amaç ve kapsam" ve YAPMA listesi
+- [x] Excel girişi ve GitHub repo linki (10 Ara) · Kanıt: kullanıcı yaptığını söyledi (2 Oca)

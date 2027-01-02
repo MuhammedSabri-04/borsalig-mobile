@@ -230,8 +230,8 @@ Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşi
 
 | ID | Ad | Faz | Ekranlar | Bağımlılık | Gereksinimler | Durum |
 |---|---|---|---|---|---|---|
-| [P03](P03_mobile-skeleton.md) | Mobil iskelet ve ortak widget'lar (`mobile-skeleton`) | 3 | Açılış (sadece ad), ortak widget'lar | yok | FR-MOB-01, 12, 13 · NFR-MOB-02…08, 10, 11 | Çalıştırıldı (30 Ara, [rapor](raporlar/P03_rapor.md)). [İNSAN] 11.4 kaldı |
-| [P04](P04_authentication.md) | Kimlik doğrulama (`authentication`) | 3 | Açılış, 1 Login, 2 Register, 3 Dashboard (basit hâli), Menü | P03 | FR-AUTH-01…07, 11, 12, 15 · FR-MOB-01…09, 13 · NFR-MOB-01…04, 06, 09…11 | Çalıştırıldı (30 Ara, [rapor](raporlar/P04_rapor.md)). [İNSAN] 9.2 ve 9.6–9.9 kaldı |
+| [P03](P03_mobile-skeleton.md) | Mobil iskelet ve ortak widget'lar (`mobile-skeleton`) | 3 | Açılış (sadece ad), ortak widget'lar | yok | FR-MOB-01, 12, 13 · NFR-MOB-02…08, 10, 11 | Çalıştırıldı (30 Ara, [rapor](raporlar/P03_rapor.md)) |
+| [P04](P04_authentication.md) | Kimlik doğrulama (`authentication`) | 3 | Açılış, 1 Login, 2 Register, 3 Dashboard (basit hâli), Menü | P03 | FR-AUTH-01…07, 11, 12, 15 · FR-MOB-01…09, 13 · NFR-MOB-01…04, 06, 09…11 | Çalıştırıldı (30 Ara, [rapor](raporlar/P04_rapor.md)) |
 | [P05](P05_market.md) | Piyasa (`market`) | 4 | 4 Piyasalar, 5 Varlık detayı | P04 | FR-MKT-01…05 · FR-SIM-01 · FR-MOB-10, 14, 15 · NFR-MOB-01, 02, 11 · NFR-API-03, 07, 08 | Çalıştırıldı (31 Ara, [rapor](raporlar/P05_rapor.md)) |
 | [P06](P06_trading.md) | Emir ve portföy (`trading`) | 4 | 6 Emir ver, 7 Emirlerim, 8 Portföy, 5'teki "Al" ve "Sat" | P05 | FR-TRD-01…15, 17, 18, 22, 23, 25, 26, 29 · FR-PRT-01…05, 07, 08 · FR-MKT-07 · FR-LGE-09, 16, 18, 21, 23, 25 (portföye etkisi) · FR-MOB-08, 10, 13, 14 · INV-01, 02, 03, 06, 07, 08 | Çalıştırıldı (31 Ara, [rapor](raporlar/P06_rapor.md)) |
 | [P07](P07_league.md) | Ligler (`league`) | 5 | 9 Ligler, Koduyla katıl, 10 Lig oluştur/düzenle, 11 Lig detayı | P06 | FR-LGE-01…14, 16, 20…25 · FR-MOB-08, 09, 10, 13, 14 · INV-03…07 · NFR-MOB-01, 02, 06 | Çalıştırıldı (31 Ara, [rapor](raporlar/P07_rapor.md)) |
@@ -244,7 +244,7 @@ Bağımlılık ve gereksinim sütunları plandır, prompt yazılınca kesinleşi
 | [P13](P13_market-management.md) | Piyasa ve varlık yönetimi (`market-management`) | 6 | 16 Piyasa yönetimi, Varlık ekle/düzenle, Duyuru yaz/düzenle | P05, P09B, P10 | FR-MKT-10…13 · FR-SIM-08…11 · FR-ANN-02…05 · FR-MOB-08, 09, 13, 14 · NFR-MOB-01, 02, 06 | Çalıştırıldı (1 Oca, [rapor](raporlar/P13_rapor.md)) |
 | [P14](P14_reporting.md) | Raporlar (`reporting`) | 6 | 20 Raporlar | P05, P10 | FR-RPT-01, 04 · FR-MOB-08, 09, 13 · NFR-MOB-01, 02, 06, 11 | Çalıştırıldı (1 Oca, [rapor](raporlar/P14_rapor.md)) |
 | [P15](P15_testing.md) | Test ve tutarlılık (`testing`) | 7 | `test/`, `docs/test-plan.md` | P03–P14 | FR-AUTH-11 · FR-MOB-09 · INV-01, 03, 05 · NFR-MOB-01, 08, 09, 10 | Çalıştırıldı (2 Oca, [rapor](raporlar/P15_rapor.md)) |
-| [P16](P16_release.md) | Yayın ve teslim (`release`) | 7 | Release APK, simge, kök `README.md`, demo provası | P15 | FR-MOB-12, 13 · NFR-MOB-05, 07, 08 | Taslak (1 Oca) |
+| [P16](P16_release.md) | Yayın ve teslim (`release`) | 7 | Release APK, simge, kök `README.md`, demo provası | P15 | FR-MOB-12, 13 · NFR-MOB-05, 07, 08 | Çalışıyor (v2, 2 Oca, [rapor](raporlar/P16_rapor.md)). [İNSAN] adım 11 demo provası kaldı |
 
 ### Birden çok prompt'a bölünen işler
 

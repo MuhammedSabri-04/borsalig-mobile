@@ -1,6 +1,6 @@
 # P15 raporu
 
-Tarih: 2 Oca 2027 · Prompt sürümü: v1 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: doküman `b50a837` (adım 1–3), kod ve rapor (commit'ten sonra)
+Tarih: 2 Oca 2027 · Prompt sürümü: v1 · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: doküman `b50a837` (adım 1–3), rapor `cba94f0`, kod `f4aa6d1`
 
 ## Adım sonuçları
 
