@@ -1,6 +1,6 @@
 # P16 raporu
 
-Tarih: 2 Oca 2027 · Prompt sürümü: v2 (adım 1–10 v1 ile) · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: doküman `7c54a0c` (adım 1), simge ve rapor (commit'ten sonra)
+Tarih: 2 Oca 2027 · Prompt sürümü: v2 (adım 1–10 v1 ile) · Model / araç: Claude Code (masaüstü), Claude Opus 5.6 · Commit: doküman `7c54a0c` (adım 1) ve `753a290` (adım 5–10), simge `ff3c443`
 
 ## Adım sonuçları
 
@@ -17,7 +17,7 @@ Tarih: 2 Oca 2027 · Prompt sürümü: v2 (adım 1–10 v1 ile) · Model / araç
 | 9 README | geçti | |
 | 10 Şart kontrolü | yapıldı | `Mobil.txt` baştan okundu. 39 şarttan 38'i işaretli, 1'i açık, aşağıda |
 | 11 [İNSAN] Demo provası | bekliyor | |
-| 12 [İNSAN] Teslim | bekliyor | |
+| 12 [İNSAN] Teslim | geçti | 2 Oca'da main'e push edildi, `v1.0.0` release'ini kullanıcı yayınladı. Etiket `ff3c443`'ü gösterir |
 | 13 Doğrulama | bekliyor | Ajanın denetimleri bir kez çalıştırıldı, teslimden önce yinelenir |
 
 ## Kabul kriterleri
@@ -38,8 +38,8 @@ Tarih: 2 Oca 2027 · Prompt sürümü: v2 (adım 1–10 v1 ile) · Model / araç
 | K12 | [İNSAN] adım 6 | Dört madde | Kullanıcı: "hepsi çalıştı" | ✅ |
 | K13 | `denenmedi` sayısı | `0` veya `1` | bekliyor | ⏳ |
 | K14 | [İNSAN] adım 11 | On bir madde | bekliyor | ⏳ |
-| K15 | [İNSAN] adım 12 | README GitHub'da açıldı | bekliyor | ⏳ |
-| K16 | Release'teki APK'nın SHA-256'sı | Yereldeki APK ile aynı | bekliyor | ⏳ |
+| K15 | [İNSAN] adım 12 | README GitHub'da açıldı | Repo herkese açık; README sekiz görüntüyle açılıyor (girişsiz tarayıcıda bakıldı) | ✅ |
+| K16 | Release'teki APK'nın SHA-256'sı | Yereldeki APK ile aynı | İndirilen dosya aynı, 62.456.155 bayt: `0209330a955f674c98506d83bc545eb3453d54fa5425a84d61b3c9560521643f` | ✅ |
 
 ## 08 bölüm 8, yayın kontrol listesi
 

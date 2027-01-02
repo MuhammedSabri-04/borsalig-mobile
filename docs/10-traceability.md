@@ -380,7 +380,7 @@ Temel dokümanların (M35) hangi prompt'la yazıldığı. Commit sütunu commit'
 | `modules/notification.md` (silme), `prompts/P09B_notification-delete.md`; 02, 04, 05, 06, 07 ve 09'da bildirim silme | `prompts/02-documentation.md` (P-2.18) | ✅ 31 Ara | `17e0590` |
 | `modules/dashboard.md`, `modules/role-management.md`, `modules/reporting.md`, `modules/user-management.md` (profil, yönetim), `modules/market.md` (yönetim), `prompts/P10_dashboard.md`, `prompts/P11_user-management.md`, `prompts/P12_role-management.md`, `prompts/P13_market-management.md`, `prompts/P14_reporting.md` | `prompts/02-documentation.md` (P-2.19) | ✅ 1 Oca | `eb16652` |
 | `test-plan.md`, `prompts/P15_testing.md`, `prompts/P16_release.md` | `prompts/02-documentation.md` (P-2.20) | ✅ 1 Oca | `9644230` |
-| `README.md` (repo kökü) | `prompts/P16_release.md` (adım 8, 9) | ✅ 2 Oca | (commit'ten sonra) |
+| `README.md` (repo kökü) | `prompts/P16_release.md` (adım 8, 9) | ✅ 2 Oca | `753a290` |
 
 ## 7. Doğrulama
 
