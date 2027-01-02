@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P16: RankBarsIndicator'ın durağan hâli (docs/05 bölüm 2, "Uygulama simgesi") -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,33h48v10h-48z" />
+    <path
+        android:fillColor="#FFC36B"
+        android:pathData="M30,49h34.56v10h-34.56z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,65h21.12v10h-21.12z" />
+</vector>
